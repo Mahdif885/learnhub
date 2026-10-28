@@ -15,8 +15,6 @@ import com.learnhub.repository.UserRepository;
 import com.learnhub.security.AppUserPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.util.List;
@@ -65,7 +63,7 @@ public class LearningService {
         var message = NotificationMessage.of("ENROLLMENT_CREATED", "Nouvelle inscription",
                 learnerName + " s'est inscrit à « " + course.getTitle() + " »",
                 Map.of("courseId", course.getId(), "learnerId", learner.id()));
-        afterCommit(() -> {
+        AfterCommit.run(() -> {
             notifier.notifyUser(trainerEmail, message);
             notifier.publishCourseActivity(course.getId(), message);
         });
@@ -91,19 +89,5 @@ public class LearningService {
         enrollments.findByUserIdAndCourseId(user.id(), lesson.getModule().getCourse().getId())
                 .ifPresent(e -> e.setLastAccessedAt(Instant.now()));
         return mapper.lesson(lesson);
-    }
-
-    /** WebSocket messages are sent only once the data is really saved. */
-    private static void afterCommit(Runnable action) {
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    action.run();
-                }
-            });
-        } else {
-            action.run();
-        }
     }
 }
