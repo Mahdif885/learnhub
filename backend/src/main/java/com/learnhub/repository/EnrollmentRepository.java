@@ -15,4 +15,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     List<Enrollment> findByUserIdOrderByLastAccessedAtDesc(Long userId);
 
     List<Enrollment> findByCourseId(Long courseId);
+
+    long countByCourseId(Long courseId);
+
+    boolean existsByCourseId(Long courseId);
 }

@@ -4,6 +4,7 @@ import com.learnhub.domain.MediaFile;
 import com.learnhub.dto.MediaFileDto;
 import com.learnhub.exception.ApiException;
 import com.learnhub.security.CurrentUser;
+import com.learnhub.service.MediaAccessService;
 import com.learnhub.service.MediaService;
 import com.learnhub.service.StorageService;
 import jakarta.annotation.security.RolesAllowed;
@@ -36,6 +37,9 @@ import java.util.regex.Pattern;
  * GET  /api/media/{id}/content  (supports Range)   -> file bytes, 206 for partial requests
  * </pre>
  *
+ * <p>Read access is decided by {@link MediaAccessService}: public course thumbnails, the uploader,
+ * admins, and users allowed to open a lesson that uses the file.</p>
+ *
  * <p>{@code <video src>} cannot send headers, so the content URL also accepts {@code ?access_token=<jwt>}.</p>
  */
 @Component
@@ -47,11 +51,14 @@ public class MediaFileResource {
     private final MediaService mediaService;
     private final StorageService storage;
     private final CurrentUser currentUser;
+    private final MediaAccessService mediaAccess;
 
-    public MediaFileResource(MediaService mediaService, StorageService storage, CurrentUser currentUser) {
+    public MediaFileResource(MediaService mediaService, StorageService storage, CurrentUser currentUser,
+                             MediaAccessService mediaAccess) {
         this.mediaService = mediaService;
         this.storage = storage;
         this.currentUser = currentUser;
+        this.mediaAccess = mediaAccess;
     }
 
     @POST
@@ -72,7 +79,7 @@ public class MediaFileResource {
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public MediaFileDto metadata(@PathParam("id") Long id) {
-        return mediaService.getDto(id);
+        return MediaFileDto.from(mediaAccess.readable(id, currentUser.get()));
     }
 
     /**
@@ -82,7 +89,7 @@ public class MediaFileResource {
     @GET
     @Path("/{id}/content")
     public Response content(@PathParam("id") Long id, @HeaderParam("Range") String rangeHeader) {
-        MediaFile file = mediaService.get(id);
+        MediaFile file = mediaAccess.readable(id, currentUser.optional().orElse(null));
         long size = file.getSize();
         String disposition = (file.getContentType().startsWith("video/") ? "inline" : "attachment")
                 + "; filename*=UTF-8''" + URLEncoder.encode(file.getOriginalName(), StandardCharsets.UTF_8).replace("+", "%20");
