@@ -1,0 +1,189 @@
+import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
+import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
+import ExploreOutlined from '@mui/icons-material/ExploreOutlined';
+import HomeOutlined from '@mui/icons-material/HomeOutlined';
+import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
+import MenuIcon from '@mui/icons-material/Menu';
+import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
+import VideoLibraryOutlined from '@mui/icons-material/VideoLibraryOutlined';
+import {
+  AppBar,
+  Avatar,
+  Box,
+  Divider,
+  Drawer,
+  IconButton,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Toolbar,
+  Tooltip,
+  Typography,
+  useColorScheme,
+} from '@mui/material';
+import { useState, type ReactNode } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { Logo } from '../components/Logo';
+import { RealtimeStatus } from '../components/RealtimeStatus';
+import { ROLE_LABELS, type Role } from '../types';
+
+const DRAWER_WIDTH = 248;
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: ReactNode;
+  roles?: Role[];
+}
+
+const NAV: NavItem[] = [
+  { to: '/', label: 'Tableau de bord', icon: <HomeOutlined /> },
+  { to: '/catalog', label: 'Catalogue', icon: <ExploreOutlined /> },
+  { to: '/my-courses', label: 'Mes cours', icon: <MenuBookOutlined />, roles: ['APPRENANT'] },
+  { to: '/studio', label: 'Mes formations', icon: <VideoLibraryOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
+  { to: '/admin', label: 'Administration', icon: <AdminPanelSettingsOutlined />, roles: ['ADMIN'] },
+];
+
+export function AppLayout() {
+  const { user, logout } = useAuth();
+  const { mode, systemMode, setMode } = useColorScheme();
+  const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+
+  if (!user) return null;
+  const items = NAV.filter((item) => !item.roles || item.roles.includes(user.role));
+  const effectiveMode = mode === 'system' ? systemMode : mode;
+
+  const navigation = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Toolbar sx={{ px: 2.5 }}>
+        <Logo />
+      </Toolbar>
+      <List component="nav" aria-label="Navigation principale" sx={{ px: 1.5, py: 1 }}>
+        {items.map((item) => {
+          const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+          return (
+            <ListItemButton
+              key={item.to}
+              component={NavLink}
+              to={item.to}
+              selected={active}
+              onClick={() => setMobileOpen(false)}
+              sx={{
+                borderRadius: 2,
+                mb: 0.5,
+                '&.Mui-selected': { bgcolor: 'action.selected', fontWeight: 600 },
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 38, color: active ? 'primary.main' : 'text.secondary' }}>{item.icon}</ListItemIcon>
+              <ListItemText primary={item.label} />
+            </ListItemButton>
+          );
+        })}
+      </List>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
+      <AppBar
+        position="fixed"
+        color="inherit"
+        elevation={0}
+        sx={{
+          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          ml: { md: `${DRAWER_WIDTH}px` },
+          borderBottom: 1,
+          borderColor: 'divider',
+          bgcolor: 'background.default',
+        }}
+      >
+        <Toolbar sx={{ gap: 1 }}>
+          <IconButton
+            edge="start"
+            aria-label="Ouvrir le menu"
+            onClick={() => setMobileOpen(true)}
+            sx={{ display: { md: 'none' } }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Box sx={{ flex: 1 }} />
+          <RealtimeStatus />
+          <Tooltip title={effectiveMode === 'dark' ? 'Thème clair' : 'Thème sombre'}>
+            <IconButton
+              aria-label="Changer de thème"
+              onClick={() => setMode(effectiveMode === 'dark' ? 'light' : 'dark')}
+            >
+              {effectiveMode === 'dark' ? <LightModeOutlined /> : <DarkModeOutlined />}
+            </IconButton>
+          </Tooltip>
+          <IconButton
+            data-testid="user-menu"
+            aria-label="Mon compte"
+            aria-haspopup="menu"
+            onClick={(event) => setMenuAnchor(event.currentTarget)}
+          >
+            <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: '0.9rem' }}>
+              {user.firstName[0]}
+              {user.lastName[0]}
+            </Avatar>
+          </IconButton>
+          <Menu
+            anchorEl={menuAnchor}
+            open={Boolean(menuAnchor)}
+            onClose={() => setMenuAnchor(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          >
+            <Box sx={{ px: 2, py: 1 }}>
+              <Typography sx={{ fontWeight: 600 }}>
+                {user.firstName} {user.lastName}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {user.email}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {ROLE_LABELS[user.role]}
+              </Typography>
+            </Box>
+            <Divider />
+            <MenuItem data-testid="logout" onClick={logout}>
+              Se déconnecter
+            </MenuItem>
+          </Menu>
+        </Toolbar>
+      </AppBar>
+
+      <Box component="nav" sx={{ width: { md: DRAWER_WIDTH }, flexShrink: { md: 0 } }}>
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          sx={{ display: { xs: 'block', md: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
+        >
+          {navigation}
+        </Drawer>
+        <Drawer
+          variant="permanent"
+          open
+          sx={{
+            display: { xs: 'none', md: 'block' },
+            '& .MuiDrawer-paper': { width: DRAWER_WIDTH, borderRight: 1, borderColor: 'divider' },
+          }}
+        >
+          {navigation}
+        </Drawer>
+      </Box>
+
+      <Box component="main" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4 }, py: 3 }}>
+        <Toolbar />
+        <Outlet />
+      </Box>
+    </Box>
+  );
+}

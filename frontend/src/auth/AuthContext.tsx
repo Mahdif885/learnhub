@@ -1,0 +1,78 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { authApi, type RegisterPayload } from '../api/auth';
+import { SESSION_EXPIRED_EVENT, tokenStorage } from '../api/client';
+import type { AuthResponse, User } from '../types';
+
+interface AuthState {
+  user: User | null;
+  token: string | null;
+  /** True while the stored token is being checked on first load. */
+  initializing: boolean;
+  login: (email: string, password: string) => Promise<User>;
+  register: (payload: RegisterPayload) => Promise<User>;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthState | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const [token, setToken] = useState<string | null>(() => tokenStorage.get());
+  const [user, setUser] = useState<User | null>(null);
+  const [initializing, setInitializing] = useState<boolean>(() => tokenStorage.get() !== null);
+
+  const logout = useCallback(() => {
+    tokenStorage.clear();
+    setToken(null);
+    setUser(null);
+    queryClient.clear();
+  }, [queryClient]);
+
+  // Restore the session from the stored token on first load.
+  useEffect(() => {
+    if (!tokenStorage.get()) return;
+    authApi
+      .me()
+      .then(setUser)
+      .catch(() => logout())
+      .finally(() => setInitializing(false));
+  }, [logout]);
+
+  // The API client signals expired tokens; log out everywhere.
+  useEffect(() => {
+    const onExpired = () => logout();
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, [logout]);
+
+  const applySession = useCallback((response: AuthResponse) => {
+    tokenStorage.set(response.token);
+    setToken(response.token);
+    setUser(response.user);
+    return response.user;
+  }, []);
+
+  const login = useCallback(
+    (email: string, password: string) => authApi.login(email, password).then(applySession),
+    [applySession],
+  );
+
+  const register = useCallback(
+    (payload: RegisterPayload) => authApi.register(payload).then(applySession),
+    [applySession],
+  );
+
+  const value = useMemo(
+    () => ({ user, token, initializing, login, register, logout }),
+    [user, token, initializing, login, register, logout],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthState {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used inside <AuthProvider>');
+  return context;
+}

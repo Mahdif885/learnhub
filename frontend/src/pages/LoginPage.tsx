@@ -1,0 +1,85 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { z } from 'zod';
+import { parseApiError } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
+
+const schema = z.object({
+  email: z.email('Saisissez une adresse e-mail valide'),
+  password: z.string().min(1, 'Saisissez votre mot de passe'),
+});
+type FormValues = z.infer<typeof schema>;
+
+export function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [error, setError] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+
+  const onSubmit = async (values: FormValues) => {
+    setError(null);
+    try {
+      await login(values.email, values.password);
+      const from = (location.state as { from?: string } | null)?.from ?? '/';
+      navigate(from, { replace: true });
+    } catch (e) {
+      setError(parseApiError(e).message);
+    }
+  };
+
+  return (
+    <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
+      <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
+        Connexion
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 4 }}>
+        Reprenez là où vous vous étiez arrêté.
+      </Typography>
+
+      <Stack spacing={2.5}>
+        {error && (
+          <Alert severity="error" data-testid="login-error">
+            {error}
+          </Alert>
+        )}
+        <TextField
+          label="Adresse e-mail"
+          type="email"
+          autoComplete="email"
+          autoFocus
+          {...register('email')}
+          error={Boolean(errors.email)}
+          helperText={errors.email?.message}
+          slotProps={{ htmlInput: { 'data-testid': 'login-email' } }}
+        />
+        <TextField
+          label="Mot de passe"
+          type="password"
+          autoComplete="current-password"
+          {...register('password')}
+          error={Boolean(errors.password)}
+          helperText={errors.password?.message}
+          slotProps={{ htmlInput: { 'data-testid': 'login-password' } }}
+        />
+        <Button type="submit" variant="contained" size="large" disabled={isSubmitting} data-testid="login-submit">
+          {isSubmitting ? 'Connexion…' : 'Se connecter'}
+        </Button>
+      </Stack>
+
+      <Typography sx={{ mt: 3 }} color="text.secondary">
+        Pas encore de compte ?{' '}
+        <Link component={RouterLink} to="/register" sx={{ fontWeight: 600 }}>
+          Créer un compte
+        </Link>
+      </Typography>
+    </Box>
+  );
+}
