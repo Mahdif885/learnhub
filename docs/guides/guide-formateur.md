@@ -1,6 +1,6 @@
 # Guide du formateur
 
-Ce guide explique comment créer un cours sur LearnHub et le proposer aux apprenants. Il sera complété au fil des fonctionnalités (quiz, suivi des apprenants, certificats).
+Ce guide explique comment créer un cours sur LearnHub et le proposer aux apprenants. Il sera complété au fil des fonctionnalités (suivi des apprenants, certificats).
 
 ## Créer un compte formateur
 
@@ -33,6 +33,40 @@ Les fichiers sont envoyés dès que vous les choisissez ; une barre indique la p
 ### Réorganiser
 
 Faites glisser la poignée ⠿ à gauche d'un module ou d'une leçon pour changer l'ordre. Au clavier : placez le focus sur la poignée, appuyez sur **Espace**, déplacez avec les **flèches**, puis **Espace** pour déposer. L'ordre est enregistré immédiatement.
+
+## Créer un quiz
+
+Dans le programme, cliquez sur **Ajouter un quiz** sous le module concerné.
+
+**Paramètres**
+
+- **Seuil de réussite** : pourcentage minimum pour réussir (70 % par défaut).
+- **Durée** : en minutes. Laissez vide pour un quiz sans limite de temps. À la fin du temps, les réponses de l'apprenant sont envoyées automatiquement.
+- **Tentatives autorisées** : 3 par défaut. Laissez vide pour un nombre illimité.
+- **Mélanger l'ordre des questions** : chaque apprenant reçoit les questions dans un ordre différent.
+- **Montrer la correction après l'envoi** : l'apprenant voit les bonnes réponses et vos explications.
+
+**Questions**
+
+- **Choix unique** : une seule bonne réponse (bouton rond).
+- **Choix multiple** : cochez toutes les bonnes réponses. La question ne rapporte ses points que si l'apprenant coche exactement les bonnes, ni plus ni moins.
+- **Vrai ou faux** : sélectionnez la bonne des deux réponses.
+
+Ajoutez une **explication** : elle s'affiche dans la correction. Les flèches ↑ ↓ changent l'ordre des questions.
+
+Cliquez sur **Créer le quiz**. Les erreurs (réponse manquante, bonne réponse non choisie…) s'affichent en rouge sous la question concernée.
+
+**Après les premières tentatives**, pour que les notes déjà données restent justes, vous pouvez encore corriger le texte des questions et des réponses, les explications et l'ordre, mais plus ajouter, supprimer ou modifier les bonnes réponses.
+
+## Suivre les résultats d'un quiz
+
+L'icône de graphique à côté d'un quiz, dans le programme, ouvre ses **résultats** :
+
+- nombre de tentatives et d'apprenants, score moyen, part des apprenants qui ont réussi ;
+- **réussite par question** : une question souvent ratée signale souvent une leçon à clarifier ;
+- la liste des tentatives, avec le score de chaque apprenant.
+
+La page se met à jour toute seule quand un apprenant envoie ses réponses.
 
 ## Informations du cours
 

@@ -54,6 +54,50 @@ Toutes les erreurs ont la même forme :
 
 Règles des leçons : `VIDEO` exige un `mediaId` vidéo, `DOCUMENT` un PDF/Word/PowerPoint, `TEXT` un `content`. Un formateur ne peut joindre que ses propres fichiers.
 
+### Quiz
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| POST | `/trainer/modules/{id}/quizzes` | formateur, admin | créer un quiz (corps ci-dessous) → 201 |
+| GET / PUT / DELETE | `/trainer/quizzes/{id}` | formateur, admin | lire (avec les bonnes réponses), enregistrer le quiz entier, supprimer (409 une fois passé) |
+| GET | `/trainer/quizzes/{id}/results` | formateur, admin | tentatives, score moyen, taux de réussite, réussite par question |
+| GET | `/quizzes/{id}` | connecté | règles, mes tentatives, `canStart`, `blockedReason` |
+| POST | `/quizzes/{id}/attempts` | apprenant inscrit | démarrer une tentative (ou reprendre celle en cours) : questions sans les bonnes réponses, `deadline`, `serverTime` |
+| GET | `/attempts/{id}` | auteur de la tentative | `{status, inProgress, result}` |
+| POST | `/attempts/{id}/submit` | auteur de la tentative | `{answers: [{questionId, choiceIds}]}` → note et correction immédiates |
+
+Corps d'un quiz :
+
+```json
+{
+  "title": "Quiz : les fondamentaux",
+  "description": null,
+  "timeLimitSeconds": 600,
+  "maxAttempts": 3,
+  "passingScore": 70,
+  "shuffleQuestions": false,
+  "showCorrection": true,
+  "questions": [
+    {
+      "id": null,
+      "text": "React est principalement :",
+      "type": "SINGLE_CHOICE",
+      "points": 1,
+      "explanation": "React est une bibliothèque centrée sur la couche vue.",
+      "choices": [ { "id": null, "text": "Une bibliothèque", "correct": true }, { "id": null, "text": "Un framework backend", "correct": false } ]
+    }
+  ]
+}
+```
+
+Règles :
+
+- `SINGLE_CHOICE` : une seule bonne réponse. `MULTIPLE_CHOICE` : au moins une. `TRUE_FALSE` : deux réponses, une bonne.
+- Notation tout ou rien : une question rapporte ses points si les réponses cochées sont exactement les bonnes.
+- Avec une durée, les réponses arrivées plus de 30 s après la fin du temps sont refusées et la tentative est notée 0 (`EXPIRED`).
+- Chaque tentative compte dans la limite, y compris celles expirées.
+- Une fois le quiz passé par un apprenant, seuls les textes, les explications et l'ordre restent modifiables (`409` sinon), pour que les notes déjà données restent justes.
+
 ### Fichiers
 
 | Méthode | Chemin | Accès | Description |
@@ -68,7 +112,6 @@ Accès au contenu d'un fichier : public pour l'image de couverture d'un cours pu
 
 | Branche | Endpoints |
 |---|---|
-| `feature/quiz` | CRUD des quiz, `POST /quizzes/{id}/attempts` (démarrer), `POST /attempts/{id}/submit` (correction instantanée) |
 | `feature/progress-websocket` | `PUT /lessons/{id}/progress`, calcul du pourcentage, notifications |
 | `feature/certificates` | `GET /me/certificates`, `GET /certificates/{code}/pdf`, `GET /certificates/verify/{code}` (public) |
 | `feature/dashboards` | `GET /trainer/stats`, `GET /admin/stats`, `GET/PATCH /admin/users` |

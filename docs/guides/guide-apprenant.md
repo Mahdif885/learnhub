@@ -1,6 +1,6 @@
 # Guide de l'apprenant
 
-Ce guide explique comment trouver un cours et le suivre sur LearnHub. Il sera complété au fil des fonctionnalités (quiz, progression, certificats).
+Ce guide explique comment trouver un cours et le suivre sur LearnHub. Il sera complété au fil des fonctionnalités (progression, certificats).
 
 ## Créer un compte
 
@@ -29,6 +29,18 @@ Cliquez sur **S'inscrire gratuitement** : la première leçon s'ouvre aussitôt.
 - **Vidéos** : utilisez la barre de lecture pour avancer ou revenir en arrière, le plein écran est disponible.
 - **Documents** : les PDF s'affichent dans la page ; tous les documents peuvent être téléchargés.
 - Passez à la leçon suivante avec le bouton en bas de page.
+
+## Passer un quiz
+
+Les quiz apparaissent dans le programme, à la fin des modules. Ouvrez-en un pour voir ses règles : nombre de questions, durée, seuil de réussite et tentatives restantes.
+
+- Cliquez sur **Commencer le quiz**. Si le quiz a une durée, un compte à rebours s'affiche en haut ; à la fin du temps, vos réponses sont envoyées automatiquement.
+- Une question s'affiche à la fois. Les numéros en haut permettent de passer d'une question à l'autre ; ceux déjà répondus sont remplis.
+- Pour un **choix multiple**, cochez toutes les bonnes réponses : la question ne rapporte des points que si vous cochez exactement les bonnes.
+- Si vous rechargez la page, vos réponses sont conservées et la tentative reprend où vous en étiez.
+- Cliquez sur **Terminer et envoyer**. Votre note s'affiche immédiatement, avec la correction et les explications du formateur (s'il les a activées).
+
+Vous retrouvez toutes vos tentatives et leurs corrections sur la page du quiz.
 
 ## Mes cours
 
