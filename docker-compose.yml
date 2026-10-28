@@ -23,8 +23,10 @@ services:
       timeout: 5s
       retries: 10
 
+  # S3-compatible object storage. The official minio/minio image is no longer published on Docker Hub;
+  # pgsty/silo is a community build of the same MinIO server (same variables, same API).
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -35,11 +37,6 @@ services:
       - "9001:9001"   # web console
     volumes:
       - minio-data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
 
   backend:
     build: ./backend
@@ -48,7 +45,7 @@ services:
       postgres:
         condition: service_healthy
       minio:
-        condition: service_healthy
+        condition: service_started   # the backend creates the bucket itself once MinIO answers
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-learnhub}
       DB_USERNAME: ${POSTGRES_USER:-learnhub}

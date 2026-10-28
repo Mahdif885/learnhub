@@ -36,16 +36,35 @@ public class StorageService {
         this.bucket = properties.minio().bucket();
     }
 
-    /** Creates the bucket at startup. Failure is logged, not fatal, so the API still starts without MinIO. */
+    /** Set once the bucket is known to exist, so the check runs only until MinIO is reachable. */
+    private volatile boolean bucketReady = false;
+
+    /**
+     * Tries to create the bucket at startup. Failure is only logged: MinIO may still be starting,
+     * and the next upload retries through {@link #ensureBucket()}.
+     */
     @EventListener(ApplicationReadyEvent.class)
+    public void initBucket() {
+        try {
+            ensureBucket();
+        } catch (StorageException e) {
+            log.warn("MinIO is not reachable yet, the bucket will be created on the first upload: {}",
+                    e.getCause().getMessage());
+        }
+    }
+
     public void ensureBucket() {
+        if (bucketReady) {
+            return;
+        }
         try {
             if (!minio.bucketExists(BucketExistsArgs.builder().bucket(bucket).build())) {
                 minio.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
                 log.info("Created MinIO bucket '{}'", bucket);
             }
+            bucketReady = true;
         } catch (Exception e) {
-            log.warn("MinIO is not reachable, file uploads will fail until it is: {}", e.getMessage());
+            throw new StorageException("Bucket '" + bucket + "' is not available", e);
         }
     }
 
