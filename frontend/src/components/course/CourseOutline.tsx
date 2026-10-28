@@ -126,19 +126,48 @@ export function CourseOutline({
                     </li>
                   );
                 })}
-                {module.quizzes.map((quiz) => (
-                  <li key={`quiz-${quiz.id}`}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.75, px: 1, color: 'text.secondary' }}>
-                      <QuizOutlined fontSize="small" />
+                {module.quizzes.map((quiz) => {
+                  const open = canOpen({ preview: false });
+                  const row = (
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1.25,
+                        width: '100%',
+                        py: 0.75,
+                        px: 1,
+                        textAlign: 'left',
+                        color: open ? 'text.primary' : 'text.secondary',
+                      }}
+                    >
+                      <QuizOutlined fontSize="small" sx={{ color: 'text.secondary' }} />
                       <Typography sx={{ flex: 1, minWidth: 0 }} noWrap={dense}>
                         {quiz.title}
                       </Typography>
-                      <Typography variant="body2" sx={{ whiteSpace: 'nowrap' }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
                         {plural(quiz.questionCount, 'question')}
                       </Typography>
+                      {!open && <LockOutlined fontSize="small" aria-label="Réservé aux inscrits" />}
                     </Box>
-                  </li>
-                ))}
+                  );
+                  return (
+                    <li key={`quiz-${quiz.id}`}>
+                      {open ? (
+                        <ButtonBase
+                          component={RouterLink}
+                          to={`/learn/${slug}/quiz/${quiz.id}`}
+                          data-testid="outline-quiz"
+                          sx={{ width: '100%', borderRadius: 1.5, '&:hover': { bgcolor: 'action.hover' } }}
+                        >
+                          {row}
+                        </ButtonBase>
+                      ) : (
+                        row
+                      )}
+                    </li>
+                  );
+                })}
               </Box>
             </Box>
           </Box>

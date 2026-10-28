@@ -11,11 +11,14 @@ import { ForbiddenPage, NotFoundPage } from './pages/ErrorPages';
 import { LessonPage } from './pages/LessonPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyCoursesPage } from './pages/MyCoursesPage';
+import { QuizEditorPage } from './pages/QuizEditorPage';
+import { QuizPage } from './pages/QuizPage';
+import { QuizResultsPage } from './pages/QuizResultsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { StudioPage } from './pages/StudioPage';
 
 /**
- * Route map. Each feature branch adds its pages here (next: feature/quiz -> /quiz/:id).
+ * Route map. Each feature branch adds its pages here.
  */
 export default function App() {
   return (
@@ -33,6 +36,7 @@ export default function App() {
           <Route path="catalog" element={<CatalogPage />} />
           <Route path="catalog/:slug" element={<CourseDetailPage />} />
           <Route path="learn/:slug/:lessonId" element={<LessonPage />} />
+          <Route path="learn/:slug/quiz/:quizId" element={<QuizPage />} />
           <Route path="forbidden" element={<ForbiddenPage />} />
 
           <Route element={<RequireAuth roles={['APPRENANT']} />}>
@@ -41,6 +45,8 @@ export default function App() {
           <Route element={<RequireAuth roles={['FORMATEUR', 'ADMIN']} />}>
             <Route path="studio" element={<StudioPage />} />
             <Route path="studio/courses/:id" element={<CourseEditorPage />} />
+            <Route path="studio/quizzes/:quizId" element={<QuizEditorPage />} />
+            <Route path="studio/quizzes/:quizId/results" element={<QuizResultsPage />} />
           </Route>
           <Route element={<RequireAuth roles={['ADMIN']} />}>
             <Route path="admin" element={<AdminPage />} />

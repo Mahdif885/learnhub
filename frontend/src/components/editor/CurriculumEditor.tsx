@@ -3,7 +3,9 @@ import ArticleOutlined from '@mui/icons-material/ArticleOutlined';
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
 import DragIndicator from '@mui/icons-material/DragIndicator';
 import EditOutlined from '@mui/icons-material/EditOutlined';
+import InsightsOutlined from '@mui/icons-material/InsightsOutlined';
 import PlayCircleOutlined from '@mui/icons-material/PlayCircleOutlined';
+import QuizOutlined from '@mui/icons-material/QuizOutlined';
 import TextSnippetOutlined from '@mui/icons-material/TextSnippetOutlined';
 import { Alert, Box, Button, Chip, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import {
@@ -25,6 +27,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { parseApiError } from '../../api/client';
 import { trainerApi } from '../../api/courses';
 import { formatDuration, plural } from '../../lib/format';
@@ -189,18 +192,51 @@ export function CurriculumEditor({ course }: { course: CourseDetail }) {
                           </SortableContext>
                         </DndContext>
                         {module.quizzes.length > 0 && (
-                          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-                            {plural(module.quizzes.length, 'quiz', 'quiz')} dans ce module
-                          </Typography>
+                          <Stack spacing={0.75} sx={{ mt: 0.75 }}>
+                            {module.quizzes.map((quiz) => (
+                              <Stack
+                                key={quiz.id}
+                                direction="row"
+                                spacing={1}
+                                data-testid="quiz-row"
+                                sx={{ alignItems: 'center', py: 0.5, pl: 1.5, pr: 0.5, borderRadius: 1.5, border: 1, borderColor: 'divider' }}
+                              >
+                                <QuizOutlined fontSize="small" sx={{ color: 'text.secondary' }} />
+                                <Typography sx={{ flex: 1, minWidth: 0 }} noWrap>
+                                  {quiz.title}
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' }, whiteSpace: 'nowrap' }}>
+                                  {plural(quiz.questionCount, 'question')}, seuil {quiz.passingScore} %
+                                </Typography>
+                                <Tooltip title="Résultats">
+                                  <IconButton size="small" component={RouterLink} to={`/studio/quizzes/${quiz.id}/results`} aria-label={`Résultats de ${quiz.title}`}>
+                                    <InsightsOutlined fontSize="small" />
+                                  </IconButton>
+                                </Tooltip>
+                                <IconButton size="small" component={RouterLink} to={`/studio/quizzes/${quiz.id}`} aria-label={`Modifier ${quiz.title}`}>
+                                  <EditOutlined fontSize="small" />
+                                </IconButton>
+                              </Stack>
+                            ))}
+                          </Stack>
                         )}
-                        <Button
-                          startIcon={<Add />}
-                          sx={{ mt: 1 }}
-                          onClick={() => setPending({ kind: 'lesson', moduleId: module.id })}
-                          data-testid="add-lesson"
-                        >
-                          Ajouter une leçon
-                        </Button>
+                        <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: 'wrap' }}>
+                          <Button
+                            startIcon={<Add />}
+                            onClick={() => setPending({ kind: 'lesson', moduleId: module.id })}
+                            data-testid="add-lesson"
+                          >
+                            Ajouter une leçon
+                          </Button>
+                          <Button
+                            startIcon={<Add />}
+                            component={RouterLink}
+                            to={`/studio/quizzes/new?module=${module.id}&course=${courseId}`}
+                            data-testid="add-quiz"
+                          >
+                            Ajouter un quiz
+                          </Button>
+                        </Stack>
                       </Box>
                     </Paper>
                   )}

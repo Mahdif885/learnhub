@@ -53,3 +53,34 @@ export function plural(count: number, singular: string, pluralForm = `${singular
 export function courseDuration(totalSeconds: number, estimatedMinutes: number | null): string {
   return formatDuration(totalSeconds) || formatDuration((estimatedMinutes ?? 0) * 60);
 }
+
+export const QUESTION_TYPE_LABELS: Record<'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE', string> = {
+  SINGLE_CHOICE: 'Choix unique',
+  MULTIPLE_CHOICE: 'Choix multiple',
+  TRUE_FALSE: 'Vrai ou faux',
+};
+
+/** 66.7 -> "66,7 %", 100 -> "100 %". */
+export function formatPercent(value: number | null | undefined): string {
+  if (value === null || value === undefined) return '';
+  return `${String(Math.round(value * 10) / 10).replace('.', ',')} %`;
+}
+
+/** 1.5 -> "1,5". */
+export function formatPoints(value: number): string {
+  return String(Math.round(value * 10) / 10).replace('.', ',');
+}
+
+/** 125 -> "2:05". */
+export function formatClock(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(s / 3600);
+  const minutes = Math.floor((s % 3600) / 60);
+  const seconds = String(s % 60).padStart(2, '0');
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${minutes}:${seconds}`;
+}
+
+export function formatDateTime(iso: string | null | undefined): string {
+  if (!iso) return '';
+  return new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
