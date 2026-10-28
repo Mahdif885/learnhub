@@ -1,16 +1,81 @@
-import { PlannedFeature } from '../components/PlannedFeature';
+import { Box, Button, LinearProgress, Paper, Stack, Typography } from '@mui/material';
+import { useQuery } from '@tanstack/react-query';
+import { Link as RouterLink } from 'react-router-dom';
+import { catalogApi } from '../api/courses';
+import { CourseCover } from '../components/course/CourseCover';
+import { ErrorState, Loading } from '../components/QueryState';
+import { formatDate } from '../lib/format';
+import { tokens } from '../theme/theme';
 
+/** Courses the learner is enrolled in, most recently opened first. */
 export function MyCoursesPage() {
+  const enrollments = useQuery({ queryKey: ['enrollments'], queryFn: catalogApi.myEnrollments });
+
   return (
-    <PlannedFeature
-      title="Mes cours"
-      intro="Les formations auxquelles vous êtes inscrit, avec votre avancement."
-      branch="feature/progress-websocket"
-      contents={[
-        'Progression par cours et reprise de la dernière leçon',
-        'Lecteur vidéo qui mémorise la position',
-        'Historique des quiz et téléchargement des certificats',
-      ]}
-    />
+    <Box sx={{ maxWidth: 960 }}>
+      <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
+        Mes cours
+      </Typography>
+      <Typography color="text.secondary" sx={{ mb: 4 }}>
+        Reprenez vos formations là où vous les avez laissées.
+      </Typography>
+
+      {enrollments.isLoading && <Loading />}
+      {enrollments.isError && <ErrorState error={enrollments.error} onRetry={() => enrollments.refetch()} />}
+
+      {enrollments.data?.length === 0 && (
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+          <Typography variant="h4" component="p">
+            Vous n'êtes inscrit à aucun cours.
+          </Typography>
+          <Button variant="contained" component={RouterLink} to="/catalog">
+            Parcourir le catalogue
+          </Button>
+        </Stack>
+      )}
+
+      <Stack spacing={2} component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+        {enrollments.data?.map((enrollment) => {
+          const { course } = enrollment;
+          const percent = Math.round(enrollment.progressPercent);
+          return (
+            <Paper component="li" variant="outlined" key={enrollment.id} data-testid="enrollment" sx={{ overflow: 'hidden' }}>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '200px 1fr' } }}>
+                <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} height={{ xs: 120, sm: '100%' }} />
+                <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                  <Box>
+                    <Typography variant="h4" component="h2">
+                      {course.title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {course.trainer.firstName} {course.trainer.lastName}, inscrit le {formatDate(enrollment.enrolledAt)}
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                      <Typography variant="body2">Progression</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {percent} %
+                      </Typography>
+                    </Stack>
+                    <LinearProgress
+                      variant="determinate"
+                      value={percent}
+                      aria-label={`Progression : ${percent} %`}
+                      sx={{ bgcolor: 'action.hover', '& .MuiLinearProgress-bar': { bgcolor: tokens.saffron } }}
+                    />
+                  </Box>
+                  <Box>
+                    <Button variant="contained" component={RouterLink} to={`/catalog/${course.slug}`}>
+                      {percent > 0 ? 'Continuer' : 'Commencer'}
+                    </Button>
+                  </Box>
+                </Box>
+              </Box>
+            </Paper>
+          );
+        })}
+      </Stack>
+    </Box>
   );
 }

@@ -1,0 +1,53 @@
+import { Box, CardActionArea, Paper, Stack, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { courseDuration, plural } from '../../lib/format';
+import type { CourseSummary } from '../../types/course';
+import { LevelChip } from './CourseChips';
+import { CourseCover } from './CourseCover';
+
+/** Catalog tile: cover, title, trainer and the facts that help choose a course. */
+export function CourseCard({ course }: { course: CourseSummary }) {
+  const duration = courseDuration(course.totalDurationSeconds, course.estimatedDurationMinutes);
+  return (
+    <Paper variant="outlined" sx={{ overflow: 'hidden', height: '100%' }}>
+      <CardActionArea
+        component={RouterLink}
+        to={`/catalog/${course.slug}`}
+        data-testid="course-card"
+        sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
+      >
+        <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} />
+        <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
+          {course.category && (
+            <Typography variant="body2" color="primary" sx={{ fontWeight: 600 }}>
+              {course.category.name}
+            </Typography>
+          )}
+          <Typography variant="h5" component="h3" sx={{ lineHeight: 1.25 }}>
+            {course.title}
+          </Typography>
+          {course.shortDescription && (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+            >
+              {course.shortDescription}
+            </Typography>
+          )}
+          <Typography variant="body2" color="text.secondary">
+            {course.trainer.firstName} {course.trainer.lastName}
+          </Typography>
+          <Box sx={{ flex: 1 }} />
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+            <LevelChip level={course.level} />
+            <Typography variant="body2" color="text.secondary">
+              {plural(course.lessonCount, 'leçon')}
+              {duration && `, ${duration}`}
+            </Typography>
+          </Stack>
+        </Box>
+      </CardActionArea>
+    </Paper>
+  );
+}

@@ -1,0 +1,158 @@
+import ArrowBack from '@mui/icons-material/ArrowBack';
+import VisibilityOutlined from '@mui/icons-material/VisibilityOutlined';
+import { Alert, Box, Button, Link, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { parseApiError } from '../api/client';
+import { trainerApi } from '../api/courses';
+import { StatusChip } from '../components/course/CourseChips';
+import { ConfirmDialog } from '../components/editor/ConfirmDialog';
+import { CourseInfoForm } from '../components/editor/CourseInfoForm';
+import { CurriculumEditor } from '../components/editor/CurriculumEditor';
+import { ErrorState, Loading } from '../components/QueryState';
+import { plural } from '../lib/format';
+import type { CourseDetail } from '../types/course';
+
+type TabKey = 'program' | 'info';
+
+/** Trainer workspace for one course: program (modules and lessons), general information, publication. */
+export function CourseEditorPage() {
+  const id = Number(useParams().id);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [params, setParams] = useSearchParams();
+  const tab: TabKey = params.get('tab') === 'info' ? 'info' : 'program';
+  const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const queryKey = ['trainer-course', id];
+  const course = useQuery({ queryKey, queryFn: () => trainerApi.course(id), enabled: Number.isFinite(id) });
+
+  const store = (data: CourseDetail) => {
+    queryClient.setQueryData(queryKey, data);
+    void queryClient.invalidateQueries({ queryKey: ['trainer-courses'] });
+    void queryClient.invalidateQueries({ queryKey: ['course', data.summary.slug] });
+  };
+
+  const publication = useMutation({
+    mutationFn: (publish: boolean) => (publish ? trainerApi.publish(id) : trainerApi.unpublish(id)),
+    onSuccess: (data) => {
+      setError(null);
+      store(data);
+      void queryClient.invalidateQueries({ queryKey: ['catalog'] });
+    },
+    onError: (e) => setError(parseApiError(e).message),
+  });
+
+  const removal = useMutation({
+    mutationFn: () => trainerApi.remove(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['trainer-courses'] });
+      navigate('/studio', { replace: true });
+    },
+    onError: (e) => {
+      setConfirmDelete(false);
+      setError(parseApiError(e).message);
+    },
+  });
+
+  if (course.isLoading) return <Loading />;
+  if (course.isError) return <ErrorState error={course.error} onRetry={() => course.refetch()} />;
+  if (!course.data) return null;
+
+  const detail = course.data;
+  const { summary } = detail;
+  const published = summary.status === 'PUBLISHED';
+
+  return (
+    <Box sx={{ maxWidth: 1100 }}>
+      <Link component={RouterLink} to="/studio" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
+        <ArrowBack fontSize="small" /> Mes formations
+      </Link>
+
+      <Stack
+        direction={{ xs: 'column', md: 'row' }}
+        spacing={2}
+        sx={{ mb: 3, justifyContent: 'space-between', alignItems: { md: 'flex-end' } }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1 }}>
+            <StatusChip status={summary.status} />
+            <Typography variant="body2" color="text.secondary">
+              {plural(summary.moduleCount, 'module')}, {plural(summary.lessonCount, 'leçon')},{' '}
+              {plural(summary.enrollmentCount, 'inscrit')}
+            </Typography>
+          </Stack>
+          <Typography variant="h2" component="h1" data-testid="editor-title">
+            {summary.title}
+          </Typography>
+        </Box>
+        <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0, flexWrap: 'wrap', rowGap: 1 }}>
+          <Button startIcon={<VisibilityOutlined />} component={RouterLink} to={`/catalog/${summary.slug}`}>
+            Voir la page
+          </Button>
+          {published ? (
+            <Button variant="outlined" disabled={publication.isPending} onClick={() => publication.mutate(false)} data-testid="unpublish">
+              Repasser en brouillon
+            </Button>
+          ) : (
+            <Button variant="contained" disabled={publication.isPending} onClick={() => publication.mutate(true)} data-testid="publish">
+              Publier le cours
+            </Button>
+          )}
+        </Stack>
+      </Stack>
+
+      {error && (
+        <Alert severity="error" onClose={() => setError(null)} sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      {!published && summary.lessonCount === 0 && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Ajoutez au moins un module et une leçon pour pouvoir publier ce cours.
+        </Alert>
+      )}
+
+      <Tabs
+        value={tab}
+        onChange={(_, value: TabKey) => setParams(value === 'program' ? {} : { tab: value }, { replace: true })}
+        sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}
+      >
+        <Tab value="program" label="Programme" data-testid="tab-program" />
+        <Tab value="info" label="Informations" data-testid="tab-info" />
+      </Tabs>
+
+      {tab === 'program' && <CurriculumEditor course={detail} />}
+      {tab === 'info' && (
+        <>
+          <CourseInfoForm key={detail.summary.updatedAt} course={detail} onSave={(payload) => trainerApi.update(id, payload).then(store)} />
+          <Box sx={{ mt: 6, pt: 3, borderTop: 1, borderColor: 'divider' }}>
+            <Typography variant="h5" component="h2" sx={{ mb: 1 }}>
+              Supprimer le cours
+            </Typography>
+            <Typography color="text.secondary" sx={{ mb: 2, maxWidth: 640 }}>
+              {summary.enrollmentCount > 0
+                ? 'Des apprenants sont inscrits à ce cours : repassez-le en brouillon pour le retirer du catalogue.'
+                : 'Le cours, ses modules, ses leçons et ses quiz seront définitivement supprimés.'}
+            </Typography>
+            <Button color="error" variant="outlined" disabled={summary.enrollmentCount > 0} onClick={() => setConfirmDelete(true)}>
+              Supprimer le cours
+            </Button>
+          </Box>
+        </>
+      )}
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Supprimer ce cours ?"
+        message={`« ${summary.title} » et tout son contenu seront définitivement supprimés.`}
+        confirmLabel="Supprimer le cours"
+        pending={removal.isPending}
+        onConfirm={() => removal.mutate()}
+        onClose={() => setConfirmDelete(false)}
+      />
+    </Box>
+  );
+}

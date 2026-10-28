@@ -1,0 +1,55 @@
+import type { CourseLevel, CourseStatus, LessonType } from '../types/course';
+
+export const LEVEL_LABELS: Record<CourseLevel, string> = {
+  BEGINNER: 'Débutant',
+  INTERMEDIATE: 'Intermédiaire',
+  ADVANCED: 'Avancé',
+};
+
+export const STATUS_LABELS: Record<CourseStatus, string> = {
+  DRAFT: 'Brouillon',
+  PUBLISHED: 'Publié',
+  ARCHIVED: 'Archivé',
+};
+
+export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
+  VIDEO: 'Vidéo',
+  DOCUMENT: 'Document',
+  TEXT: 'Texte',
+};
+
+export const LANGUAGE_LABELS: Record<string, string> = {
+  fr: 'Français',
+  en: 'Anglais',
+  ar: 'Arabe',
+};
+
+/** 5400 -> "1 h 30", 720 -> "12 min", 40 -> "1 min". */
+export function formatDuration(seconds: number | null | undefined): string {
+  if (!seconds || seconds <= 0) return '';
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest === 0 ? `${hours} h` : `${hours} h ${String(rest).padStart(2, '0')}`;
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} Mo`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2).replace('.', ',')} Go`;
+}
+
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
+  return `${count} ${count > 1 ? pluralForm : singular}`;
+}
+
+/** Course duration shown to learners: real lesson total when known, else the trainer's estimate. */
+export function courseDuration(totalSeconds: number, estimatedMinutes: number | null): string {
+  return formatDuration(totalSeconds) || formatDuration((estimatedMinutes ?? 0) * 60);
+}
