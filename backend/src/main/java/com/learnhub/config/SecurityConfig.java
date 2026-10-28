@@ -66,7 +66,10 @@ public class SecurityConfig {
      */
     @SuppressWarnings("deprecation")
     private static RequestMatcher ant(HttpMethod method, String pattern) {
-        return AntPathRequestMatcher.antMatcher(method, pattern);
+        // antMatcher(method, pattern) rejects a null method: use the single-argument form for "any method"
+        return method == null
+                ? AntPathRequestMatcher.antMatcher(pattern)
+                : AntPathRequestMatcher.antMatcher(method, pattern);
     }
 
     @Bean
