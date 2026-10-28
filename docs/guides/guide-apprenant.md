@@ -1,0 +1,35 @@
+# Guide de l'apprenant
+
+Ce guide explique comment trouver un cours et le suivre sur LearnHub. Il sera complété au fil des fonctionnalités (quiz, progression, certificats).
+
+## Créer un compte
+
+1. Sur la page de connexion, choisissez **Créer un compte**.
+2. Sous « Je souhaite », gardez **Suivre des cours**.
+3. Renseignez votre nom, votre adresse e-mail et un mot de passe (8 caractères minimum, avec une lettre et un chiffre).
+
+## Trouver un cours
+
+Ouvrez le **Catalogue**. Vous pouvez :
+
+- rechercher par mots-clés (titre ou résumé) ;
+- filtrer par **catégorie** et par **niveau**.
+
+Les filtres apparaissent dans l'adresse de la page : vous pouvez l'enregistrer ou la partager.
+
+## La page d'un cours
+
+Elle présente le formateur, le niveau, la durée et le **programme** complet. Les leçons marquées **Aperçu gratuit** sont accessibles sans inscription ; les autres portent un cadenas.
+
+Cliquez sur **S'inscrire gratuitement** : la première leçon s'ouvre aussitôt.
+
+## Suivre les leçons
+
+- Le programme reste affiché à gauche (bouton **Programme** sur téléphone) ; la leçon en cours est surlignée.
+- **Vidéos** : utilisez la barre de lecture pour avancer ou revenir en arrière, le plein écran est disponible.
+- **Documents** : les PDF s'affichent dans la page ; tous les documents peuvent être téléchargés.
+- Passez à la leçon suivante avec le bouton en bas de page.
+
+## Mes cours
+
+**Mes cours** liste vos inscriptions, la plus récemment ouverte en premier, avec votre progression.
