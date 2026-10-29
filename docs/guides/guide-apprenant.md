@@ -1,6 +1,6 @@
 # Guide de l'apprenant
 
-Ce guide explique comment trouver un cours et le suivre sur LearnHub. Il sera complété au fil des fonctionnalités (progression, certificats).
+Ce guide explique comment trouver un cours et le suivre sur LearnHub. Il sera complété au fil des fonctionnalités (certificats).
 
 ## Créer un compte
 
@@ -42,6 +42,16 @@ Les quiz apparaissent dans le programme, à la fin des modules. Ouvrez-en un pou
 
 Vous retrouvez toutes vos tentatives et leurs corrections sur la page du quiz.
 
+## Votre progression
+
+Chaque leçon terminée et chaque quiz réussi font avancer votre progression dans le cours.
+
+- **Vidéos** : la leçon est marquée terminée automatiquement quand vous avez regardé presque toute la vidéo. Si vous vous arrêtez en cours de route, la vidéo reprendra au même endroit la prochaine fois.
+- **Documents et textes** : cliquez sur **Marquer comme terminée** en bas de la leçon une fois lue. Vous pouvez annuler avec **Marquer comme non terminée**.
+- **Quiz** : un quiz compte dès que vous l'avez réussi une fois.
+
+Dans le programme, les leçons terminées et les quiz réussis sont marqués d'une coche jaune, et un module entièrement fait se remplit de jaune. À 100 %, le cours est terminé.
+
 ## Mes cours
 
-**Mes cours** liste vos inscriptions, la plus récemment ouverte en premier, avec votre progression.
+**Mes cours** liste vos inscriptions, la plus récemment ouverte en premier, avec votre progression. **Continuer** vous ramène directement à la dernière leçon ouverte.

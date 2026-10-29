@@ -58,6 +58,9 @@ export function QuizPage() {
   const onFinished = (result: AttemptResult) => {
     queryClient.setQueryData(['attempt', result.attempt.id], { status: result.attempt.status, inProgress: null, result });
     void queryClient.invalidateQueries({ queryKey: ['quiz-info', id] });
+    // A passed quiz counts in the course progress.
+    void queryClient.invalidateQueries({ queryKey: ['course', slug] });
+    void queryClient.invalidateQueries({ queryKey: ['enrollments'] });
     window.scrollTo({ top: 0 });
   };
 

@@ -1,19 +1,23 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
+import CheckCircle from '@mui/icons-material/CheckCircle';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import DownloadOutlined from '@mui/icons-material/DownloadOutlined';
 import ListAlt from '@mui/icons-material/ListAlt';
-import { Alert, Box, Button, Drawer, Link, Paper, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
+import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
+import { Alert, Box, Button, Drawer, LinearProgress, Link, Paper, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-import { useState } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { mediaUrl } from '../api/client';
 import { catalogApi } from '../api/courses';
 import { CourseOutline } from '../components/course/CourseOutline';
 import { ErrorState, Loading } from '../components/QueryState';
 import { canOpenLesson, orderedLessons } from '../lib/course';
-import { formatDuration, formatFileSize, LESSON_TYPE_LABELS } from '../lib/format';
+import { formatDuration, formatFileSize, formatPercent, LESSON_TYPE_LABELS } from '../lib/format';
+import { useLessonTracking } from '../lib/useLessonTracking';
+import { tokens } from '../theme/theme';
 import type { CourseDetail, Lesson } from '../types/course';
 
 /** Lesson player: outline on the side, the video, document or text in the main area. */
@@ -31,6 +35,7 @@ export function LessonPage() {
     enabled: Number.isFinite(id),
     retry: (count, error) => !(axios.isAxiosError(error) && [403, 404].includes(error.response?.status ?? 0)) && count < 1,
   });
+  const tracking = useLessonTracking(lesson.data, slug);
 
   if (course.isLoading) return <Loading />;
   if (course.isError) return <ErrorState error={course.error} onRetry={() => course.refetch()} />;
@@ -44,14 +49,29 @@ export function LessonPage() {
 
   const outline = (
     <Box sx={{ p: wide ? 0 : 2.5, width: wide ? 'auto' : 320 }}>
-      <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
+      <Typography variant="h5" component="h2" sx={{ mb: detail.progress ? 1 : 2 }}>
         {detail.summary.title}
       </Typography>
+      {detail.progress && (
+        <Box sx={{ mb: 2.5 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }} data-testid="course-progress">
+            {formatPercent(detail.progress.percent)} terminé
+          </Typography>
+          <LinearProgress
+            variant="determinate"
+            value={detail.progress.percent}
+            aria-label={`Progression du cours : ${formatPercent(detail.progress.percent)}`}
+            sx={{ bgcolor: 'action.hover', '& .MuiLinearProgress-bar': { bgcolor: tokens.saffron } }}
+          />
+        </Box>
+      )}
       <CourseOutline
         dense
         slug={slug}
         modules={detail.modules}
         currentLessonId={id}
+        completedLessonIds={detail.progress?.completedLessonIds}
+        passedQuizIds={detail.progress?.passedQuizIds}
         canOpen={(l) => canOpenLesson(detail, l)}
       />
     </Box>
@@ -83,7 +103,43 @@ export function LessonPage() {
 
         {lesson.isLoading && <Loading />}
         {lesson.isError && <LessonError error={lesson.error} detail={detail} />}
-        {lesson.data && <LessonContent lesson={lesson.data} />}
+        {lesson.data && <LessonContent lesson={lesson.data} resumeAt={tracking.resumeAt} onVideoTime={tracking.onVideoTime} />}
+
+        {lesson.data && tracking.tracked && (
+          <Paper
+            variant="outlined"
+            sx={{
+              mt: 4,
+              p: 2,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+              flexWrap: 'wrap',
+              borderColor: tracking.completed ? tokens.saffron : 'divider',
+            }}
+          >
+            {tracking.completed ? (
+              <CheckCircle sx={{ color: tokens.saffron }} />
+            ) : (
+              <RadioButtonUnchecked sx={{ color: 'text.secondary' }} />
+            )}
+            <Typography sx={{ flex: 1, minWidth: 200 }}>
+              {tracking.completed
+                ? 'Leçon terminée.'
+                : lesson.data.type === 'VIDEO'
+                  ? 'La leçon sera marquée terminée quand vous aurez regardé presque toute la vidéo.'
+                  : 'Marquez la leçon comme terminée une fois lue.'}
+            </Typography>
+            <Button
+              variant={tracking.completed ? 'text' : 'contained'}
+              disabled={tracking.saving}
+              onClick={() => tracking.setCompleted(!tracking.completed)}
+              data-testid="toggle-complete"
+            >
+              {tracking.completed ? 'Marquer comme non terminée' : 'Marquer comme terminée'}
+            </Button>
+          </Paper>
+        )}
 
         <Stack direction="row" sx={{ mt: 4, justifyContent: 'space-between', gap: 2 }}>
           {previous && canOpenLesson(detail, previous) ? (
@@ -95,7 +151,7 @@ export function LessonPage() {
           )}
           {next && canOpenLesson(detail, next) && (
             <Button
-              variant="contained"
+              variant={!tracking.tracked || tracking.completed ? 'contained' : 'outlined'}
               endIcon={<ChevronRight />}
               component={RouterLink}
               to={`/learn/${slug}/${next.id}`}
@@ -110,7 +166,20 @@ export function LessonPage() {
   );
 }
 
-function LessonContent({ lesson }: { lesson: Lesson }) {
+function LessonContent({
+  lesson,
+  resumeAt,
+  onVideoTime,
+}: {
+  lesson: Lesson;
+  resumeAt: number;
+  onVideoTime: (current: number, duration: number) => void;
+}) {
+  // Resume where the learner stopped, unless that was the very beginning or the very end.
+  const onLoaded = (event: SyntheticEvent<HTMLVideoElement>) => {
+    const video = event.currentTarget;
+    if (resumeAt > 5 && resumeAt < video.duration - 10) video.currentTime = resumeAt;
+  };
   const duration = formatDuration(lesson.durationSeconds);
   return (
     <Box component="article">
@@ -129,6 +198,10 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
           controls
           preload="metadata"
           src={mediaUrl(lesson.media.contentUrl)}
+          onLoadedMetadata={onLoaded}
+          onTimeUpdate={(event: SyntheticEvent<HTMLVideoElement>) =>
+            onVideoTime(event.currentTarget.currentTime, event.currentTarget.duration)
+          }
           sx={{ width: '100%', maxHeight: '70vh', bgcolor: '#000', borderRadius: 2, display: 'block' }}
         >
           Votre navigateur ne peut pas lire cette vidéo.

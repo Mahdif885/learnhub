@@ -31,10 +31,11 @@ Toutes les erreurs ont la même forme :
 |---|---|---|---|
 | GET | `/categories` | public | catégories, triées par nom |
 | GET | `/courses?q=&category=&level=&page=0&size=12` | public | cours publiés, les plus récents d'abord → `{content, page, size, totalElements, totalPages}` |
-| GET | `/courses/{slug}` | public | page du cours : résumé, description, programme, `enrolled`, `canEdit`. Un brouillon renvoie 404 sauf à son formateur et aux admins |
+| GET | `/courses/{slug}` | public | page du cours : résumé, description, programme, `enrolled`, `canEdit`, `progress` (si inscrit). Un brouillon renvoie 404 sauf à son formateur et aux admins |
 | POST | `/courses/{id}/enroll` | apprenant | inscription → 201, ou 200 si déjà inscrit |
 | GET | `/lessons/{id}` | connecté | contenu d'une leçon : 403 si la leçon n'est ni un aperçu gratuit, ni d'un cours suivi |
-| GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord |
+| PUT | `/lessons/{id}/progress` | apprenant inscrit | `{positionSeconds, secondsSpent, completed}` (tous facultatifs) → progression de la leçon et du cours |
+| GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord, avec `progressPercent`, `status` et `resumeLessonId` |
 
 ### Création de cours (formateur, admin)
 
@@ -98,7 +99,19 @@ Règles :
 - Chaque tentative compte dans la limite, y compris celles expirées.
 - Une fois le quiz passé par un apprenant, seuls les textes, les explications et l'ordre restent modifiables (`409` sinon), pour que les notes déjà données restent justes.
 
-### Fichiers
+### Progression
+
+Un cours est fait d'**étapes** : ses leçons (terminées) et ses quiz (réussis au moins une fois). La progression est la part d'étapes faites. À 100 %, l'inscription passe à `COMPLETED`, définitivement : un cours terminé le reste même si le formateur ajoute une leçon ensuite.
+
+Une vidéo est marquée terminée automatiquement quand l'apprenant en a regardé 90 % ; les autres leçons se marquent à la main. La position de lecture et le temps passé sont enregistrés toutes les 30 secondes et en quittant la page.
+
+### Temps réel (STOMP sur `/ws`)
+
+| Destination | Événements |
+|---|---|
+| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur) |
+| `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
+
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
@@ -112,6 +125,5 @@ Accès au contenu d'un fichier : public pour l'image de couverture d'un cours pu
 
 | Branche | Endpoints |
 |---|---|
-| `feature/progress-websocket` | `PUT /lessons/{id}/progress`, calcul du pourcentage, notifications |
 | `feature/certificates` | `GET /me/certificates`, `GET /certificates/{code}/pdf`, `GET /certificates/verify/{code}` (public) |
 | `feature/dashboards` | `GET /trainer/stats`, `GET /admin/stats`, `GET/PATCH /admin/users` |

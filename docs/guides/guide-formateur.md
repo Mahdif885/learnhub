@@ -85,7 +85,7 @@ Cliquez sur **Publier le cours** (il faut au moins une leçon). Le cours appara�
 
 Quand un apprenant s'inscrit, une notification apparaît en direct dans votre tableau de bord.
 
-**Repasser en brouillon** retire le cours du catalogue ; les apprenants déjà inscrits gardent leur accès.
+**Repasser en brouillon** retire le cours du catalogue. Les apprenants inscrits restent inscrits, avec leur progression, mais n'accèdent plus aux leçons tant que le cours n'est pas republié.
 
 ## Supprimer
 

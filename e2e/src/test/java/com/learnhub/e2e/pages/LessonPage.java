@@ -1,6 +1,7 @@
 package com.learnhub.e2e.pages;
 
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
 /** Lesson player. */
 public class LessonPage extends BasePage {
@@ -27,5 +28,17 @@ public class LessonPage extends BasePage {
         clickable("next-lesson").click();
         wait.until(d -> !title().equals(current));
         return this;
+    }
+
+    /** Marks the lesson completed and waits for the course progress to show {@code expectedPercent}. */
+    public LessonPage markCompleted(String expectedPercent) {
+        clickable("toggle-complete").click();
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(testId("toggle-complete"), "non terminée"));
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(testId("course-progress"), expectedPercent));
+        return this;
+    }
+
+    public String courseProgress() {
+        return visible("course-progress").getText();
     }
 }

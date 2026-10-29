@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CourseFlowE2ETest extends BaseE2ETest {
 
     @Test
-    @DisplayName("Un formateur publie un cours, un apprenant s'y inscrit et suit les leçons")
+    @DisplayName("Un formateur publie un cours, un apprenant s'y inscrit, suit les leçons et termine le cours")
     void trainerPublishesLearnerFollows() {
         String title = "Git en pratique " + System.currentTimeMillis();
 
@@ -43,7 +43,12 @@ class CourseFlowE2ETest extends BaseE2ETest {
         assertThat(lesson.title()).isEqualTo("Créer un dépôt");
         assertThat(lesson.content()).contains("git init");
 
+        // Progress: one lesson out of two completed
+        assertThat(lesson.courseProgress()).startsWith("0 %");
+        lesson.markCompleted("50 %");
+
         lesson.next();
         assertThat(lesson.title()).isEqualTo("Premier commit");
+        lesson.markCompleted("100 %");
     }
 }

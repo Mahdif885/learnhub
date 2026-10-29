@@ -1,4 +1,4 @@
-import { Box, Button, LinearProgress, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import { catalogApi } from '../api/courses';
@@ -44,9 +44,14 @@ export function MyCoursesPage() {
                 <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} height={{ xs: 120, sm: '100%' }} />
                 <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                   <Box>
-                    <Typography variant="h4" component="h2">
-                      {course.title}
-                    </Typography>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                      <Typography variant="h4" component="h2">
+                        {course.title}
+                      </Typography>
+                      {enrollment.status === 'COMPLETED' && (
+                        <Chip size="small" label="Terminé" sx={{ bgcolor: tokens.saffron, color: tokens.ink, fontWeight: 600 }} />
+                      )}
+                    </Stack>
                     <Typography variant="body2" color="text.secondary">
                       {course.trainer.firstName} {course.trainer.lastName}, inscrit le {formatDate(enrollment.enrolledAt)}
                     </Typography>
@@ -66,8 +71,16 @@ export function MyCoursesPage() {
                     />
                   </Box>
                   <Box>
-                    <Button variant="contained" component={RouterLink} to={`/catalog/${course.slug}`}>
-                      {percent > 0 ? 'Continuer' : 'Commencer'}
+                    <Button
+                      variant="contained"
+                      component={RouterLink}
+                      to={enrollment.resumeLessonId ? `/learn/${course.slug}/${enrollment.resumeLessonId}` : `/catalog/${course.slug}`}
+                      data-testid="continue-course"
+                    >
+                      {enrollment.status === 'COMPLETED' ? 'Revoir le cours' : percent > 0 ? 'Continuer' : 'Commencer'}
+                    </Button>
+                    <Button component={RouterLink} to={`/catalog/${course.slug}`} sx={{ ml: 1 }}>
+                      Programme
                     </Button>
                   </Box>
                 </Box>

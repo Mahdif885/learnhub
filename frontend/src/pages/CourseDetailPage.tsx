@@ -1,5 +1,5 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
-import { Alert, Box, Button, Link, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
@@ -11,7 +11,8 @@ import { CourseCover } from '../components/course/CourseCover';
 import { CourseOutline } from '../components/course/CourseOutline';
 import { ErrorState, Loading } from '../components/QueryState';
 import { canOpenLesson, orderedLessons } from '../lib/course';
-import { courseDuration, formatDate, LANGUAGE_LABELS, plural } from '../lib/format';
+import { courseDuration, formatDate, formatPercent, LANGUAGE_LABELS, plural } from '../lib/format';
+import { tokens } from '../theme/theme';
 
 export function CourseDetailPage() {
   const { slug = '' } = useParams();
@@ -60,10 +61,37 @@ export function CourseDetailPage() {
       </Button>
     );
   } else if (detail.enrolled && firstLesson) {
+    const progress = detail.progress;
+    const resume = progress?.resumeLessonId ?? firstLesson.id;
+    const started = (progress?.completedItems ?? 0) > 0;
     action = (
-      <Button variant="contained" component={RouterLink} to={`/learn/${slug}/${firstLesson.id}`} data-testid="start-course">
-        Commencer le cours
-      </Button>
+      <Box sx={{ maxWidth: 420 }}>
+        {progress && (
+          <Box sx={{ mb: 2 }}>
+            <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+              <Typography sx={{ fontWeight: 600 }}>
+                {progress.status === 'COMPLETED' ? 'Cours terminé' : 'Votre progression'}
+              </Typography>
+              <Typography sx={{ fontWeight: 600 }} data-testid="course-progress">
+                {formatPercent(progress.percent)}
+              </Typography>
+            </Stack>
+            <LinearProgress
+              variant="determinate"
+              value={progress.percent}
+              aria-label={`Progression : ${formatPercent(progress.percent)}`}
+              sx={{ bgcolor: 'action.hover', '& .MuiLinearProgress-bar': { bgcolor: tokens.saffron } }}
+            />
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              {progress.completedItems} sur {plural(progress.totalItems, 'étape')} : leçons terminées et quiz réussis
+              {progress.completedAt && `, terminé le ${formatDate(progress.completedAt)}`}
+            </Typography>
+          </Box>
+        )}
+        <Button variant="contained" component={RouterLink} to={`/learn/${slug}/${resume}`} data-testid="start-course">
+          {started ? 'Continuer le cours' : 'Commencer le cours'}
+        </Button>
+      </Box>
     );
   } else if (isLearner) {
     action = (
@@ -147,7 +175,13 @@ export function CourseDetailPage() {
           <Typography id="program-title" variant="h3" component="h2" sx={{ mb: 2.5 }}>
             Programme
           </Typography>
-          <CourseOutline slug={slug} modules={detail.modules} canOpen={(lesson) => canOpenLesson(detail, lesson)} />
+          <CourseOutline
+            slug={slug}
+            modules={detail.modules}
+            completedLessonIds={detail.progress?.completedLessonIds}
+            passedQuizIds={detail.progress?.passedQuizIds}
+            canOpen={(lesson) => canOpenLesson(detail, lesson)}
+          />
         </Box>
         {(detail.description || summary.trainer.bio) && (
           <Box component="section">

@@ -65,6 +65,25 @@ export interface CourseModule {
   quizzes: QuizSummary[];
 }
 
+export interface LessonProgress {
+  lessonId: number;
+  completed: boolean;
+  lastPositionSeconds: number;
+  timeSpentSeconds: number;
+}
+
+/** Items are lessons (completed) and quizzes (passed). */
+export interface CourseProgress {
+  percent: number;
+  status: EnrollmentStatus;
+  completedItems: number;
+  totalItems: number;
+  completedLessonIds: number[];
+  passedQuizIds: number[];
+  resumeLessonId: number | null;
+  completedAt: string | null;
+}
+
 export interface CourseDetail {
   summary: CourseSummary;
   description: string | null;
@@ -72,6 +91,8 @@ export interface CourseDetail {
   modules: CourseModule[];
   enrolled: boolean;
   canEdit: boolean;
+  /** Present when the viewer is enrolled. */
+  progress: CourseProgress | null;
 }
 
 export interface MediaFile {
@@ -95,6 +116,8 @@ export interface Lesson {
   courseId: number;
   courseSlug: string;
   media: MediaFile | null;
+  /** Present when the viewer is enrolled. */
+  progress: LessonProgress | null;
 }
 
 export interface Enrollment {
@@ -105,6 +128,7 @@ export interface Enrollment {
   enrolledAt: string;
   lastAccessedAt: string | null;
   completedAt: string | null;
+  resumeLessonId: number | null;
 }
 
 export interface Page<T> {

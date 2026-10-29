@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, tokenStorage } from './client';
 import type {
   Category,
   CourseDetail,
@@ -8,6 +8,8 @@ import type {
   Enrollment,
   Lesson,
   LessonPayload,
+  LessonProgress,
+  CourseProgress,
   MediaFile,
   Page,
 } from '../types/course';
@@ -29,7 +31,34 @@ export const catalogApi = {
   enroll: (courseId: number) => api.post<Enrollment>(`/courses/${courseId}/enroll`).then((r) => r.data),
   lesson: (lessonId: number) => api.get<Lesson>(`/lessons/${lessonId}`).then((r) => r.data),
   myEnrollments: () => api.get<Enrollment[]>('/me/enrollments').then((r) => r.data),
+  updateProgress: (lessonId: number, update: ProgressUpdate) =>
+    api.put<{ lesson: LessonProgress; course: CourseProgress }>(`/lessons/${lessonId}/progress`, update).then((r) => r.data),
 };
+
+export interface ProgressUpdate {
+  positionSeconds?: number;
+  secondsSpent?: number;
+  completed?: boolean;
+}
+
+/**
+ * Last-chance save when the learner leaves the page: a keepalive request survives the navigation,
+ * unlike a normal axios call.
+ */
+export function sendProgressOnExit(lessonId: number, update: ProgressUpdate) {
+  const token = tokenStorage.get();
+  if (!token) return;
+  try {
+    void fetch(`${import.meta.env.VITE_API_URL || '/api'}/lessons/${lessonId}/progress`, {
+      method: 'PUT',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(update),
+    });
+  } catch {
+    /* best effort */
+  }
+}
 
 /** Course authoring (trainers and admins). */
 export const trainerApi = {

@@ -1,4 +1,5 @@
 import ArticleOutlined from '@mui/icons-material/ArticleOutlined';
+import CheckCircle from '@mui/icons-material/CheckCircle';
 import LockOutlined from '@mui/icons-material/LockOutlined';
 import PlayCircleOutlined from '@mui/icons-material/PlayCircleOutlined';
 import QuizOutlined from '@mui/icons-material/QuizOutlined';
@@ -16,26 +17,33 @@ const ICONS: Record<LessonType, typeof PlayCircleOutlined> = {
 };
 
 /**
- * The course drawn as a path: one stop per module, lessons hanging from it.
- * The same visual language as the sign-in screen; completed stops will turn saffron
- * once progress tracking lands.
+ * The course drawn as a path: one stop per module, lessons and quizzes hanging from it.
+ * The same visual language as the sign-in screen: saffron marks what the learner has done
+ * (completed lessons, passed quizzes, finished modules).
  *
  * @param canOpen whether a lesson link is active (enrolled, editor, or free preview)
  * @param currentLessonId highlights the lesson being viewed
+ * @param completedLessonIds / passedQuizIds the learner's progress, empty when not enrolled
  */
 export function CourseOutline({
   slug,
   modules,
   canOpen,
   currentLessonId,
+  completedLessonIds = [],
+  passedQuizIds = [],
   dense = false,
 }: {
   slug: string;
   modules: CourseModule[];
   canOpen: (lesson: { preview: boolean }) => boolean;
   currentLessonId?: number;
+  completedLessonIds?: number[];
+  passedQuizIds?: number[];
   dense?: boolean;
 }) {
+  const completed = new Set(completedLessonIds);
+  const passed = new Set(passedQuizIds);
   if (modules.length === 0) {
     return <Typography color="text.secondary">Le programme de ce cours n'est pas encore disponible.</Typography>;
   }
@@ -44,21 +52,27 @@ export function CourseOutline({
       {modules.map((module, index) => {
         const isLast = index === modules.length - 1;
         const seconds = module.lessons.reduce((sum, l) => sum + (l.durationSeconds ?? 0), 0);
+        const items = module.lessons.length + module.quizzes.length;
+        const done =
+          module.lessons.filter((l) => completed.has(l.id)).length + module.quizzes.filter((q) => passed.has(q.id)).length;
+        const state = items > 0 && done === items ? 'done' : done > 0 ? 'started' : 'todo';
         return (
           <Box component="li" key={module.id} sx={{ display: 'grid', gridTemplateColumns: '24px 1fr', columnGap: 1.5 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <Box
+                aria-label={state === 'done' ? 'Module terminé' : undefined}
                 sx={{
                   mt: 0.75,
                   width: 14,
                   height: 14,
                   borderRadius: '50%',
                   border: 2,
-                  borderColor: 'primary.main',
-                  bgcolor: 'background.paper',
+                  borderColor: state === 'todo' ? 'primary.main' : tokens.saffron,
+                  bgcolor: state === 'done' ? tokens.saffron : 'background.paper',
+                  boxShadow: state === 'started' ? '0 0 0 4px rgba(232,178,58,0.2)' : 'none',
                 }}
               />
-              {!isLast && <Box sx={{ flex: 1, width: 2, bgcolor: 'divider', my: 0.5 }} />}
+              {!isLast && <Box sx={{ flex: 1, width: 2, bgcolor: state === 'done' ? tokens.saffron : 'divider', my: 0.5 }} />}
             </Box>
             <Box sx={{ pb: isLast ? 0 : dense ? 2 : 3, minWidth: 0 }}>
               <Typography variant={dense ? 'h6' : 'h5'} component="h3">
@@ -72,12 +86,14 @@ export function CourseOutline({
               <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
                 {plural(module.lessons.length, 'leçon')}
                 {seconds > 0 && `, ${formatDuration(seconds)}`}
+                {done > 0 && `, ${done} sur ${items} terminé${done > 1 ? 's' : ''}`}
               </Typography>
               <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
                 {module.lessons.map((lesson) => {
                   const Icon = ICONS[lesson.type];
                   const open = canOpen(lesson);
                   const current = lesson.id === currentLessonId;
+                  const isDone = completed.has(lesson.id);
                   const row = (
                     <Box
                       sx={{
@@ -93,7 +109,11 @@ export function CourseOutline({
                         color: open ? 'text.primary' : 'text.secondary',
                       }}
                     >
-                      <Icon fontSize="small" sx={{ color: current ? 'primary.main' : 'text.secondary' }} />
+                      {isDone ? (
+                        <CheckCircle fontSize="small" sx={{ color: tokens.saffron }} aria-label="Terminée" data-testid="lesson-done" />
+                      ) : (
+                        <Icon fontSize="small" sx={{ color: current ? 'primary.main' : 'text.secondary' }} />
+                      )}
                       <Typography sx={{ flex: 1, minWidth: 0, fontWeight: current ? 600 : 400 }} noWrap={dense}>
                         {lesson.title}
                       </Typography>
@@ -128,6 +148,8 @@ export function CourseOutline({
                 })}
                 {module.quizzes.map((quiz) => {
                   const open = canOpen({ preview: false });
+                  const isPassed = passed.has(quiz.id);
+                  // Quizzes are framed so they read as a checkpoint, not as one more lesson.
                   const row = (
                     <Box
                       sx={{
@@ -137,18 +159,36 @@ export function CourseOutline({
                         width: '100%',
                         py: 0.75,
                         px: 1,
+                        mt: 0.5,
                         textAlign: 'left',
+                        borderRadius: 1.5,
+                        border: 1,
+                        borderColor: isPassed ? tokens.saffron : 'divider',
                         color: open ? 'text.primary' : 'text.secondary',
                       }}
                     >
-                      <QuizOutlined fontSize="small" sx={{ color: 'text.secondary' }} />
-                      <Typography sx={{ flex: 1, minWidth: 0 }} noWrap={dense}>
-                        {quiz.title}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
-                        {plural(quiz.questionCount, 'question')}
-                      </Typography>
-                      {!open && <LockOutlined fontSize="small" aria-label="Réservé aux inscrits" />}
+                      {isPassed ? (
+                        <CheckCircle fontSize="small" sx={{ color: tokens.saffron }} />
+                      ) : (
+                        <QuizOutlined fontSize="small" sx={{ color: open ? 'primary.main' : 'text.secondary' }} />
+                      )}
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 600 }} noWrap={dense}>
+                          {quiz.title}
+                        </Typography>
+                        {!dense && (
+                          <Typography variant="body2" color="text.secondary">
+                            {plural(quiz.questionCount, 'question')}, réussite à {quiz.passingScore} %
+                          </Typography>
+                        )}
+                      </Box>
+                      {open ? (
+                        <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: 'nowrap', color: isPassed ? 'text.secondary' : 'primary.main' }}>
+                          {isPassed ? 'Réussi' : 'Passer le quiz'}
+                        </Typography>
+                      ) : (
+                        <LockOutlined fontSize="small" aria-label="Réservé aux inscrits" />
+                      )}
                     </Box>
                   );
                   return (
