@@ -32,9 +32,11 @@ public class LearningService {
     private final CourseAccess access;
     private final CourseMapper mapper;
     private final RealtimeNotifier notifier;
+    private final ProgressService progress;
 
     public LearningService(CourseRepository courses, LessonRepository lessons, EnrollmentRepository enrollments,
-                           UserRepository users, CourseAccess access, CourseMapper mapper, RealtimeNotifier notifier) {
+                           UserRepository users, CourseAccess access, CourseMapper mapper, RealtimeNotifier notifier,
+                           ProgressService progress) {
         this.courses = courses;
         this.lessons = lessons;
         this.enrollments = enrollments;
@@ -42,6 +44,7 @@ public class LearningService {
         this.access = access;
         this.mapper = mapper;
         this.notifier = notifier;
+        this.progress = progress;
     }
 
     /** Result of an enrollment: {@code created} is false when the learner was already enrolled. */
@@ -54,7 +57,7 @@ public class LearningService {
 
         var existing = enrollments.findByUserIdAndCourseId(learner.id(), courseId);
         if (existing.isPresent()) {
-            return new EnrollResult(mapper.enrollment(existing.get()), false);
+            return new EnrollResult(mapper.enrollment(existing.get(), progress.resumeLessonId(existing.get())), false);
         }
         Enrollment enrollment = enrollments.save(new Enrollment(users.getReferenceById(learner.id()), course));
 
@@ -67,13 +70,13 @@ public class LearningService {
             notifier.notifyUser(trainerEmail, message);
             notifier.publishCourseActivity(course.getId(), message);
         });
-        return new EnrollResult(mapper.enrollment(enrollment), true);
+        return new EnrollResult(mapper.enrollment(enrollment, progress.resumeLessonId(enrollment)), true);
     }
 
-    @Transactional(readOnly = true)
+    /** My courses, with progress recomputed (the trainer may have added lessons since the last visit). */
     public List<EnrollmentDto> myEnrollments(AppUserPrincipal learner) {
         return enrollments.findByUserIdOrderByLastAccessedAtDesc(learner.id()).stream()
-                .map(mapper::enrollment)
+                .map(e -> mapper.enrollment(e, progress.refresh(e).resumeLessonId()))
                 .toList();
     }
 
@@ -86,8 +89,13 @@ public class LearningService {
         if (!access.canOpenLesson(lesson, user)) {
             throw ApiException.forbidden("Inscrivez-vous au cours pour accéder à cette leçon");
         }
-        enrollments.findByUserIdAndCourseId(user.id(), lesson.getModule().getCourse().getId())
-                .ifPresent(e -> e.setLastAccessedAt(Instant.now()));
-        return mapper.lesson(lesson);
+        var enrollment = enrollments.findByUserIdAndCourseId(user.id(), lesson.getModule().getCourse().getId());
+        if (enrollment.isEmpty()) {
+            return mapper.lesson(lesson);
+        }
+        Enrollment e = enrollment.get();
+        e.setLastAccessedAt(Instant.now());
+        e.setLastLessonId(lessonId);
+        return mapper.lesson(lesson, progress.lessonProgress(e, lessonId));
     }
 }

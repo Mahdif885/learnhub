@@ -8,6 +8,7 @@ import java.util.List;
  * @param thumbnailId media id of the cover image, used by the editor
  * @param enrolled true when the current user is enrolled
  * @param canEdit true for the course trainer and administrators
+ * @param progress the viewer's progress when enrolled, null otherwise
  */
 public record CourseDetailDto(
         CourseSummaryDto summary,
@@ -15,5 +16,6 @@ public record CourseDetailDto(
         Long thumbnailId,
         List<ModuleDto> modules,
         boolean enrolled,
-        boolean canEdit
+        boolean canEdit,
+        CourseProgressDto progress
 ) {}

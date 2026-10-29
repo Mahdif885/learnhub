@@ -10,6 +10,7 @@ import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.exception.ApiException;
 import com.learnhub.repository.CategoryRepository;
 import com.learnhub.repository.CourseRepository;
+import com.learnhub.repository.EnrollmentRepository;
 import com.learnhub.security.AppUserPrincipal;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -31,12 +32,17 @@ public class CatalogService {
     private final CategoryRepository categories;
     private final CourseMapper mapper;
     private final CourseAccess access;
+    private final EnrollmentRepository enrollments;
+    private final ProgressService progress;
 
-    public CatalogService(CourseRepository courses, CategoryRepository categories, CourseMapper mapper, CourseAccess access) {
+    public CatalogService(CourseRepository courses, CategoryRepository categories, CourseMapper mapper, CourseAccess access,
+                          EnrollmentRepository enrollments, ProgressService progress) {
         this.courses = courses;
         this.categories = categories;
         this.mapper = mapper;
         this.access = access;
+        this.enrollments = enrollments;
+        this.progress = progress;
     }
 
     public List<CategoryDto> categories() {
@@ -79,7 +85,9 @@ public class CatalogService {
         Course course = courses.findBySlug(slug)
                 .filter(c -> access.canView(c, viewer))
                 .orElseThrow(() -> ApiException.notFound("Cours introuvable"));
-        return mapper.detail(course, access.isEnrolled(course, viewer), access.canEdit(course, viewer));
+        var enrollment = viewer == null ? null : enrollments.findByUserIdAndCourseId(viewer.id(), course.getId()).orElse(null);
+        return mapper.detail(course, enrollment != null, access.canEdit(course, viewer),
+                enrollment == null ? null : progress.courseProgress(enrollment));
     }
 
     private static CourseLevel parseLevel(String level) {

@@ -26,4 +26,9 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
     List<QuizAttempt> findByQuizIdOrderByStartedAtDesc(Long quizId);
 
     boolean existsByQuizId(Long quizId);
+
+    /** Quizzes of a course that the user has passed at least once. */
+    @Query("select distinct a.quiz.id from QuizAttempt a "
+            + "where a.user.id = :userId and a.quiz.module.course.id = :courseId and a.passed = true")
+    List<Long> passedQuizIds(@Param("userId") Long userId, @Param("courseId") Long courseId);
 }

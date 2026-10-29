@@ -7,6 +7,7 @@ import com.learnhub.dto.MediaFileDto;
  * A lesson with its content, served only to users allowed to follow it.
  *
  * @param media the video or document, null for TEXT lessons
+ * @param progress the learner's progress in this lesson, null when not enrolled
  */
 public record LessonDto(
         Long id,
@@ -19,5 +20,6 @@ public record LessonDto(
         Long moduleId,
         Long courseId,
         String courseSlug,
-        MediaFileDto media
+        MediaFileDto media,
+        LessonProgressDto progress
 ) {}

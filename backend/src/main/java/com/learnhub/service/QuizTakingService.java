@@ -60,15 +60,17 @@ public class QuizTakingService {
     private final CourseAccess access;
     private final QuizViews views;
     private final RealtimeNotifier notifier;
+    private final ProgressService progress;
 
     public QuizTakingService(QuizRepository quizzes, QuizAttemptRepository attempts, UserRepository users,
-                             CourseAccess access, QuizViews views, RealtimeNotifier notifier) {
+                             CourseAccess access, QuizViews views, RealtimeNotifier notifier, ProgressService progress) {
         this.quizzes = quizzes;
         this.attempts = attempts;
         this.users = users;
         this.access = access;
         this.views = views;
         this.notifier = notifier;
+        this.progress = progress;
     }
 
     public QuizInfoDto info(Long quizId, AppUserPrincipal user) {
@@ -172,6 +174,7 @@ public class QuizTakingService {
             max += question.getPoints();
         }
         finish(attempt, AttemptStatus.SUBMITTED, now, score, max);
+        progress.onQuizGraded(attempt);
         notifyGraded(attempt);
         return views.result(attempt);
     }
