@@ -112,6 +112,7 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 | `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur) |
 | `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
 
+### Fichiers
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
