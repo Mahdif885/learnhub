@@ -4,7 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import { parseApiError } from '../api/client';
+import { certificateApi } from '../api/certificates';
 import { catalogApi } from '../api/courses';
+import { DownloadCertificateButton } from '../components/certificate/DownloadCertificateButton';
 import { useAuth } from '../auth/AuthContext';
 import { LevelChip, StatusChip } from '../components/course/CourseChips';
 import { CourseCover } from '../components/course/CourseCover';
@@ -22,6 +24,9 @@ export function CourseDetailPage() {
   const [enrollError, setEnrollError] = useState<string | null>(null);
 
   const course = useQuery({ queryKey: ['course', slug], queryFn: () => catalogApi.bySlug(slug) });
+  const completed = course.data?.progress?.status === 'COMPLETED';
+  const certificates = useQuery({ queryKey: ['certificates'], queryFn: certificateApi.mine, enabled: completed });
+  const certificate = certificates.data?.find((c) => c.courseId === course.data?.summary.id);
 
   const enroll = useMutation({
     mutationFn: (courseId: number) => catalogApi.enroll(courseId),
@@ -88,9 +93,17 @@ export function CourseDetailPage() {
             </Typography>
           </Box>
         )}
-        <Button variant="contained" component={RouterLink} to={`/learn/${slug}/${resume}`} data-testid="start-course">
-          {started ? 'Continuer le cours' : 'Commencer le cours'}
-        </Button>
+        <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+          <Button
+            variant={certificate ? 'outlined' : 'contained'}
+            component={RouterLink}
+            to={`/learn/${slug}/${resume}`}
+            data-testid="start-course"
+          >
+            {progress?.status === 'COMPLETED' ? 'Revoir le cours' : started ? 'Continuer le cours' : 'Commencer le cours'}
+          </Button>
+          {certificate && <DownloadCertificateButton certificate={certificate} variant="contained" />}
+        </Stack>
       </Box>
     );
   } else if (isLearner) {

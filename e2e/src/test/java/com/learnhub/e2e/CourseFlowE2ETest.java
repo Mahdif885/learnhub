@@ -1,6 +1,7 @@
 package com.learnhub.e2e;
 
 import com.learnhub.e2e.pages.CatalogPage;
+import com.learnhub.e2e.pages.CertificatesPage;
 import com.learnhub.e2e.pages.CourseEditorPage;
 import com.learnhub.e2e.pages.DashboardPage;
 import com.learnhub.e2e.pages.LessonPage;
@@ -18,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class CourseFlowE2ETest extends BaseE2ETest {
 
     @Test
-    @DisplayName("Un formateur publie un cours, un apprenant s'y inscrit, suit les leçons et termine le cours")
+    @DisplayName("Un formateur publie un cours, un apprenant s'y inscrit, suit les leçons, termine le cours et obtient son certificat")
     void trainerPublishesLearnerFollows() {
         String title = "Git en pratique " + System.currentTimeMillis();
 
@@ -50,5 +51,10 @@ class CourseFlowE2ETest extends BaseE2ETest {
         lesson.next();
         assertThat(lesson.title()).isEqualTo("Premier commit");
         lesson.markCompleted("100 %");
+
+        // The finished course gives a certificate, publicly verifiable
+        CertificatesPage certificates = new CertificatesPage(driver).open(BASE_URL);
+        assertThat(certificates.certificateFor(title).getText()).contains("LH-");
+        assertThat(certificates.verify(title)).isEqualTo("Amira Trabelsi");
     }
 }

@@ -1,6 +1,7 @@
 import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
 import ExploreOutlined from '@mui/icons-material/ExploreOutlined';
+import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -44,6 +45,7 @@ const NAV: NavItem[] = [
   { to: '/', label: 'Tableau de bord', icon: <HomeOutlined /> },
   { to: '/catalog', label: 'Catalogue', icon: <ExploreOutlined /> },
   { to: '/my-courses', label: 'Mes cours', icon: <MenuBookOutlined />, roles: ['APPRENANT'] },
+  { to: '/certificates', label: 'Mes certificats', icon: <WorkspacePremiumOutlined />, roles: ['APPRENANT'] },
   { to: '/studio', label: 'Mes formations', icon: <VideoLibraryOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
   { to: '/admin', label: 'Administration', icon: <AdminPanelSettingsOutlined />, roles: ['ADMIN'] },
 ];

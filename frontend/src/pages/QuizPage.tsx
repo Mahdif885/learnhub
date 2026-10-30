@@ -64,6 +64,7 @@ export function QuizPage() {
     // A passed quiz counts in the course progress.
     void queryClient.invalidateQueries({ queryKey: ['course', slug] });
     void queryClient.invalidateQueries({ queryKey: ['enrollments'] });
+    void queryClient.invalidateQueries({ queryKey: ['certificates'] });
     window.scrollTo({ top: 0 });
   };
 

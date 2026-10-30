@@ -29,6 +29,7 @@ export function useLessonTracking(lesson: Lesson | undefined, slug: string) {
       queryClient.setQueryData<CourseDetail>(['course', slug], (old) => (old ? { ...old, progress: result.course } : old));
       queryClient.setQueryData<Lesson>(['lesson', id], (old) => (old ? { ...old, progress: result.lesson } : old));
       void queryClient.invalidateQueries({ queryKey: ['enrollments'] });
+      if (result.course.status === 'COMPLETED') void queryClient.invalidateQueries({ queryKey: ['certificates'] });
     },
   });
   const { mutate } = save;

@@ -1,6 +1,6 @@
 # Guide de l'apprenant
 
-Ce guide explique comment trouver un cours et le suivre sur LearnHub. Il sera complété au fil des fonctionnalités (certificats).
+Ce guide explique comment trouver un cours et le suivre sur LearnHub.
 
 ## Créer un compte
 
@@ -51,6 +51,14 @@ Chaque leçon terminée et chaque quiz réussi font avancer votre progression da
 - **Quiz** : un quiz compte dès que vous l'avez réussi une fois.
 
 Dans le programme, les leçons terminées et les quiz réussis sont marqués d'une coche jaune, et un module entièrement fait se remplit de jaune. À 100 %, le cours est terminé.
+
+## Votre certificat
+
+Quand un cours est terminé à 100 %, un certificat est délivré automatiquement et une notification vous prévient.
+
+- Retrouvez-le dans **Mes certificats**, sur la page du cours ou dans **Mes cours**, et cliquez sur **Télécharger le certificat** pour obtenir le PDF.
+- Il indique votre nom, la formation, le formateur, la date, votre score final aux quiz et un **code unique**.
+- Pour prouver qu'il est authentique (à un employeur, par exemple), partagez le **lien de vérification** ou laissez scanner le **QR code** : il ouvre une page publique, accessible sans compte, qui confirme le certificat.
 
 ## Mes cours
 

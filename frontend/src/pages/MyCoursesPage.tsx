@@ -1,7 +1,9 @@
 import { Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
+import { certificateApi } from '../api/certificates';
 import { catalogApi } from '../api/courses';
+import { DownloadCertificateButton } from '../components/certificate/DownloadCertificateButton';
 import { CourseCover } from '../components/course/CourseCover';
 import { ErrorState, Loading } from '../components/QueryState';
 import { formatDate } from '../lib/format';
@@ -10,6 +12,9 @@ import { tokens } from '../theme/theme';
 /** Courses the learner is enrolled in, most recently opened first. */
 export function MyCoursesPage() {
   const enrollments = useQuery({ queryKey: ['enrollments'], queryFn: catalogApi.myEnrollments });
+  const hasCompleted = enrollments.data?.some((e) => e.status === 'COMPLETED') ?? false;
+  const certificates = useQuery({ queryKey: ['certificates'], queryFn: certificateApi.mine, enabled: hasCompleted });
+  const certificateFor = (courseId: number) => certificates.data?.find((c) => c.courseId === courseId);
 
   return (
     <Box sx={{ maxWidth: 960 }}>
@@ -82,6 +87,9 @@ export function MyCoursesPage() {
                     <Button component={RouterLink} to={`/catalog/${course.slug}`} sx={{ ml: 1 }}>
                       Programme
                     </Button>
+                    {certificateFor(course.id) && (
+                      <DownloadCertificateButton certificate={certificateFor(course.id)!} label="Certificat" sx={{ ml: 1 }} />
+                    )}
                   </Box>
                 </Box>
               </Box>

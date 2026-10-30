@@ -105,11 +105,25 @@ Un cours est fait d'**étapes** : ses leçons (terminées) et ses quiz (réussis
 
 Une vidéo est marquée terminée automatiquement quand l'apprenant en a regardé 90 % ; les autres leçons se marquent à la main. La position de lecture et le temps passé sont enregistrés toutes les 30 secondes et en quittant la page.
 
+### Certificats
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/me/certificates` | connecté | mes certificats, le plus récent d'abord |
+| GET | `/certificates/{code}/pdf` | titulaire, formateur du cours, admin | le PDF (`application/pdf`) |
+| GET | `/certificates/verify/{code}` | **public** | `{code, learnerName, courseTitle, trainerName, issuedAt, finalScore}`, 404 si le code n'existe pas |
+
+- Un certificat est délivré automatiquement quand un cours atteint 100 %, une seule fois par inscription. Les cours terminés avant l'arrivée des certificats reçoivent le leur à la première consultation de `/me/certificates`.
+- Code au format `LH-2026-7KQ2MX9A` (sans 0/O ni 1/I, pour éviter les confusions à la lecture).
+- Score final : moyenne des meilleurs scores obtenus à chaque quiz du cours ; absent pour un cours sans quiz.
+- Le PDF est généré avec PDFBox au premier téléchargement puis conservé dans MinIO. Si le stockage est indisponible, il est généré à la volée.
+- Le QR code du PDF pointe vers la page publique `/certificates/verify/{code}` de l'application (variable `PUBLIC_URL`).
+
 ### Temps réel (STOMP sur `/ws`)
 
 | Destination | Événements |
 |---|---|
-| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur) |
+| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant) |
 | `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
 
 ### Fichiers
@@ -126,5 +140,4 @@ Accès au contenu d'un fichier : public pour l'image de couverture d'un cours pu
 
 | Branche | Endpoints |
 |---|---|
-| `feature/certificates` | `GET /me/certificates`, `GET /certificates/{code}/pdf`, `GET /certificates/verify/{code}` (public) |
 | `feature/dashboards` | `GET /trainer/stats`, `GET /admin/stats`, `GET/PATCH /admin/users` |
