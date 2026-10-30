@@ -35,6 +35,8 @@ import java.util.Set;
  * least once. Progress is the share of items done. At 100 % the enrollment becomes COMPLETED (once,
  * and for good: adding a lesson later does not take a finished course away from the learner).</p>
  *
+ * <p>Completing a course issues its certificate ({@link CertificateService}).</p>
+ *
  * <p>Every change is pushed over WebSocket: the trainer's course activity topic receives lesson
  * completions; the learner and the trainer are told personally when a course is finished.</p>
  */
@@ -48,15 +50,18 @@ public class ProgressService {
     private final QuizAttemptRepository quizAttempts;
     private final CourseAccess access;
     private final RealtimeNotifier notifier;
+    private final CertificateService certificates;
 
     public ProgressService(EnrollmentRepository enrollments, LessonRepository lessons, LessonProgressRepository lessonProgress,
-                           QuizAttemptRepository quizAttempts, CourseAccess access, RealtimeNotifier notifier) {
+                           QuizAttemptRepository quizAttempts, CourseAccess access, RealtimeNotifier notifier,
+                           CertificateService certificates) {
         this.enrollments = enrollments;
         this.lessons = lessons;
         this.lessonProgress = lessonProgress;
         this.quizAttempts = quizAttempts;
         this.access = access;
         this.notifier = notifier;
+        this.certificates = certificates;
     }
 
     /** PUT /lessons/{id}/progress: video position, time spent, completed or not. */
@@ -119,6 +124,7 @@ public class ProgressService {
             enrollment.setStatus(EnrollmentStatus.COMPLETED);
             enrollment.setCompletedAt(Instant.now());
             notifyCourseCompleted(enrollment);
+            certificates.issue(enrollment);
         }
         return toDto(enrollment, c);
     }

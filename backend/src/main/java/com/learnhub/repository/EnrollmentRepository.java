@@ -1,6 +1,7 @@
 package com.learnhub.repository;
 
 import com.learnhub.domain.Enrollment;
+import com.learnhub.domain.EnrollmentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -17,6 +18,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     List<Enrollment> findByCourseId(Long courseId);
 
     long countByCourseId(Long courseId);
+
+    List<Enrollment> findByUserIdAndStatus(Long userId, EnrollmentStatus status);
 
     boolean existsByCourseId(Long courseId);
 }

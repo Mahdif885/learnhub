@@ -31,4 +31,10 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
     @Query("select distinct a.quiz.id from QuizAttempt a "
             + "where a.user.id = :userId and a.quiz.module.course.id = :courseId and a.passed = true")
     List<Long> passedQuizIds(@Param("userId") Long userId, @Param("courseId") Long courseId);
+
+    /** Best graded percentage per quiz of a course for a user: rows of [quizId, bestPercentage]. */
+    @Query("select a.quiz.id, max(a.percentage) from QuizAttempt a "
+            + "where a.user.id = :userId and a.quiz.module.course.id = :courseId and a.percentage is not null "
+            + "group by a.quiz.id")
+    List<Object[]> bestPercentages(@Param("userId") Long userId, @Param("courseId") Long courseId);
 }
