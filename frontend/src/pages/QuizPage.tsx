@@ -17,7 +17,9 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../api/client';
+import { catalogApi } from '../api/courses';
 import { quizApi } from '../api/quizzes';
+import { ProgramNav } from '../components/course/ProgramNav';
 import { QuizResultView } from '../components/quiz/QuizResultView';
 import { QuizRunner } from '../components/quiz/QuizRunner';
 import { ResultChip } from '../components/quiz/ResultChip';
@@ -37,6 +39,7 @@ export function QuizPage() {
   const queryClient = useQueryClient();
 
   const info = useQuery({ queryKey: ['quiz-info', id], queryFn: () => quizApi.info(id) });
+  const course = useQuery({ queryKey: ['course', slug], queryFn: () => catalogApi.bySlug(slug) });
   const attempt = useQuery({
     queryKey: ['attempt', attemptId],
     queryFn: () => quizApi.attempt(attemptId!),
@@ -99,6 +102,7 @@ export function QuizPage() {
           <>
             <QuizResultView result={attempt.data.result} />
             <AfterResult quiz={quiz} slug={slug} pending={start.isPending} onRetry={() => start.mutate()} />
+            {course.data && <ProgramNav course={course.data} slug={slug} current={{ kind: 'quiz', id }} />}
           </>
         )}
       </Box>
@@ -194,6 +198,7 @@ export function QuizPage() {
           </TableContainer>
         </>
       )}
+      {course.data && <ProgramNav course={course.data} slug={slug} current={{ kind: 'quiz', id }} emphasizeNext={quiz.passed} />}
     </Box>
   );
 }

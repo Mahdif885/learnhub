@@ -1,7 +1,5 @@
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import CheckCircle from '@mui/icons-material/CheckCircle';
-import ChevronLeft from '@mui/icons-material/ChevronLeft';
-import ChevronRight from '@mui/icons-material/ChevronRight';
 import DownloadOutlined from '@mui/icons-material/DownloadOutlined';
 import ListAlt from '@mui/icons-material/ListAlt';
 import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
@@ -14,7 +12,8 @@ import { mediaUrl } from '../api/client';
 import { catalogApi } from '../api/courses';
 import { CourseOutline } from '../components/course/CourseOutline';
 import { ErrorState, Loading } from '../components/QueryState';
-import { canOpenLesson, orderedLessons } from '../lib/course';
+import { canOpenLesson } from '../lib/course';
+import { ProgramNav } from '../components/course/ProgramNav';
 import { formatDuration, formatFileSize, formatPercent, LESSON_TYPE_LABELS } from '../lib/format';
 import { useLessonTracking } from '../lib/useLessonTracking';
 import { tokens } from '../theme/theme';
@@ -42,10 +41,6 @@ export function LessonPage() {
   if (!course.data) return null;
 
   const detail = course.data;
-  const lessons = orderedLessons(detail);
-  const index = lessons.findIndex((l) => l.id === id);
-  const previous = index > 0 ? lessons[index - 1] : undefined;
-  const next = index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : undefined;
 
   const outline = (
     <Box sx={{ p: wide ? 0 : 2.5, width: wide ? 'auto' : 320 }}>
@@ -141,26 +136,12 @@ export function LessonPage() {
           </Paper>
         )}
 
-        <Stack direction="row" sx={{ mt: 4, justifyContent: 'space-between', gap: 2 }}>
-          {previous && canOpenLesson(detail, previous) ? (
-            <Button startIcon={<ChevronLeft />} component={RouterLink} to={`/learn/${slug}/${previous.id}`}>
-              {previous.title}
-            </Button>
-          ) : (
-            <span />
-          )}
-          {next && canOpenLesson(detail, next) && (
-            <Button
-              variant={!tracking.tracked || tracking.completed ? 'contained' : 'outlined'}
-              endIcon={<ChevronRight />}
-              component={RouterLink}
-              to={`/learn/${slug}/${next.id}`}
-              data-testid="next-lesson"
-            >
-              {next.title}
-            </Button>
-          )}
-        </Stack>
+        <ProgramNav
+          course={detail}
+          slug={slug}
+          current={{ kind: 'lesson', id }}
+          emphasizeNext={!tracking.tracked || tracking.completed}
+        />
       </Box>
     </Box>
   );
