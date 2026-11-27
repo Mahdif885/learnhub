@@ -16,22 +16,155 @@ Toutes les erreurs ont la même forme :
 
 ## Disponibles
 
+### Compte
+
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
 | GET | `/health` | public | état de l'API |
 | POST | `/auth/register` | public | inscription (`role` : `APPRENANT` ou `FORMATEUR`) → 201 `{token, expiresAt, user}` |
 | POST | `/auth/login` | public | connexion → `{token, expiresAt, user}` |
 | GET | `/auth/me` | connecté | profil de l'utilisateur courant |
+
+### Catalogue et apprentissage
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/categories` | public | catégories, triées par nom |
+| GET | `/courses?q=&category=&level=&page=0&size=12` | public | cours publiés, les plus récents d'abord → `{content, page, size, totalElements, totalPages}` |
+| GET | `/courses/{slug}` | public | page du cours : résumé, description, programme, `enrolled`, `canEdit`, `progress` (si inscrit). Un brouillon renvoie 404 sauf à son formateur et aux admins |
+| POST | `/courses/{id}/enroll` | apprenant | inscription → 201, ou 200 si déjà inscrit |
+| GET | `/lessons/{id}` | connecté | contenu d'une leçon : 403 si la leçon n'est ni un aperçu gratuit, ni d'un cours suivi |
+| PUT | `/lessons/{id}/progress` | apprenant inscrit | `{positionSeconds, secondsSpent, completed}` (tous facultatifs) → progression de la leçon et du cours |
+| GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord, avec `progressPercent`, `status` et `resumeLessonId` |
+
+### Création de cours (formateur, admin)
+
+| Méthode | Chemin | Description |
+|---|---|---|
+| GET | `/trainer/courses` | mes cours (admin : tous) |
+| POST | `/trainer/courses` | créer un brouillon `{title, level, shortDescription, description, language, categoryId, estimatedDurationMinutes, thumbnailId}` → 201 |
+| GET / PUT / DELETE | `/trainer/courses/{id}` | lire, modifier, supprimer (409 si des apprenants sont inscrits) |
+| POST | `/trainer/courses/{id}/publish` | publier (400 si aucune leçon) |
+| POST | `/trainer/courses/{id}/unpublish` | repasser en brouillon |
+| POST | `/trainer/courses/{id}/modules` | ajouter un module `{title, description}` → 201 |
+| PUT | `/trainer/courses/{id}/modules/order` | réordonner `{ids: [...]}` (chaque module une fois) |
+| PUT / DELETE | `/trainer/modules/{id}` | modifier, supprimer (avec ses leçons et quiz) |
+| POST | `/trainer/modules/{id}/lessons` | ajouter une leçon `{title, type, content, durationSeconds, preview, mediaId}` → 201 |
+| PUT | `/trainer/modules/{id}/lessons/order` | réordonner les leçons du module |
+| GET / PUT / DELETE | `/trainer/lessons/{id}` | lire (avec contenu), modifier, supprimer |
+
+Règles des leçons : `VIDEO` exige un `mediaId` vidéo, `DOCUMENT` un PDF/Word/PowerPoint, `TEXT` un `content`. Un formateur ne peut joindre que ses propres fichiers.
+
+### Quiz
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| POST | `/trainer/modules/{id}/quizzes` | formateur, admin | créer un quiz (corps ci-dessous) → 201 |
+| GET / PUT / DELETE | `/trainer/quizzes/{id}` | formateur, admin | lire (avec les bonnes réponses), enregistrer le quiz entier, supprimer (409 une fois passé) |
+| GET | `/trainer/quizzes/{id}/results` | formateur, admin | tentatives, score moyen, taux de réussite, réussite par question |
+| GET | `/quizzes/{id}` | connecté | règles, mes tentatives, `canStart`, `blockedReason` |
+| POST | `/quizzes/{id}/attempts` | apprenant inscrit | démarrer une tentative (ou reprendre celle en cours) : questions sans les bonnes réponses, `deadline`, `serverTime` |
+| GET | `/attempts/{id}` | auteur de la tentative | `{status, inProgress, result}` |
+| POST | `/attempts/{id}/submit` | auteur de la tentative | `{answers: [{questionId, choiceIds}]}` → note et correction immédiates |
+
+Corps d'un quiz :
+
+```json
+{
+  "title": "Quiz : les fondamentaux",
+  "description": null,
+  "timeLimitSeconds": 600,
+  "maxAttempts": 3,
+  "passingScore": 70,
+  "shuffleQuestions": false,
+  "showCorrection": true,
+  "questions": [
+    {
+      "id": null,
+      "text": "React est principalement :",
+      "type": "SINGLE_CHOICE",
+      "points": 1,
+      "explanation": "React est une bibliothèque centrée sur la couche vue.",
+      "choices": [ { "id": null, "text": "Une bibliothèque", "correct": true }, { "id": null, "text": "Un framework backend", "correct": false } ]
+    }
+  ]
+}
+```
+
+Règles :
+
+- `SINGLE_CHOICE` : une seule bonne réponse. `MULTIPLE_CHOICE` : au moins une. `TRUE_FALSE` : deux réponses, une bonne.
+- Notation tout ou rien : une question rapporte ses points si les réponses cochées sont exactement les bonnes.
+- Avec une durée, les réponses arrivées plus de 30 s après la fin du temps sont refusées et la tentative est notée 0 (`EXPIRED`).
+- Chaque tentative compte dans la limite, y compris celles expirées.
+- Une fois le quiz passé par un apprenant, seuls les textes, les explications et l'ordre restent modifiables (`409` sinon), pour que les notes déjà données restent justes.
+
+### Progression
+
+Un cours est fait d'**étapes** : ses leçons (terminées) et ses quiz (réussis au moins une fois). La progression est la part d'étapes faites. À 100 %, l'inscription passe à `COMPLETED`, définitivement : un cours terminé le reste même si le formateur ajoute une leçon ensuite.
+
+Une vidéo est marquée terminée automatiquement quand l'apprenant en a regardé 90 % ; les autres leçons se marquent à la main. La position de lecture et le temps passé sont enregistrés toutes les 30 secondes et en quittant la page.
+
+### Certificats
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/me/certificates` | connecté | mes certificats, le plus récent d'abord |
+| GET | `/certificates/{code}/pdf` | titulaire, formateur du cours, admin | le PDF (`application/pdf`) |
+| GET | `/certificates/verify/{code}` | **public** | `{code, learnerName, courseTitle, trainerName, issuedAt, finalScore}`, 404 si le code n'existe pas |
+
+- Un certificat est délivré automatiquement quand un cours atteint 100 %, une seule fois par inscription. Les cours terminés avant l'arrivée des certificats reçoivent le leur à la première consultation de `/me/certificates`.
+- Code au format `LH-2026-7KQ2MX9A` (sans 0/O ni 1/I, pour éviter les confusions à la lecture).
+- Score final : moyenne des meilleurs scores obtenus à chaque quiz du cours ; absent pour un cours sans quiz.
+- Le PDF est généré avec PDFBox au premier téléchargement puis conservé dans MinIO. Si le stockage est indisponible, il est généré à la volée.
+- Le QR code du PDF pointe vers la page publique `/certificates/verify/{code}` de l'application (variable `PUBLIC_URL`).
+
+### Temps réel (STOMP sur `/ws`)
+
+| Destination | Événements |
+|---|---|
+| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant) |
+| `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
+
+### Fichiers
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
 | POST | `/media` | formateur, admin | upload `multipart/form-data`, champ `file` → 201 métadonnées |
 | GET | `/media/{id}` | connecté | métadonnées d'un fichier |
-| GET | `/media/{id}/content` | connecté | contenu, supporte `Range` (206) ; accepte `?access_token=` pour `<video src>` |
+| GET | `/media/{id}/content` | voir ci-dessous | contenu, supporte `Range` (206) ; accepte `?access_token=` pour `<video src>` |
 
-## Prévues (par branche)
+Accès au contenu d'un fichier : public pour l'image de couverture d'un cours publié ; sinon l'auteur de l'upload, les admins, et les utilisateurs autorisés à ouvrir une leçon qui l'utilise.
 
-| Branche | Endpoints |
-|---|---|
-| `feature/courses` | `GET /courses`, `GET /courses/{slug}`, `POST/PUT/DELETE /courses`, modules et leçons, `PATCH .../reorder`, `GET /categories` |
-| `feature/quiz` | CRUD des quiz, `POST /quizzes/{id}/attempts` (démarrer), `POST /attempts/{id}/submit` (correction instantanée) |
-| `feature/progress-websocket` | `POST /courses/{id}/enroll`, `PUT /lessons/{id}/progress`, `GET /me/enrollments` |
-| `feature/certificates` | `GET /me/certificates`, `GET /certificates/{code}/pdf`, `GET /certificates/verify/{code}` (public) |
-| `feature/dashboards` | `GET /trainer/stats`, `GET /admin/stats`, `GET/PATCH /admin/users` |
+### Tableaux de bord
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/me/dashboard` | connecté | apprenant : cours à reprendre, statistiques (cours en cours/terminés, leçons, temps, score moyen), cours en cours, 5 derniers quiz, certificats |
+| GET | `/trainer/dashboard` | formateur, admin | totaux, statistiques par cours (inscrits, actifs sur 7 jours, progression moyenne, taux de réussite), apprenants inactifs, inscriptions par semaine (8 semaines). Un admin voit tous les cours |
+| GET | `/trainer/courses/{id}/learners` | formateur du cours, admin | progression détaillée de chaque inscrit : étapes faites, temps passé, score moyen, code de certificat |
+
+Un apprenant est « à relancer » s'il est inscrit à un cours non terminé sans activité depuis plus de 7 jours.
+
+### Notifications
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/me/notifications?limit=20` | connecté | `{items, unreadCount}`, la plus récente d'abord |
+| POST | `/me/notifications/read-all` | connecté | marque tout comme lu → 204 |
+
+Chaque notification envoyée en temps réel (voir ci-dessous) est d'abord enregistrée : un utilisateur hors ligne la retrouve à sa prochaine connexion.
+
+### Administration (admin)
+
+| Méthode | Chemin | Description |
+|---|---|---|
+| GET | `/admin/stats` | comptes par rôle, cours publiés/brouillons, inscriptions, cours terminés, certificats, tentatives de quiz, nouveaux comptes et inscriptions par semaine |
+| GET | `/admin/users?q=&role=&page=0&size=20` | recherche par nom ou e-mail, filtre par rôle, paginé |
+| PATCH | `/admin/users/{id}` | `{role?, enabled?}` ; un compte désactivé ne peut plus se connecter (403) |
+| POST | `/admin/categories` | `{name}` → 201 ; 409 si le nom existe déjà (casse ignorée) |
+| PUT | `/admin/categories/{id}` | renommer |
+| DELETE | `/admin/categories/{id}` | 204 ; 409 si des cours l'utilisent |
+
+- Un admin ne peut pas modifier son propre compte (400) : il ne peut donc pas se retirer ses droits par erreur.
+- La plateforme garde toujours au moins un administrateur actif (409).

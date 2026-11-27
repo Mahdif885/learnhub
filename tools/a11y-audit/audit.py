@@ -1,0 +1,81 @@
+# Accessibility audit: renders every screen with mocked API data, runs axe-core, flags horizontal scroll.
+# Usage: python audit.py <width> <light|dark>  (frontend served on http://localhost:4173)
+import asyncio, json, re, sys
+sys.path.insert(0, '.')
+import mocks as M
+from playwright.async_api import async_playwright
+AXE = open('node_modules/axe-core/axe.min.js').read()
+
+def user(role):
+    return {"id": 1 if role == 'ADMIN' else 3, "email": "x@y", "firstName": {"APPRENANT": "Amira", "FORMATEUR": "Sami", "ADMIN": "Admin"}[role],
+            "lastName": "Trabelsi", "role": role, "bio": None, "createdAt": "2026-10-01T00:00:00Z"}
+
+def routes(role, det):
+    return [
+        ('/api/auth/me', user(role)), ('/api/health', {"status": "UP"}),
+        ('/api/me/notifications', M.notifs), ('/api/me/dashboard', M.learner), ('/api/me/certificates', M.certs),
+        ('/api/me/enrollments', [M.enr(1, "Introduction à React", "introduction-a-react", 60.0)]),
+        ('/api/trainer/dashboard', M.trainer), ('/api/admin/stats', M.admin), ('/api/admin/users', M.users),
+        ('/learners', M.learners), ('/api/categories', [{"id": 1, "name": "Développement Web", "slug": "developpement-web"}]),
+        ('verify/LH-2026-7KQ2MX9A', M.ver),
+        ('/quizzes/5/results', M.results), ('/api/quizzes/5', M.info), ('/api/attempts/41', M.running), ('/api/attempts/40', M.finished),
+        ('/api/lessons/', M.lesson), ('/api/trainer/courses/', det), ('/api/courses/', det),
+    ]
+
+PAGES = [
+    ('login', None, '/login'), ('register', None, '/register'),
+    ('verify', None, '/certificates/verify/LH-2026-7KQ2MX9A'),
+    ('learner-dashboard', 'APPRENANT', '/'), ('catalog', 'APPRENANT', '/catalog'),
+    ('course-detail', 'APPRENANT', '/catalog/introduction-a-react'),
+    ('lesson', 'APPRENANT', '/learn/introduction-a-react/103'),
+    ('quiz-intro', 'APPRENANT', '/learn/introduction-a-react/quiz/5'),
+    ('quiz-run', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=41'),
+    ('quiz-result', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=40'),
+    ('my-courses', 'APPRENANT', '/my-courses'), ('certificates', 'APPRENANT', '/certificates'),
+    ('trainer-dashboard', 'FORMATEUR', '/'), ('studio', 'FORMATEUR', '/studio'),
+    ('course-editor', 'FORMATEUR', '/studio/courses/1'), ('course-learners', 'FORMATEUR', '/studio/courses/1?tab=learners'),
+    ('course-info', 'FORMATEUR', '/studio/courses/1?tab=info'),
+    ('quiz-editor', 'FORMATEUR', '/studio/quizzes/new?module=10&course=1'),
+    ('quiz-results', 'FORMATEUR', '/studio/quizzes/5/results'),
+    ('admin-dashboard', 'ADMIN', '/'), ('admin-users', 'ADMIN', '/admin'), ('admin-categories', 'ADMIN', '/admin?tab=categories'),
+]
+
+async def run(width):
+    out = {}
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for name, role, path in PAGES:
+            det = M.detail(enrolled=role == 'APPRENANT' and 'learn' in path, canEdit=role in ('FORMATEUR', 'ADMIN'))
+            pg = await b.new_page(viewport={'width': width, 'height': 900}, color_scheme=MODE)
+            table = routes(role or 'APPRENANT', det)
+            def make(table):
+              async def handler(route):
+                  u = route.request.url
+                  if re.search(r'/api/courses(\?|$)', u):
+                      return await route.fulfill(json={"content": M.courses, "page": 0, "size": 12, "totalElements": 4, "totalPages": 1})
+                  if '/api/trainer/courses' in u and not re.search(r'/api/trainer/courses/', u):
+                      return await route.fulfill(json=[M.summ(1, "Introduction à React", "introduction-a-react")])
+                  for k, v in table:
+                      if k in u: return await route.fulfill(json=v)
+                  return await route.fulfill(status=404, json={"message": "x"})
+              return handler
+            await pg.route('**/api/**', make(table))
+            if role:
+                await pg.goto('http://localhost:4173/login'); await pg.evaluate("localStorage.setItem('learnhub.token','x')")
+            await pg.goto('http://localhost:4173' + path); await pg.wait_for_timeout(1500)
+            await pg.evaluate(AXE + "; void 0")
+            res = await pg.evaluate("""async () => { const r = await axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']});
+                return r.violations.map(v => ({id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0,4).map(n => n.target.join(' ') + ' :: ' + (n.failureSummary||'').split('\\n').slice(1,3).join(' '))})) }""")
+            overflow = await pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+            out[name] = {"violations": res, "hscroll": overflow}
+            if width < 500: await pg.screenshot(path=f'audit_{name}_m.png', full_page=True)
+            await pg.close()
+        await b.close()
+    return out
+
+w = int(sys.argv[1]) if len(sys.argv) > 1 else 1280
+MODE = sys.argv[2] if len(sys.argv) > 2 else 'light'
+r = asyncio.run(run(w))
+json.dump(r, open(f'audit_{w}_{MODE}.json', 'w'), ensure_ascii=False, indent=1)
+for k, v in r.items():
+    print(k, 'HSCROLL' if v['hscroll'] else '', [(x['id'], x['impact'], len(x['nodes'])) for x in v['violations']])

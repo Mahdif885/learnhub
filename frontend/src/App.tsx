@@ -4,20 +4,31 @@ import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
 import { AdminPage } from './pages/AdminPage';
 import { CatalogPage } from './pages/CatalogPage';
+import { CertificatesPage } from './pages/CertificatesPage';
+import { CourseDetailPage } from './pages/CourseDetailPage';
+import { CourseEditorPage } from './pages/CourseEditorPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ForbiddenPage, NotFoundPage } from './pages/ErrorPages';
+import { LessonPage } from './pages/LessonPage';
 import { LoginPage } from './pages/LoginPage';
 import { MyCoursesPage } from './pages/MyCoursesPage';
+import { QuizEditorPage } from './pages/QuizEditorPage';
+import { QuizPage } from './pages/QuizPage';
+import { QuizResultsPage } from './pages/QuizResultsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { StudioPage } from './pages/StudioPage';
+import { VerifyCertificatePage } from './pages/VerifyCertificatePage';
 
 /**
- * Route map. Each feature branch adds its pages here:
- * feature/courses -> /catalog/:slug, /learn/:courseId ; feature/quiz -> /quiz/:id ; ...
+ * Route map. Each feature branch adds its pages here.
  */
 export default function App() {
   return (
     <Routes>
+      {/* Public: opened from the QR code of a certificate, no account needed */}
+      <Route path="/certificates/verify" element={<VerifyCertificatePage />} />
+      <Route path="/certificates/verify/:code" element={<VerifyCertificatePage />} />
+
       <Route element={<RedirectIfAuthenticated />}>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
@@ -29,13 +40,20 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="catalog" element={<CatalogPage />} />
+          <Route path="catalog/:slug" element={<CourseDetailPage />} />
+          <Route path="learn/:slug/:lessonId" element={<LessonPage />} />
+          <Route path="learn/:slug/quiz/:quizId" element={<QuizPage />} />
           <Route path="forbidden" element={<ForbiddenPage />} />
 
           <Route element={<RequireAuth roles={['APPRENANT']} />}>
             <Route path="my-courses" element={<MyCoursesPage />} />
+            <Route path="certificates" element={<CertificatesPage />} />
           </Route>
           <Route element={<RequireAuth roles={['FORMATEUR', 'ADMIN']} />}>
             <Route path="studio" element={<StudioPage />} />
+            <Route path="studio/courses/:id" element={<CourseEditorPage />} />
+            <Route path="studio/quizzes/:quizId" element={<QuizEditorPage />} />
+            <Route path="studio/quizzes/:quizId/results" element={<QuizResultsPage />} />
           </Route>
           <Route element={<RequireAuth roles={['ADMIN']} />}>
             <Route path="admin" element={<AdminPage />} />

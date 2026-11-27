@@ -50,6 +50,12 @@ public class Enrollment extends BaseEntity {
 
     private Instant completedAt;
 
+    /**
+     * Last lesson opened, to resume the course. A plain id (no foreign key) so that deleting
+     * a lesson never fails because of it; a stale id is ignored when resuming.
+     */
+    private Long lastLessonId;
+
     @OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LessonProgress> lessonProgress = new ArrayList<>();
 

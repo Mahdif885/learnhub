@@ -1,8 +1,21 @@
 package com.learnhub.config;
 
+import com.learnhub.api.AdminResource;
+import com.learnhub.api.AttemptResource;
 import com.learnhub.api.AuthResource;
+import com.learnhub.api.CategoryResource;
+import com.learnhub.api.CertificateResource;
+import com.learnhub.api.CourseResource;
 import com.learnhub.api.HealthResource;
+import com.learnhub.api.LessonResource;
 import com.learnhub.api.MediaFileResource;
+import com.learnhub.api.MeResource;
+import com.learnhub.api.QuizResource;
+import com.learnhub.api.TrainerCourseResource;
+import com.learnhub.api.TrainerDashboardResource;
+import com.learnhub.api.TrainerLessonResource;
+import com.learnhub.api.TrainerModuleResource;
+import com.learnhub.api.TrainerQuizResource;
 import com.learnhub.exception.ApiExceptionMapper;
 import com.learnhub.exception.JsonErrorMapper;
 import com.learnhub.exception.UnexpectedExceptionMapper;
@@ -28,6 +41,19 @@ public class JerseyConfig extends ResourceConfig {
         register(HealthResource.class);
         register(AuthResource.class);
         register(MediaFileResource.class);
+        register(MeResource.class);
+        register(CategoryResource.class);
+        register(CourseResource.class);
+        register(LessonResource.class);
+        register(TrainerCourseResource.class);
+        register(TrainerModuleResource.class);
+        register(TrainerLessonResource.class);
+        register(TrainerQuizResource.class);
+        register(QuizResource.class);
+        register(AttemptResource.class);
+        register(CertificateResource.class);
+        register(TrainerDashboardResource.class);
+        register(AdminResource.class);
 
         // Features
         register(MultiPartFeature.class);          // multipart/form-data uploads

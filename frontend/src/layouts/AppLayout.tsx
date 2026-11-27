@@ -1,6 +1,7 @@
 import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
 import ExploreOutlined from '@mui/icons-material/ExploreOutlined';
+import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -28,6 +29,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
+import { NotificationBell } from '../components/dashboard/NotificationBell';
 import { RealtimeStatus } from '../components/RealtimeStatus';
 import { ROLE_LABELS, type Role } from '../types';
 
@@ -44,6 +46,7 @@ const NAV: NavItem[] = [
   { to: '/', label: 'Tableau de bord', icon: <HomeOutlined /> },
   { to: '/catalog', label: 'Catalogue', icon: <ExploreOutlined /> },
   { to: '/my-courses', label: 'Mes cours', icon: <MenuBookOutlined />, roles: ['APPRENANT'] },
+  { to: '/certificates', label: 'Mes certificats', icon: <WorkspacePremiumOutlined />, roles: ['APPRENANT'] },
   { to: '/studio', label: 'Mes formations', icon: <VideoLibraryOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
   { to: '/admin', label: 'Administration', icon: <AdminPanelSettingsOutlined />, roles: ['ADMIN'] },
 ];
@@ -91,6 +94,28 @@ export function AppLayout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100dvh' }}>
+      {/* First stop for keyboard users: jump over the header and navigation */}
+      <Box
+        component="a"
+        href="#main-content"
+        data-testid="skip-link"
+        sx={{
+          position: 'fixed',
+          left: 16,
+          top: -60,
+          zIndex: (theme) => theme.zIndex.tooltip + 1,
+          px: 2,
+          py: 1,
+          borderRadius: '8px',
+          bgcolor: 'primary.main',
+          color: 'primary.contrastText',
+          fontWeight: 600,
+          textDecoration: 'none',
+          '&:focus': { top: 12 },
+        }}
+      >
+        Aller au contenu principal
+      </Box>
       <AppBar
         position="fixed"
         color="inherit"
@@ -114,6 +139,7 @@ export function AppLayout() {
           </IconButton>
           <Box sx={{ flex: 1 }} />
           <RealtimeStatus />
+          <NotificationBell />
           <Tooltip title={effectiveMode === 'dark' ? 'Thème clair' : 'Thème sombre'}>
             <IconButton
               aria-label="Changer de thème"
@@ -180,7 +206,7 @@ export function AppLayout() {
         </Drawer>
       </Box>
 
-      <Box component="main" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4 }, py: 3 }}>
+      <Box component="main" id="main-content" tabIndex={-1} sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4 }, py: 3, '&:focus': { outline: 'none' } }}>
         <Toolbar />
         <Outlet />
       </Box>

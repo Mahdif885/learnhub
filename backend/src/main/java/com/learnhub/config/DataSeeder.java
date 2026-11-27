@@ -87,8 +87,10 @@ public class DataSeeder implements ApplicationRunner {
         course.setCategory(category);
 
         CourseModule basics = new CourseModule("Les fondamentaux", "Composants, JSX et props");
-        basics.addLesson(new Lesson("Qu'est-ce que React ?", LessonType.TEXT,
-                "React est une bibliothèque JavaScript pour construire des interfaces utilisateur à partir de composants.", 300));
+        Lesson intro = new Lesson("Qu'est-ce que React ?", LessonType.TEXT,
+                "React est une bibliothèque JavaScript pour construire des interfaces utilisateur à partir de composants.", 300);
+        intro.setPreview(true); // free preview: visible before enrolling
+        basics.addLesson(intro);
         basics.addLesson(new Lesson("JSX et composants", LessonType.TEXT,
                 "Le JSX permet d'écrire du balisage dans JavaScript. Un composant est une fonction qui retourne du JSX.", 600));
         basics.addLesson(new Lesson("Les props", LessonType.TEXT,

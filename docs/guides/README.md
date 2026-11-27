@@ -1,6 +1,5 @@
 # Guides utilisateurs
 
-Rédigés au fur et à mesure de chaque fonctionnalité :
-
-- `guide-formateur.md` : créer un cours, ajouter des vidéos et documents, construire un quiz, suivre ses apprenants
-- `guide-apprenant.md` : s'inscrire à un cours, suivre sa progression, passer un quiz, télécharger son certificat
+- [Guide du formateur](guide-formateur.md) : créer un cours, ajouter des vidéos et documents, organiser le programme, créer des quiz, suivre ses apprenants, publier
+- [Guide de l'apprenant](guide-apprenant.md) : trouver un cours, suivre les leçons, passer les quiz, suivre sa progression, obtenir et faire vérifier son certificat
+- [Guide de l'administrateur](guide-administrateur.md) : statistiques de la plateforme, comptes, catégories
