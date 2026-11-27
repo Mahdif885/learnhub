@@ -4,7 +4,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A language model that answers the AI tutor, with the answer streamed piece by piece.
+ * A language model that answers the AI tutor, with the answer streamed piece by piece. Also used to draft quiz
+ * questions for trainers ({@code maxTokens} and {@code jsonOutput} in the request).
  * Implementations: {@link OllamaClient} (local, free, the default) and {@link ClaudeClient} (Claude API).
  * The one used is chosen with {@code app.tutor.provider}, see {@link ChatModelConfig}.
  */
@@ -17,8 +18,16 @@ public interface ChatModelClient {
      * @param instructions stable instructions (role, rules)
      * @param context      course content
      * @param messages     the conversation, starting with and ending with a user message
+     * @param maxTokens    answer length limit; null for the configured one
+     * @param jsonOutput   ask for a JSON object only (Ollama's JSON mode)
      */
-    record Request(String instructions, String context, List<Message> messages) {}
+    record Request(String instructions, String context, List<Message> messages, Integer maxTokens, boolean jsonOutput) {
+
+        /** A tutor answer: the configured length, free text. */
+        public Request(String instructions, String context, List<Message> messages) {
+            this(instructions, context, messages, null, false);
+        }
+    }
 
     /** Token usage reported once the answer is complete ({@code stopReason} "max_tokens" when cut). */
     record Usage(int inputTokens, int outputTokens, int cacheReadTokens, String stopReason) {}
