@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import { QuestionsInboxPage } from './pages/QuestionsInboxPage';
 import { RedirectIfAuthenticated, RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="studio/courses/:id" element={<CourseEditorPage />} />
             <Route path="studio/quizzes/:quizId" element={<QuizEditorPage />} />
             <Route path="studio/quizzes/:quizId/results" element={<QuizResultsPage />} />
+            <Route path="studio/questions" element={<QuestionsInboxPage />} />
           </Route>
           <Route element={<RequireAuth roles={['ADMIN']} />}>
             <Route path="admin" element={<AdminPage />} />

@@ -65,3 +65,11 @@ def detail(enrolled=False,canEdit=False,status="PUBLISHED"):
     d["summary"]["priceCents"]=1900
     d["offer"]={"paid":True,"priceCents":1900,"purchased":enrolled,"premium":False,"canLearn":enrolled or canEdit}
     return d
+# Lesson Q&A and the trainer's inbox
+_tr={"name":"Sami Ben Ali","badge":"TRAINER"}
+qa_list={"canAsk":True,"canModerate":False,"items":[
+ {"id":31,"lessonId":103,"title":"Pourquoi mon composant ne se met pas à jour ?","body":"J'appelle `setCount(count + 1)` deux fois de suite mais le compteur n'augmente que de 1.","author":{"name":"Amira T.","badge":None},"createdAt":"2026-11-27T09:00:00Z","votes":3,"voted":False,"mine":True,"canDelete":True,"canAccept":True,"resolved":True,"answeredByTrainer":True,
+  "answers":[{"id":41,"body":"Les mises à jour sont regroupées : utilisez la forme fonction `setCount(c => c + 1)`.","author":_tr,"createdAt":"2026-11-27T09:20:00Z","accepted":True,"mine":False,"canDelete":False},
+             {"id":42,"body":"Merci, ça marche !","author":{"name":"Youssef G.","badge":None},"createdAt":"2026-11-27T09:40:00Z","accepted":False,"mine":False,"canDelete":False}]},
+ {"id":32,"lessonId":103,"title":"Peut-on utiliser useState dans une boucle ?","body":"Je veux un état par élément de ma liste.","author":{"name":"Youssef G.","badge":None},"createdAt":"2026-11-26T15:00:00Z","votes":1,"voted":True,"mine":False,"canDelete":False,"canAccept":False,"resolved":False,"answeredByTrainer":False,"answers":[]}]}
+qa_inbox=[{"questionId":32,"title":"Peut-on utiliser useState dans une boucle ?","body":"Je veux un état par élément de ma liste.","authorName":"Youssef G.","createdAt":"2026-11-26T15:00:00Z","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","lessonId":103,"lessonTitle":"useState","answerCount":0,"answered":False}]

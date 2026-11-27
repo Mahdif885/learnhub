@@ -9,6 +9,7 @@ import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
 import VideoLibraryOutlined from '@mui/icons-material/VideoLibraryOutlined';
+import QuestionAnswerOutlined from '@mui/icons-material/QuestionAnswerOutlined';
 import {
   AppBar,
   Avatar,
@@ -53,6 +54,7 @@ const NAV: NavItem[] = [
   { to: '/premium', label: 'Premium', icon: <DiamondOutlined />, roles: ['APPRENANT'] },
   { to: '/purchases', label: 'Mes achats', icon: <ReceiptLongOutlined />, roles: ['APPRENANT'] },
   { to: '/studio', label: 'Mes formations', icon: <VideoLibraryOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
+  { to: '/studio/questions', label: 'Questions', icon: <QuestionAnswerOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
   { to: '/admin', label: 'Administration', icon: <AdminPanelSettingsOutlined />, roles: ['ADMIN'] },
 ];
 
@@ -68,6 +70,10 @@ export function AppLayout() {
     ? NAV.filter((item) => !item.roles || item.roles.includes(user.role))
     : [{ to: '/', label: 'Accueil', icon: <HomeOutlined /> }, NAV[1]!, { to: '/premium', label: 'Premium', icon: <DiamondOutlined /> }];
   const effectiveMode = mode === 'system' ? systemMode : mode;
+  // The most specific item wins: /studio/questions highlights "Questions", not "Mes formations"
+  const activeTo = items
+    .filter((item) => (item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to)))
+    .sort((a, b) => b.to.length - a.to.length)[0]?.to;
 
   const navigation = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -76,7 +82,7 @@ export function AppLayout() {
       </Toolbar>
       <List component="nav" aria-label="Navigation principale" sx={{ px: 1.5, py: 1 }}>
         {items.map((item) => {
-          const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+          const active = item.to === activeTo;
           return (
             <ListItemButton
               key={item.to}

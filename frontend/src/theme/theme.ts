@@ -39,6 +39,8 @@ export const theme = createTheme({
       palette: {
         primary: { main: tokens.greenLight, dark: '#3E9C78', contrastText: '#0D1A16' },
         secondary: { main: tokens.saffron, contrastText: '#0D1A16' },
+        // Lighter red: delete buttons stay readable (4.5:1) on dark cards
+        error: { main: '#FF7A70', contrastText: '#0D1A16' },
         background: { default: '#0F1A17', paper: '#16241F' },
         text: { primary: '#E4EDE9', secondary: '#9DB0A8' },
         divider: '#26372F',
