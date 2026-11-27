@@ -22,6 +22,12 @@ feature/courses        ●
 | `feature/ai-tutor` | tuteur IA des cours (modèle local Ollama ou API Claude), réponses en direct |
 | `feature/course-page` | page de cours enrichie, avis et notes, partage du certificat sur LinkedIn |
 | `feature/payments` | vente de cours et abonnement Premium (Stripe en mode test, ou paiement simulé) |
+| `feature/lesson-qa` | questions et réponses sous les leçons, en temps réel ; boîte de questions du formateur |
+| `feature/account` | profil, changement et oubli du mot de passe, confirmation de l'adresse e-mail, limite des tentatives de connexion |
+| `feature/ai-quiz-generator` | génération de questions de quiz par l'IA à partir du contenu d'un module |
+| `feature/catalog-extras` | tri du catalogue, pages publiques des formateurs, annonces de cours, modération des avis |
+| `feature/learning-extras` | notes de leçon, cours similaires, FAQ, refonte du tableau de bord admin |
+| `docs/new-features` | guides, référence de l'API et tests Selenium des nouvelles fonctionnalités |
 | `test/e2e` | scénarios Selenium |
 | `docs/guides` | guides utilisateurs, rapport d'utilisabilité, corrections d'accessibilité issues de l'audit |
 | `devops/docker` | Docker Compose, CI |

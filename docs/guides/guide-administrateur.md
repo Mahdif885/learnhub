@@ -6,8 +6,9 @@ Les comptes administrateur ne se créent pas par inscription : un compte de dém
 
 La page **Accueil** donne l'activité de toute la plateforme :
 
-- le **chiffre d'affaires** (cours vendus et mois de Premium) et le nombre d'abonnés Premium actifs ;
-- le nombre d'utilisateurs par rôle, de cours publiés et en brouillon, d'inscriptions, de cours terminés et de certificats délivrés ;
+- en tête, le **chiffre d'affaires**, le nombre d'utilisateurs et d'abonnés Premium ;
+- les apprenants (et comptes désactivés), cours publiés et brouillons, inscriptions et cours terminés, certificats délivrés ;
+- **À traiter** : les questions d'apprenants encore sans réponse et les derniers avis, avec un lien pour les ouvrir ;
 - deux graphiques sur 8 semaines : nouveaux comptes et inscriptions aux cours ;
 - les statistiques de **tous** les cours et les apprenants à relancer, comme un formateur les voit pour les siens.
 
@@ -22,6 +23,12 @@ Un administrateur peut aussi tout faire comme un formateur : créer des cours, o
 - **désactivez** un compte avec l'interrupteur : la personne ne peut plus se connecter, mais ses inscriptions, notes et certificats sont conservés et ses certificats restent vérifiables. Réactivez-le de la même façon.
 
 Pour éviter les erreurs, vous ne pouvez pas modifier votre propre compte, et la plateforme garde toujours au moins un administrateur actif.
+
+## Modérer les avis
+
+Onglet **Avis** : tous les avis publiés, du plus récent au plus ancien. Cherchez par mot du commentaire, titre de cours ou nom d'auteur. **Retirer** supprime un avis (propos injurieux, publicité, hors sujet, données personnelles…) : choisissez un motif, l'auteur reçoit une notification qui l'indique, et la note du cours est recalculée.
+
+Les questions sous les leçons se modèrent depuis la leçon : les administrateurs peuvent y supprimer tout message, comme les formateurs sur leurs cours. Le menu **Questions** liste les questions de tous les cours.
 
 ## Gérer les catégories
 

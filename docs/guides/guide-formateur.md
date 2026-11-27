@@ -1,6 +1,6 @@
 # Guide du formateur
 
-Ce guide explique comment créer un cours sur LearnHub et le proposer aux apprenants. Il sera complété au fil des fonctionnalités (suivi des apprenants, certificats).
+Ce guide explique comment créer un cours sur LearnHub, le proposer aux apprenants et les accompagner.
 
 ## Créer un compte formateur
 
@@ -74,6 +74,16 @@ Cliquez sur **Créer le quiz**. Les erreurs (réponse manquante, bonne réponse 
 
 **Après les premières tentatives**, pour que les notes déjà données restent justes, vous pouvez encore corriger le texte des questions et des réponses, les explications et l'ordre, mais plus ajouter, supprimer ou modifier les bonnes réponses.
 
+### Générer des questions avec l'IA
+
+Dans l'éditeur de quiz, **Générer avec l'IA** propose des questions à partir du contenu du module : texte des leçons, contenu des PDF et notes des vidéos.
+
+1. Choisissez le nombre de questions (1 à 10), les types autorisés et, si vous voulez, une consigne (« insister sur les cas d'erreur »).
+2. Cliquez sur **Générer**. Avec le modèle local gratuit, comptez une à deux minutes.
+3. Relisez les propositions : chacune montre ses réponses, la bonne réponse et l'explication. Décochez celles que vous ne gardez pas, puis **Ajouter**.
+
+Les questions rejoignent l'éditeur, où vous pouvez les modifier ; rien n'est enregistré avant **Enregistrer le quiz**. Les propositions incomplètes (sans bonne réponse, ou déjà présentes dans le quiz) sont écartées automatiquement. Vérifiez toujours les bonnes réponses : l'IA peut se tromper. Le bouton n'apparaît que si le modèle d'IA est démarré.
+
 ## Suivre les résultats d'un quiz
 
 L'icône de graphique à côté d'un quiz, dans le programme, ouvre ses **résultats** :
@@ -99,6 +109,22 @@ La cloche en haut à droite garde toutes vos notifications, y compris celles re�
 ## Suivre vos apprenants
 
 L'onglet **Apprenants** d'un cours liste chaque inscrit avec sa progression, ses leçons terminées et quiz réussis, le temps passé, son score moyen, sa dernière visite et, s'il a terminé, le code de son certificat. La liste se met à jour en direct quand un apprenant avance.
+
+## Répondre aux questions des apprenants
+
+Les apprenants posent leurs questions sous les leçons. Vous recevez une notification pour chacune, et le menu **Questions** les rassemble pour tous vos cours :
+
+- l'onglet **À répondre** liste celles qui n'ont encore ni votre réponse ni de solution ; **Toutes** les montre toutes ;
+- **Répondre** ouvre la leçon sur la question. Votre réponse porte le badge **Formateur** et l'apprenant est prévenu ;
+- vous pouvez marquer la réponse qui résout la question comme **solution**, et supprimer un message inapproprié sur vos cours.
+
+## Publier une annonce
+
+L'onglet **Annonces** de l'éditeur (ou la section **Annonces du formateur** de la page du cours) permet d'écrire à tous les inscrits : nouvelle leçon, session en direct, correction… Chaque apprenant reçoit une notification ; cochez **Envoyer aussi par e-mail** pour le prévenir aussi par e-mail. Dix annonces par cours et par jour au maximum.
+
+## Votre page publique
+
+Chaque formateur a une page publique, ouverte depuis ses pages de cours : présentation, chiffres (cours, apprenants, note moyenne), compétences enseignées, cours publiés et derniers avis. Rédigez votre présentation dans **Mon profil** (menu de votre avatar), qui donne aussi le lien vers votre page.
 
 ## Le tuteur IA de vos cours
 

@@ -12,12 +12,27 @@ Sans être connecté, la page d'accueil présente la plateforme : les dernières
 2. Sous « Je souhaite », gardez **Suivre des cours**.
 3. Renseignez votre nom, votre adresse e-mail et un mot de passe (8 caractères minimum, avec une lettre et un chiffre).
 
+Un e-mail de confirmation vous est envoyé : cliquez sur son lien pour confirmer votre adresse. Tant que ce n'est pas fait, un bandeau vous le rappelle ; **Renvoyer** envoie un nouveau lien. En démonstration, les e-mails arrivent dans la boîte de test Mailpit (http://localhost:8025).
+
+## Votre compte
+
+Le menu de votre avatar, en haut à droite, ouvre **Mon profil** :
+
+- **Informations personnelles** : prénom, nom et une courte présentation ;
+- **Adresse e-mail** : confirmée ou non, avec le bouton pour renvoyer le lien ;
+- **Mot de passe** : saisissez l'actuel puis le nouveau. Vos autres appareils sont déconnectés et un e-mail vous prévient.
+
+**Mot de passe oublié ?** Sur la page de connexion, ce lien vous envoie par e-mail un lien valable une heure pour en choisir un nouveau. Par sécurité, la page répond de la même façon que l'adresse ait un compte ou non.
+
+Après 5 mots de passe erronés en 15 minutes, la connexion à ce compte est bloquée 15 minutes : utilisez « Mot de passe oublié ? » si besoin.
+
 ## Trouver un cours
 
 Ouvrez le **Catalogue**. Vous pouvez :
 
-- rechercher par mots-clés (titre ou résumé) ;
-- filtrer par **catégorie** et par **niveau**.
+- rechercher par mots-clés (titre, résumé ou compétences) ;
+- filtrer par **catégorie**, **niveau** et **prix** (gratuits ou payants) ;
+- **trier** : les plus récents, les plus suivis, les mieux notés ou par prix croissant.
 
 Les filtres apparaissent dans l'adresse de la page : vous pouvez l'enregistrer ou la partager.
 
@@ -29,7 +44,9 @@ Le catalogue et les pages de cours sont consultables **sans compte**. Une page d
 - **ce que vous allez apprendre** et les **compétences** acquises (cliquez sur une compétence pour voir les autres cours qui l'enseignent) ;
 - ce que le cours comprend : leçons, quiz notés, tuteur IA, certificat ;
 - le **programme** complet : les leçons marquées **Aperçu gratuit** sont accessibles sans inscription, les autres portent un cadenas ;
-- le formateur et les **avis des apprenants**.
+- le formateur et les **avis des apprenants** ; son nom ouvre sa **page publique** : présentation, compétences enseignées, tous ses cours et ce qu'en disent les apprenants ;
+- des **cours similaires**, en bas de page ;
+- une fois inscrit, les **annonces du formateur** : nouvelle leçon, session en direct, correction… Vous êtes prévenu par une notification, et parfois par e-mail.
 
 Pour un cours gratuit, cliquez sur **S'inscrire gratuitement** : la première leçon s'ouvre aussitôt.
 
@@ -58,6 +75,24 @@ Une fois une leçon terminée, vous pouvez noter le cours de 1 à 5 étoiles et 
 - **Vidéos** : utilisez la barre de lecture pour avancer ou revenir en arrière, le plein écran est disponible.
 - **Documents** : les PDF s'affichent dans la page ; tous les documents peuvent être téléchargés.
 - Passez à la leçon suivante avec le bouton en bas de page.
+
+## Poser une question sur une leçon
+
+Sous chaque leçon, l'onglet **Questions et réponses** réunit les questions des apprenants.
+
+- **Poser une question** : un titre en une phrase, puis les détails (le code entre ``` est mis en forme).
+- Le formateur est prévenu ; vous recevez une notification à chaque réponse, et la notification vous ramène à la question.
+- Les réponses du formateur portent le badge **Formateur**. Vous pouvez aussi répondre aux autres apprenants.
+- **J'ai la même question** fait remonter une question ; triez par **Les plus demandées** pour les voir en premier, ou cherchez dans les questions.
+- L'auteur de la question (ou le formateur) peut **marquer une réponse comme solution** : la question apparaît alors comme résolue.
+- Tout se met à jour en direct, sans recharger la page. Vous pouvez supprimer vos propres messages.
+
+## Prendre des notes
+
+L'onglet **Mes notes**, sous chaque leçon, garde vos notes personnelles : vous seul les voyez. Elles s'enregistrent toutes seules pendant que vous écrivez.
+
+- Sur une vidéo, **Insérer le moment de la vidéo** ajoute le moment en cours, par exemple `[02:15]`. Chaque moment noté apparaît ensuite sous la note : un clic relance la vidéo à cet endroit.
+- **Toutes mes notes de ce cours** les affiche dans l'ordre du programme, avec un lien vers chaque leçon.
 
 ## Passer un quiz
 
@@ -113,7 +148,7 @@ La page **Accueil** rassemble votre activité :
 
 ## Les notifications
 
-La cloche en haut à droite indique le nombre de notifications non lues : note d'un quiz, cours terminé, certificat disponible, achat confirmé. Elles arrivent en direct, et celles reçues pendant votre absence vous attendent à la prochaine connexion. Ouvrez la cloche pour les lire ; **Tout marquer comme lu** remet le compteur à zéro.
+La cloche en haut à droite indique le nombre de notifications non lues : note d'un quiz, cours terminé, certificat disponible, achat confirmé, réponse à votre question, annonce d'un formateur. Cliquez sur une notification pour aller à l'endroit concerné. Elles arrivent en direct, et celles reçues pendant votre absence vous attendent à la prochaine connexion. Ouvrez la cloche pour les lire ; **Tout marquer comme lu** remet le compteur à zéro.
 
 ## Mes cours
 

@@ -38,6 +38,7 @@ Le premier build télécharge les dépendances et prend plusieurs minutes. L'app
 | Application | http://localhost:3000 |
 | API | http://localhost:8080/api (ex. `/api/health`) |
 | Console MinIO | http://localhost:9001 (learnhub / learnhub-secret) |
+| Boîte e-mail de test (Mailpit) | http://localhost:8025 |
 | PostgreSQL | localhost:5432 (learnhub / learnhub) |
 
 Comptes de démonstration créés au premier démarrage :
@@ -66,7 +67,15 @@ Le premier démarrage télécharge le modèle (environ 2 Go) : le bouton **Tuteu
 
 **API Claude (payant, meilleures réponses)** : dans `.env`, mettre `TUTOR_PROVIDER=claude` et une clé `ANTHROPIC_API_KEY`, puis `docker compose up -d`. Le service Ollama n'est alors plus nécessaire.
 
-Sans le profil `ai` et sans clé, le tuteur est simplement masqué.
+Le même modèle sert au bouton **Générer avec l'IA** de l'éditeur de quiz, qui propose des questions à partir du contenu d'un module.
+
+Sans le profil `ai` et sans clé, le tuteur et le générateur de questions sont simplement masqués.
+
+## E-mails (confirmation d'adresse, mot de passe oublié, annonces)
+
+Docker Compose démarre **Mailpit**, un serveur d'e-mails de test : tout ce que LearnHub envoie y arrive, et rien ne sort de la machine. Ouvrez http://localhost:8025 pour lire les e-mails, par exemple après une inscription (lien de confirmation) ou un « Mot de passe oublié ? ».
+
+Pour envoyer de vrais e-mails, renseigner dans `.env` un serveur SMTP : `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH=true`, `MAIL_STARTTLS=true` et `MAIL_FROM`. Sans serveur, les e-mails sont écrits dans le journal du backend (`docker compose logs backend`).
 
 ## Paiements (cours payants et Premium)
 
@@ -161,6 +170,8 @@ Voir [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) : `main` (versions stables), `
 | Certificats PDF personnalisés | génération PDFBox avec QR code, page publique de vérification |
 | Code commenté sur Git, branches thématiques | historique `feature/*` fusionné dans `develop` puis `main` ; [stratégie Git](docs/GIT_WORKFLOW.md) |
 | Guides formateurs et apprenants | [docs/guides](docs/guides/README.md) |
-| Tests E2E Selenium | [e2e/](e2e/) : inscription et connexion, parcours d'un cours jusqu'au certificat, passage d'un quiz |
-| docker-compose | [docker-compose.yml](docker-compose.yml) : PostgreSQL, MinIO, backend, frontend, Selenium (profil `e2e`) |
+| Tests E2E Selenium | [e2e/](e2e/) : inscription et connexion, parcours d'un cours jusqu'au certificat, passage d'un quiz, question sous une leçon et notes, mot de passe oublié, tri du catalogue et page formateur |
+| docker-compose | [docker-compose.yml](docker-compose.yml) : PostgreSQL, MinIO, Mailpit, backend, frontend ; Ollama (profil `ai`), Stripe CLI (profil `stripe`), Selenium (profil `e2e`) |
 | Rapport d'utilisabilité / feedback | [docs/rapport-utilisabilite.md](docs/rapport-utilisabilite.md) |
+
+Au-delà du cahier des charges : questions et réponses sous les leçons en temps réel, notes de leçon, tuteur IA et génération de questions de quiz (modèle local gratuit), avis et notes des cours, cours payants et abonnement Premium (Stripe en mode test), annonces de cours, pages publiques des formateurs, confirmation d'adresse e-mail et mot de passe oublié, modération des avis.
