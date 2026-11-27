@@ -1,0 +1,1332 @@
+{
+ "trainers": [
+  {
+   "email": "leila.haddad@learnhub.local",
+   "password": "Formateur123!",
+   "firstName": "Leïla",
+   "lastName": "Haddad",
+   "bio": "Data scientist, elle enseigne Python et l'IA depuis six ans."
+  },
+  {
+   "email": "karim.mansouri@learnhub.local",
+   "password": "Formateur123!",
+   "firstName": "Karim",
+   "lastName": "Mansouri",
+   "bio": "Ingénieur DevOps et administrateur de bases de données."
+  }
+ ],
+ "categories": [
+  {
+   "name": "Développement Web",
+   "slug": "developpement-web"
+  },
+  {
+   "name": "Data & IA",
+   "slug": "data-ia"
+  },
+  {
+   "name": "Design",
+   "slug": "design"
+  },
+  {
+   "name": "DevOps & Cloud",
+   "slug": "devops-cloud"
+  }
+ ],
+ "courses": [
+  {
+   "slug": "git-et-github",
+   "title": "Git et GitHub pour débuter",
+   "category": "devops-cloud",
+   "trainer": "formateur@learnhub.local",
+   "level": "BEGINNER",
+   "estimatedMinutes": 120,
+   "shortDescription": "Versionner son code, travailler en branches et collaborer sur GitHub.",
+   "description": "Git est l'outil que tous les développeurs utilisent pour garder l'historique de leur code et travailler à plusieurs. Ce cours part de zéro : vous créerez un dépôt, enregistrerez vos modifications, travaillerez avec des branches puis publierez votre projet sur GitHub.\n\nPrérequis : savoir utiliser un terminal (ouvrir un dossier, lancer une commande).",
+   "modules": [
+    {
+     "title": "Premiers pas avec Git",
+     "description": "Dépôt, commits et historique",
+     "lessons": [
+      {
+       "title": "Pourquoi utiliser Git ?",
+       "type": "TEXT",
+       "durationMinutes": 8,
+       "content": "Sans outil de versionnement, on finit avec des dossiers « projet-final », « projet-final-v2 », « projet-final-VRAIMENT-final ». Git résout ce problème : il enregistre l'historique complet d'un projet sous forme de commits.\n\nUn commit est une photo de l'état des fichiers à un instant donné, accompagnée d'un message qui explique ce qui a changé et pourquoi. On peut revenir à n'importe quelle photo, comparer deux versions ou retrouver qui a modifié une ligne.\n\nGit est distribué : chaque développeur possède une copie complète de l'historique sur sa machine. On peut donc travailler hors ligne, puis synchroniser son travail avec les autres.\n\nGit et GitHub sont deux choses différentes. Git est le logiciel installé sur votre ordinateur. GitHub est un site qui héberge des dépôts Git en ligne et ajoute des outils de collaboration (pull requests, revues de code, tickets). GitLab et Bitbucket sont des alternatives à GitHub.",
+       "preview": true
+      },
+      {
+       "title": "Créer un dépôt (vidéo)",
+       "type": "VIDEO",
+       "durationMinutes": 1,
+       "content": "Cette courte vidéo montre la commande qui crée un dépôt : git init.\n\nÀ retenir : git init crée un dossier caché .git qui contient tout l'historique. Ne le supprimez jamais, sinon l'historique est perdu.",
+       "file": "lecon-git-init.mp4"
+      },
+      {
+       "title": "Le cycle add, commit",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Dans Git, un fichier passe par trois zones.\n\nLe répertoire de travail : les fichiers tels que vous les modifiez dans votre éditeur.\n\nLa zone de préparation (staging area) : les modifications que vous avez choisies pour le prochain commit. On y ajoute des fichiers avec git add.\n\nL'historique : les commits enregistrés. On crée un commit avec git commit -m \"message\".\n\nLe cycle quotidien est donc : modifier des fichiers, vérifier avec git status, préparer avec git add, enregistrer avec git commit.\n\nExemple :\ngit status\ngit add index.html\ngit commit -m \"Ajoute la page d'accueil\"\n\nLa commande git log --oneline affiche l'historique, un commit par ligne. git diff montre les modifications pas encore préparées.\n\nUn bon message de commit est court, au présent, et explique l'intention : « Corrige le calcul de la TVA » plutôt que « modifs ». De petits commits fréquents sont plus faciles à relire et à annuler qu'un énorme commit en fin de journée."
+      },
+      {
+       "title": "Aide-mémoire des commandes (PDF)",
+       "type": "DOCUMENT",
+       "durationMinutes": 10,
+       "content": "Gardez ce document sous la main pendant vos premiers jours avec Git. Il récapitule les commandes de base et le cycle de travail.",
+       "file": "commandes-git.pdf"
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : les bases de Git",
+       "description": "Dépôt, commits et zone de préparation.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Quelle commande crée un nouveau dépôt Git dans le dossier courant ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "git init crée le dossier caché .git qui contiendra l'historique.",
+         "choices": [
+          {
+           "text": "git init",
+           "correct": true
+          },
+          {
+           "text": "git start",
+           "correct": false
+          },
+          {
+           "text": "git new",
+           "correct": false
+          },
+          {
+           "text": "git create",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelles commandes faut-il pour enregistrer une modification dans l'historique ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "On prépare d'abord la modification avec git add, puis on l'enregistre avec git commit.",
+         "choices": [
+          {
+           "text": "git add",
+           "correct": true
+          },
+          {
+           "text": "git commit",
+           "correct": true
+          },
+          {
+           "text": "git status",
+           "correct": false
+          },
+          {
+           "text": "git log",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Git et GitHub sont le même logiciel.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "Git est l'outil de versionnement ; GitHub est un service en ligne qui héberge des dépôts Git.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": false
+          },
+          {
+           "text": "Faux",
+           "correct": true
+          }
+         ]
+        },
+        {
+         "text": "Quel message de commit est le plus utile ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Un bon message décrit l'intention du changement.",
+         "choices": [
+          {
+           "text": "modifs",
+           "correct": false
+          },
+          {
+           "text": "wip",
+           "correct": false
+          },
+          {
+           "text": "Corrige le calcul de la TVA sur la facture",
+           "correct": true
+          },
+          {
+           "text": "update",
+           "correct": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Branches et collaboration",
+     "description": "Branches, fusion et GitHub",
+     "lessons": [
+      {
+       "title": "Travailler avec des branches",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Une branche est une ligne de développement indépendante. Elle permet de travailler sur une fonctionnalité sans toucher à la version stable du projet, qui reste sur la branche principale (main).\n\nCréer une branche et s'y placer : git switch -c ajout-panier\nRevenir sur main : git switch main\nLister les branches : git branch\n\nQuand la fonctionnalité est terminée, on la fusionne dans main : depuis main, git merge ajout-panier.\n\nSi les deux branches ont modifié les mêmes lignes, Git ne peut pas choisir à votre place : c'est un conflit. Git marque les lignes concernées avec <<<<<<<, ======= et >>>>>>>. On choisit la bonne version, on supprime les marqueurs, puis on termine avec git add et git commit.\n\nBonne pratique : une branche par fonctionnalité ou par correction, avec un nom explicite (feature/connexion, fix/calcul-tva)."
+      },
+      {
+       "title": "Publier sur GitHub",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Pour partager un dépôt, on le relie à un dépôt distant (remote), par exemple sur GitHub.\n\nRelier le dépôt local : git remote add origin https://github.com/votre-compte/mon-projet.git\nEnvoyer une branche : git push -u origin main\nRécupérer le travail des autres : git pull\n\ngit clone URL copie un dépôt distant complet sur votre machine.\n\nSur GitHub, on ne fusionne généralement pas directement dans main. On pousse sa branche, puis on ouvre une pull request : une demande de fusion que les collègues relisent et commentent. Les tests automatiques (intégration continue) peuvent s'exécuter sur chaque pull request. Une fois approuvée, la pull request est fusionnée.\n\nNe publiez jamais de mots de passe ou de clés d'API : ajoutez les fichiers sensibles (.env par exemple) au fichier .gitignore pour que Git les ignore."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : branches et GitHub",
+       "description": "Branches, conflits et pull requests.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Quelle commande crée une branche et s'y place ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "git switch -c crée la branche puis s'y place.",
+         "choices": [
+          {
+           "text": "git switch -c ma-branche",
+           "correct": true
+          },
+          {
+           "text": "git branch -d ma-branche",
+           "correct": false
+          },
+          {
+           "text": "git merge ma-branche",
+           "correct": false
+          },
+          {
+           "text": "git push ma-branche",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Que faut-il faire lors d'un conflit de fusion ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "On choisit la bonne version, on retire les marqueurs, puis on termine la fusion par un commit.",
+         "choices": [
+          {
+           "text": "Choisir la bonne version des lignes en conflit",
+           "correct": true
+          },
+          {
+           "text": "Supprimer les marqueurs <<<<<<< ======= >>>>>>>",
+           "correct": true
+          },
+          {
+           "text": "Supprimer le dossier .git",
+           "correct": false
+          },
+          {
+           "text": "Recréer le dépôt",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Une pull request sert à proposer la fusion d'une branche et à la faire relire.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "C'est le principal outil de revue de code sur GitHub.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": true
+          },
+          {
+           "text": "Faux",
+           "correct": false
+          }
+         ]
+        }
+       ],
+       "timeLimitMinutes": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "python-analyse-de-donnees",
+   "title": "Python pour l'analyse de données",
+   "category": "data-ia",
+   "trainer": "leila.haddad@learnhub.local",
+   "level": "BEGINNER",
+   "estimatedMinutes": 150,
+   "shortDescription": "Charger, nettoyer et résumer des données avec Python et pandas.",
+   "description": "Ce cours vous apprend à utiliser Python pour répondre à des questions à partir de données : charger un fichier CSV, le nettoyer, calculer des statistiques et regrouper les résultats.\n\nAucune expérience en programmation n'est nécessaire. Les exemples utilisent un fichier de ventes d'une petite boutique.",
+   "modules": [
+    {
+     "title": "Les bases de Python",
+     "description": "Variables, listes et fonctions",
+     "lessons": [
+      {
+       "title": "Variables et types",
+       "type": "TEXT",
+       "durationMinutes": 12,
+       "content": "Une variable est un nom associé à une valeur. En Python, on la crée simplement en lui donnant une valeur :\nprix = 19.90\nquantite = 3\nproduit = \"Cahier\"\n\nPython devine le type : prix est un nombre décimal (float), quantite un entier (int), produit une chaîne de caractères (str). La fonction type(prix) affiche le type d'une valeur.\n\nOn peut calculer avec les variables : total = prix * quantite donne 59.7.\n\nAttention aux types : \"3\" (texte) n'est pas 3 (nombre). \"3\" + \"3\" donne \"33\", alors que 3 + 3 donne 6. Pour convertir, on utilise int(\"3\") ou float(\"19.90\").\n\nLes booléens (bool) valent True ou False et servent dans les conditions :\nif total > 50:\n    print(\"Livraison gratuite\")",
+       "preview": true
+      },
+      {
+       "title": "Listes, dictionnaires et boucles",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Une liste contient plusieurs valeurs dans un ordre : ventes = [120, 85, 240, 60]. On accède au premier élément avec ventes[0] (les indices commencent à 0). len(ventes) donne le nombre d'éléments, sum(ventes) leur somme.\n\nUn dictionnaire associe des clés à des valeurs : stock = {\"cahier\": 40, \"stylo\": 120}. On lit une valeur avec stock[\"stylo\"].\n\nUne boucle for parcourt une liste :\nfor montant in ventes:\n    print(montant * 1.2)\n\nUne fonction regroupe des instructions réutilisables :\ndef prix_ttc(prix_ht, taux=0.2):\n    return prix_ht * (1 + taux)\n\nprix_ttc(100) renvoie 120.0. Le paramètre taux a une valeur par défaut : on peut l'omettre."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : les bases de Python",
+       "description": "Types, listes et fonctions.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Que vaut ventes[0] si ventes = [120, 85, 240] ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Les indices commencent à 0 : ventes[0] est le premier élément.",
+         "choices": [
+          {
+           "text": "120",
+           "correct": true
+          },
+          {
+           "text": "85",
+           "correct": false
+          },
+          {
+           "text": "240",
+           "correct": false
+          },
+          {
+           "text": "Une erreur",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quel est le résultat de \"3\" + \"3\" en Python ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Avec deux chaînes, + les met bout à bout.",
+         "choices": [
+          {
+           "text": "6",
+           "correct": false
+          },
+          {
+           "text": "\"33\"",
+           "correct": true
+          },
+          {
+           "text": "Une erreur",
+           "correct": false
+          },
+          {
+           "text": "9",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelles valeurs sont des types de base de Python ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "int, float, str et bool sont des types de base.",
+         "choices": [
+          {
+           "text": "int",
+           "correct": true
+          },
+          {
+           "text": "str",
+           "correct": true
+          },
+          {
+           "text": "float",
+           "correct": true
+          },
+          {
+           "text": "table",
+           "correct": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Analyser des données avec pandas",
+     "description": "DataFrame, nettoyage et regroupements",
+     "lessons": [
+      {
+       "title": "Charger un fichier avec pandas",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "pandas est la bibliothèque de référence pour manipuler des tableaux de données en Python. Elle s'importe ainsi : import pandas as pd.\n\nUn DataFrame est un tableau avec des lignes et des colonnes nommées, comme une feuille de calcul. On le crée souvent à partir d'un fichier CSV :\ndf = pd.read_csv(\"ventes.csv\")\n\nPremières commandes pour découvrir les données :\ndf.head() affiche les 5 premières lignes ;\ndf.shape donne le nombre de lignes et de colonnes ;\ndf.info() liste les colonnes, leur type et le nombre de valeurs non vides ;\ndf.describe() calcule des statistiques (moyenne, minimum, maximum…) sur les colonnes numériques.\n\nOn sélectionne une colonne avec df[\"montant\"], et on filtre des lignes avec une condition : df[df[\"montant\"] > 100] garde les ventes de plus de 100 €."
+      },
+      {
+       "title": "Nettoyer les données",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Les données réelles sont rarement propres. Avant toute analyse, on vérifie trois problèmes fréquents.\n\nLes valeurs manquantes : df.isna().sum() compte les cases vides par colonne. On peut supprimer les lignes concernées avec df.dropna(), ou remplacer les vides avec df[\"remise\"].fillna(0).\n\nLes doublons : df.duplicated().sum() les compte, df.drop_duplicates() les supprime.\n\nLes mauvais types : une date lue comme du texte se convertit avec pd.to_datetime(df[\"date\"]) ; un nombre écrit avec une virgule (« 12,5 ») doit être converti en 12.5.\n\nRègle d'or : ne modifiez jamais le fichier d'origine. Gardez-le intact et faites le nettoyage dans le code, pour pouvoir le refaire et l'expliquer."
+      },
+      {
+       "title": "Regrouper et résumer",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "La plupart des questions d'analyse se résument à « combien par … ? ». La méthode groupby y répond.\n\nChiffre d'affaires par catégorie :\ndf.groupby(\"categorie\")[\"montant\"].sum()\n\nPanier moyen par mois :\ndf[\"mois\"] = df[\"date\"].dt.month\ndf.groupby(\"mois\")[\"montant\"].mean()\n\nOn trie le résultat avec sort_values(ascending=False) pour voir d'abord les plus grandes valeurs.\n\nPour plusieurs statistiques à la fois : df.groupby(\"categorie\")[\"montant\"].agg([\"sum\", \"mean\", \"count\"]).\n\nEnfin, un graphique rend le résultat lisible : df.groupby(\"mois\")[\"montant\"].sum().plot(kind=\"bar\") trace un diagramme en barres (avec la bibliothèque matplotlib)."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : pandas",
+       "description": "DataFrame, nettoyage et groupby.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Quelle commande charge un fichier CSV dans un DataFrame ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "read_csv lit un fichier CSV et renvoie un DataFrame.",
+         "choices": [
+          {
+           "text": "pd.read_csv(\"ventes.csv\")",
+           "correct": true
+          },
+          {
+           "text": "pd.open(\"ventes.csv\")",
+           "correct": false
+          },
+          {
+           "text": "pd.load_file(\"ventes.csv\")",
+           "correct": false
+          },
+          {
+           "text": "open(\"ventes.csv\").DataFrame()",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelles méthodes aident à repérer des données sales ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "isna compte les vides, duplicated repère les doublons.",
+         "choices": [
+          {
+           "text": "df.isna().sum()",
+           "correct": true
+          },
+          {
+           "text": "df.duplicated().sum()",
+           "correct": true
+          },
+          {
+           "text": "df.plot()",
+           "correct": false
+          },
+          {
+           "text": "df.groupby()",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Pour obtenir le chiffre d'affaires par catégorie, on utilise :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "groupby regroupe les lignes par catégorie avant de sommer.",
+         "choices": [
+          {
+           "text": "df.groupby(\"categorie\")[\"montant\"].sum()",
+           "correct": true
+          },
+          {
+           "text": "df[\"categorie\"].sum()",
+           "correct": false
+          },
+          {
+           "text": "df.sort_values(\"categorie\")",
+           "correct": false
+          },
+          {
+           "text": "df.head(\"categorie\")",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Il vaut mieux corriger les erreurs directement dans le fichier CSV d'origine.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "On garde le fichier d'origine intact et on nettoie dans le code, pour pouvoir refaire et expliquer.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": false
+          },
+          {
+           "text": "Faux",
+           "correct": true
+          }
+         ]
+        }
+       ],
+       "timeLimitMinutes": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "introduction-intelligence-artificielle",
+   "title": "Comprendre l'intelligence artificielle",
+   "category": "data-ia",
+   "trainer": "leila.haddad@learnhub.local",
+   "level": "BEGINNER",
+   "estimatedMinutes": 90,
+   "shortDescription": "Ce qu'est vraiment l'IA, comment une machine apprend, et ses limites.",
+   "description": "Un cours sans code pour comprendre l'intelligence artificielle : ce que signifie « apprendre » pour une machine, comment fonctionnent les grands modèles de langage comme ceux des assistants conversationnels, et quelles précautions prendre.\n\nPour tous les publics : étudiants, professionnels, curieux.",
+   "modules": [
+    {
+     "title": "Les bases de l'apprentissage automatique",
+     "description": "Données, modèles et entraînement",
+     "lessons": [
+      {
+       "title": "Qu'est-ce que l'IA ?",
+       "type": "TEXT",
+       "durationMinutes": 10,
+       "content": "L'intelligence artificielle désigne les programmes capables d'accomplir des tâches qui semblaient demander de l'intelligence humaine : reconnaître une image, traduire un texte, recommander un film.\n\nIl existe deux grandes approches. Les systèmes à règles suivent des instructions écrites par des humains (« si le message contient tel mot, c'est un spam »). L'apprentissage automatique (machine learning), aujourd'hui dominant, fait l'inverse : on donne au programme de nombreux exemples, et il en déduit lui-même les règles.\n\nL'apprentissage profond (deep learning) est une branche de l'apprentissage automatique qui utilise des réseaux de neurones à de nombreuses couches. C'est lui qui permet la reconnaissance d'images et les modèles de langage actuels.\n\nUne IA actuelle est spécialisée : elle excelle dans ce pour quoi elle a été entraînée, mais ne « comprend » pas le monde comme un humain.",
+       "preview": true
+      },
+      {
+       "title": "Comment une machine apprend",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Prenons un exemple : prédire si un e-mail est un spam.\n\n1. Les données : on rassemble des milliers d'e-mails, chacun étiqueté « spam » ou « normal ». C'est l'apprentissage supervisé : les exemples portent la bonne réponse.\n\n2. L'entraînement : le modèle fait une prédiction pour chaque exemple, on mesure son erreur, puis on ajuste ses paramètres pour réduire cette erreur. On répète des milliers de fois.\n\n3. L'évaluation : on teste le modèle sur des e-mails qu'il n'a jamais vus (le jeu de test). C'est le seul moyen de savoir s'il généralise.\n\nLe piège principal est le surapprentissage : un modèle qui apprend ses exemples par cœur obtient un score parfait à l'entraînement mais échoue sur de nouvelles données, comme un élève qui récite sans comprendre.\n\nIl existe aussi l'apprentissage non supervisé, sans étiquettes, qui cherche des groupes ou des structures dans les données (par exemple regrouper des clients aux comportements proches)."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : l'apprentissage automatique",
+       "description": "Données, entraînement, évaluation.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Dans l'apprentissage supervisé, les exemples d'entraînement :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Supervisé signifie que chaque exemple porte la bonne réponse (son étiquette).",
+         "choices": [
+          {
+           "text": "portent la bonne réponse (une étiquette)",
+           "correct": true
+          },
+          {
+           "text": "n'ont aucune étiquette",
+           "correct": false
+          },
+          {
+           "text": "sont écrits par le modèle",
+           "correct": false
+          },
+          {
+           "text": "sont toujours des images",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Un modèle excellent sur ses données d'entraînement mais mauvais sur de nouvelles données souffre de :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "C'est le surapprentissage : il a mémorisé au lieu de généraliser.",
+         "choices": [
+          {
+           "text": "surapprentissage",
+           "correct": true
+          },
+          {
+           "text": "sous-apprentissage",
+           "correct": false
+          },
+          {
+           "text": "chiffrement",
+           "correct": false
+          },
+          {
+           "text": "compression",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "On évalue un modèle sur des données qu'il n'a jamais vues.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "Le jeu de test mesure la capacité à généraliser.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": true
+          },
+          {
+           "text": "Faux",
+           "correct": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Les modèles de langage",
+     "description": "Fonctionnement, usages et limites",
+     "lessons": [
+      {
+       "title": "Comment fonctionne un modèle de langage",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Un grand modèle de langage (LLM) est un réseau de neurones entraîné sur d'immenses quantités de textes. Sa tâche de base est simple : prédire le morceau de texte suivant (un « token », souvent un bout de mot) à partir de ce qui précède.\n\nEn répétant cette prédiction, il écrit des phrases entières. Comme il a vu énormément d'exemples, il a appris la grammaire, beaucoup de faits et des façons de raisonner.\n\nLes modèles utilisés dans les assistants sont ensuite affinés pour suivre des instructions et répondre de manière utile et sûre.\n\nLe contexte est la quantité de texte que le modèle peut prendre en compte à la fois : votre question, l'historique de la conversation et les documents fournis. Un tuteur IA comme celui de cette plateforme reçoit le contenu du cours dans son contexte, ce qui lui permet de répondre à partir du cours plutôt que de mémoire.\n\nUn petit modèle (quelques milliards de paramètres) peut tourner sur un ordinateur personnel ; les plus grands tournent dans des centres de données."
+      },
+      {
+       "title": "Limites et bon usage",
+       "type": "TEXT",
+       "durationMinutes": 12,
+       "content": "Un modèle de langage peut se tromper avec assurance. Comme il produit le texte le plus probable, il peut inventer une référence, un chiffre ou une citation : on parle d'hallucination. Vérifiez toujours les informations importantes auprès d'une source fiable.\n\nIl reproduit aussi les biais présents dans ses données d'entraînement, et ses connaissances s'arrêtent à une date donnée.\n\nQuelques règles de bon usage :\n- donner du contexte et une consigne précise ;\n- demander des explications, des exemples ou une reformulation plutôt qu'une réponse à recopier ;\n- ne pas lui confier de données personnelles ou confidentielles sans savoir où elles vont ;\n- garder son esprit critique : l'IA est un assistant, pas une autorité.\n\nPour apprendre, l'IA est la plus utile quand elle vous fait réfléchir : demandez-lui de vous poser des questions, de vérifier votre raisonnement, ou d'expliquer autrement une notion difficile."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : les modèles de langage",
+       "description": "Fonctionnement et limites.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "La tâche de base d'un modèle de langage est de :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Il prédit le token suivant, encore et encore, pour produire un texte.",
+         "choices": [
+          {
+           "text": "prédire la suite d'un texte",
+           "correct": true
+          },
+          {
+           "text": "chercher la réponse sur Internet",
+           "correct": false
+          },
+          {
+           "text": "exécuter du code",
+           "correct": false
+          },
+          {
+           "text": "traduire uniquement",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelles sont des limites des modèles de langage ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "Ils peuvent halluciner et reproduire les biais de leurs données.",
+         "choices": [
+          {
+           "text": "Ils peuvent inventer des informations",
+           "correct": true
+          },
+          {
+           "text": "Ils peuvent reproduire des biais",
+           "correct": true
+          },
+          {
+           "text": "Ils ne peuvent pas écrire en français",
+           "correct": false
+          },
+          {
+           "text": "Ils ne font jamais d'erreur de calcul",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Une réponse donnée avec assurance par une IA est forcément exacte.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "L'assurance du ton ne garantit pas l'exactitude : vérifiez les informations importantes.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": false
+          },
+          {
+           "text": "Faux",
+           "correct": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "sql-interroger-une-base",
+   "title": "SQL : interroger une base de données",
+   "category": "data-ia",
+   "trainer": "karim.mansouri@learnhub.local",
+   "level": "INTERMEDIATE",
+   "estimatedMinutes": 120,
+   "shortDescription": "SELECT, filtres, jointures et agrégats sur une base de commandes.",
+   "description": "SQL est le langage des bases de données relationnelles (PostgreSQL, MySQL, SQL Server…). Ce cours vous apprend à écrire les requêtes les plus utiles au quotidien, sur l'exemple d'une boutique en ligne : des clients, des commandes et des produits.\n\nPrérequis : savoir ce qu'est un tableau (lignes et colonnes).",
+   "modules": [
+    {
+     "title": "Lire des données",
+     "description": "SELECT, WHERE, ORDER BY",
+     "lessons": [
+      {
+       "title": "Tables et requête SELECT",
+       "type": "TEXT",
+       "durationMinutes": 12,
+       "content": "Une base de données relationnelle range les données dans des tables. Chaque table a des colonnes (nom, type) et des lignes (les enregistrements). Une clé primaire identifie chaque ligne de façon unique, souvent une colonne id.\n\nLa requête de base est SELECT :\nSELECT nom, ville FROM clients;\n\nSELECT * sélectionne toutes les colonnes, pratique pour explorer mais à éviter dans une application (on ne charge que ce dont on a besoin).\n\nOn peut calculer et renommer :\nSELECT nom, prix * 1.2 AS prix_ttc FROM produits;\n\nLe point-virgule termine la requête. Les mots-clés SQL ne sont pas sensibles à la casse, mais on les écrit souvent en majuscules par lisibilité.",
+       "preview": true
+      },
+      {
+       "title": "Filtrer et trier",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "WHERE garde les lignes qui respectent une condition :\nSELECT * FROM commandes WHERE montant > 100;\n\nOn combine les conditions avec AND et OR, et on utilise :\n- IN pour une liste : WHERE ville IN ('Tunis', 'Sfax')\n- BETWEEN pour un intervalle : WHERE montant BETWEEN 50 AND 100\n- LIKE pour un motif : WHERE nom LIKE 'Ben%' (% remplace n'importe quelle suite de caractères)\n- IS NULL pour une valeur absente : WHERE telephone IS NULL (et non = NULL, qui ne fonctionne pas)\n\nORDER BY trie le résultat : ORDER BY montant DESC pour du plus grand au plus petit. LIMIT 10 ne garde que les 10 premières lignes.\n\nExemple : les 5 plus grosses commandes de 2026 :\nSELECT id, montant FROM commandes\nWHERE date_commande >= '2026-01-01'\nORDER BY montant DESC\nLIMIT 5;"
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : SELECT et WHERE",
+       "description": "Lire, filtrer et trier.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Comment sélectionner les clients sans numéro de téléphone ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "NULL ne se compare pas avec = : on utilise IS NULL.",
+         "choices": [
+          {
+           "text": "WHERE telephone IS NULL",
+           "correct": true
+          },
+          {
+           "text": "WHERE telephone = NULL",
+           "correct": false
+          },
+          {
+           "text": "WHERE telephone = ''",
+           "correct": false
+          },
+          {
+           "text": "WHERE NOT telephone",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelle clause trie les résultats ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "ORDER BY trie, DESC pour l'ordre décroissant.",
+         "choices": [
+          {
+           "text": "ORDER BY",
+           "correct": true
+          },
+          {
+           "text": "GROUP BY",
+           "correct": false
+          },
+          {
+           "text": "SORT",
+           "correct": false
+          },
+          {
+           "text": "WHERE",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "WHERE nom LIKE 'Ben%' trouve :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "% remplace n'importe quelle suite de caractères après « Ben ».",
+         "choices": [
+          {
+           "text": "les noms qui commencent par Ben",
+           "correct": true
+          },
+          {
+           "text": "les noms qui finissent par Ben",
+           "correct": false
+          },
+          {
+           "text": "uniquement le nom « Ben% »",
+           "correct": false
+          },
+          {
+           "text": "les noms qui contiennent un %",
+           "correct": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Croiser et résumer",
+     "description": "Jointures et agrégats",
+     "lessons": [
+      {
+       "title": "Les jointures",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Les données sont réparties dans plusieurs tables pour éviter les répétitions : une commande contient seulement client_id, une clé étrangère qui pointe vers la table clients.\n\nPour afficher le nom du client avec chaque commande, on fait une jointure :\nSELECT c.nom, o.montant\nFROM commandes o\nJOIN clients c ON c.id = o.client_id;\n\nJOIN (ou INNER JOIN) ne garde que les lignes qui ont une correspondance des deux côtés.\n\nLEFT JOIN garde toutes les lignes de la table de gauche, même sans correspondance (les colonnes de droite valent alors NULL). Exemple : tous les clients, y compris ceux qui n'ont jamais commandé :\nSELECT c.nom, o.id\nFROM clients c\nLEFT JOIN commandes o ON o.client_id = c.id;\n\nLes alias (c, o) raccourcissent les requêtes et lèvent l'ambiguïté quand deux tables ont une colonne du même nom."
+      },
+      {
+       "title": "Agrégats et GROUP BY",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Les fonctions d'agrégat résument plusieurs lignes en une valeur : COUNT (nombre), SUM (somme), AVG (moyenne), MIN et MAX.\n\nSELECT COUNT(*) FROM commandes; compte toutes les commandes.\n\nGROUP BY calcule un agrégat par groupe. Chiffre d'affaires par client :\nSELECT c.nom, SUM(o.montant) AS total\nFROM commandes o\nJOIN clients c ON c.id = o.client_id\nGROUP BY c.nom\nORDER BY total DESC;\n\nRègle : toute colonne du SELECT qui n'est pas dans un agrégat doit figurer dans le GROUP BY.\n\nPour filtrer sur un agrégat, on utilise HAVING et non WHERE (WHERE filtre les lignes avant le regroupement, HAVING les groupes après) :\n... GROUP BY c.nom HAVING SUM(o.montant) > 1000;"
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : jointures et agrégats",
+       "description": "JOIN, GROUP BY et HAVING.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Pour lister tous les clients, y compris ceux sans commande, on utilise :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "LEFT JOIN garde toutes les lignes de la table de gauche.",
+         "choices": [
+          {
+           "text": "LEFT JOIN",
+           "correct": true
+          },
+          {
+           "text": "INNER JOIN",
+           "correct": false
+          },
+          {
+           "text": "WHERE",
+           "correct": false
+          },
+          {
+           "text": "UNION",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Pour garder les clients dont le total dépasse 1000 €, on filtre avec :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "HAVING filtre les groupes après le GROUP BY.",
+         "choices": [
+          {
+           "text": "HAVING SUM(montant) > 1000",
+           "correct": true
+          },
+          {
+           "text": "WHERE SUM(montant) > 1000",
+           "correct": false
+          },
+          {
+           "text": "ORDER BY 1000",
+           "correct": false
+          },
+          {
+           "text": "LIMIT 1000",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelles sont des fonctions d'agrégat ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "COUNT, SUM, AVG, MIN et MAX résument plusieurs lignes.",
+         "choices": [
+          {
+           "text": "COUNT",
+           "correct": true
+          },
+          {
+           "text": "AVG",
+           "correct": true
+          },
+          {
+           "text": "SUM",
+           "correct": true
+          },
+          {
+           "text": "JOIN",
+           "correct": false
+          }
+         ]
+        }
+       ],
+       "timeLimitMinutes": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "interfaces-accessibles",
+   "title": "Concevoir des interfaces accessibles",
+   "category": "design",
+   "trainer": "formateur@learnhub.local",
+   "level": "INTERMEDIATE",
+   "estimatedMinutes": 90,
+   "shortDescription": "Contrastes, clavier, lecteurs d'écran : rendre une interface utilisable par tous.",
+   "description": "Environ une personne sur six vit avec un handicap. Une interface accessible fonctionne au clavier, avec un lecteur d'écran, avec un zoom important ou des couleurs perçues différemment, et elle est plus agréable pour tout le monde.\n\nCe cours présente les règles WCAG les plus importantes et la façon de les vérifier.",
+   "modules": [
+    {
+     "title": "Les principes",
+     "description": "WCAG, contrastes et textes alternatifs",
+     "lessons": [
+      {
+       "title": "Pourquoi l'accessibilité ?",
+       "type": "TEXT",
+       "durationMinutes": 10,
+       "content": "L'accessibilité numérique consiste à rendre un site ou une application utilisable par tous, y compris les personnes en situation de handicap visuel, auditif, moteur ou cognitif.\n\nLa référence internationale est le WCAG (Web Content Accessibility Guidelines). Ses règles s'organisent autour de quatre principes : le contenu doit être perceptible, utilisable, compréhensible et robuste. Le niveau AA est l'objectif habituel, et souvent une obligation légale pour les services publics et les grandes entreprises.\n\nL'accessibilité profite à tous : les sous-titres servent dans un lieu bruyant, un bon contraste se lit au soleil, la navigation au clavier accélère les utilisateurs avancés. On parle d'effet « trottoir abaissé » : conçu pour les fauteuils roulants, il sert aussi aux poussettes et aux valises.",
+       "preview": true
+      },
+      {
+       "title": "Couleurs, contrastes et textes alternatifs",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Contraste : le texte doit se détacher de son fond. Le WCAG demande un rapport d'au moins 4,5:1 pour le texte courant et 3:1 pour les grands textes et les éléments d'interface (bordures de champs, icônes). Des outils comme l'analyseur de contraste des navigateurs le mesurent.\n\nNe jamais transmettre une information par la couleur seule. Un champ en erreur ne doit pas être seulement rouge : ajoutez un message et une icône. Environ 8 % des hommes perçoivent mal certaines couleurs.\n\nTextes alternatifs : chaque image utile a un attribut alt qui décrit son information (« Graphique : les ventes doublent entre mars et juin »). Une image décorative a un alt vide (alt=\"\"), pour que le lecteur d'écran l'ignore.\n\nLiens et boutons doivent avoir un nom explicite : « Télécharger le rapport 2026 (PDF) » plutôt que « Cliquez ici »."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : les principes",
+       "description": "WCAG, contrastes, textes alternatifs.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Quel rapport de contraste minimum le WCAG AA demande-t-il pour le texte courant ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "4,5:1 pour le texte courant, 3:1 pour les grands textes.",
+         "choices": [
+          {
+           "text": "4,5:1",
+           "correct": true
+          },
+          {
+           "text": "2:1",
+           "correct": false
+          },
+          {
+           "text": "3:1",
+           "correct": false
+          },
+          {
+           "text": "10:1",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quel attribut alt donner à une image purement décorative ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Un alt vide indique au lecteur d'écran d'ignorer l'image.",
+         "choices": [
+          {
+           "text": "alt=\"\" (vide)",
+           "correct": true
+          },
+          {
+           "text": "alt=\"image\"",
+           "correct": false
+          },
+          {
+           "text": "aucun attribut",
+           "correct": false
+          },
+          {
+           "text": "alt=\"décoration\"",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Signaler une erreur uniquement en colorant le champ en rouge est suffisant.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "L'information ne doit jamais passer par la couleur seule.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": false
+          },
+          {
+           "text": "Faux",
+           "correct": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Clavier et lecteurs d'écran",
+     "description": "Navigation, focus et HTML sémantique",
+     "lessons": [
+      {
+       "title": "Navigation au clavier",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "De nombreuses personnes n'utilisent pas de souris : handicap moteur, lecteur d'écran, ou simple préférence. Tout doit donc être utilisable au clavier.\n\nTab passe à l'élément suivant, Maj+Tab revient en arrière, Entrée active un lien ou un bouton, Espace coche une case ou active un bouton, les flèches parcourent les listes et les menus.\n\nTrois règles :\n1. L'ordre de tabulation suit l'ordre logique de lecture.\n2. Le focus est toujours visible : ne supprimez jamais le contour de focus sans le remplacer par un style au moins aussi visible.\n3. Pas de piège : on doit pouvoir sortir d'une fenêtre modale avec Échap.\n\nUn lien d'évitement (« Aller au contenu principal »), premier élément de la page, permet de sauter le menu sur chaque page."
+      },
+      {
+       "title": "HTML sémantique et ARIA",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Les lecteurs d'écran (NVDA, VoiceOver, TalkBack) lisent la structure de la page. Le HTML sémantique la leur donne gratuitement :\n- un vrai <button> plutôt qu'un <div> cliquable (il est focalisable et réagit au clavier) ;\n- des titres h1, h2, h3 dans l'ordre, sans sauter de niveau ;\n- des zones <header>, <nav>, <main>, <footer> ;\n- une <label> associée à chaque champ de formulaire.\n\nARIA (attributs aria-*) complète le HTML quand il ne suffit pas : aria-label donne un nom à un bouton icône, aria-live annonce un contenu qui change (un message de confirmation), aria-expanded indique si un menu est ouvert.\n\nPremière règle d'ARIA : ne pas utiliser ARIA si un élément HTML natif fait déjà le travail. Un mauvais ARIA est pire que pas d'ARIA.\n\nPour vérifier : un outil automatique (axe, Lighthouse) détecte environ la moitié des problèmes ; le reste demande de tester au clavier et avec un lecteur d'écran."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : clavier et lecteurs d'écran",
+       "description": "Focus, sémantique et ARIA.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Pourquoi préférer <button> à un <div> cliquable ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "Un bouton natif est focalisable, activable au clavier et annoncé comme bouton.",
+         "choices": [
+          {
+           "text": "Il est atteignable avec Tab",
+           "correct": true
+          },
+          {
+           "text": "Il s'active avec Entrée et Espace",
+           "correct": true
+          },
+          {
+           "text": "Il est plus rapide à afficher",
+           "correct": false
+          },
+          {
+           "text": "Il change automatiquement de couleur",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Que faire du contour de focus par défaut ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Le focus doit toujours rester visible.",
+         "choices": [
+          {
+           "text": "Le garder ou le remplacer par un style au moins aussi visible",
+           "correct": true
+          },
+          {
+           "text": "Le supprimer pour un design plus propre",
+           "correct": false
+          },
+          {
+           "text": "Le cacher sur mobile seulement",
+           "correct": false
+          },
+          {
+           "text": "Le remplacer par une couleur identique au fond",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Un outil automatique comme axe détecte tous les problèmes d'accessibilité.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "Environ la moitié seulement : il faut aussi tester au clavier et au lecteur d'écran.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": false
+          },
+          {
+           "text": "Faux",
+           "correct": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "docker-pour-developpeurs",
+   "title": "Docker pour les développeurs",
+   "category": "devops-cloud",
+   "trainer": "karim.mansouri@learnhub.local",
+   "level": "INTERMEDIATE",
+   "estimatedMinutes": 120,
+   "shortDescription": "Images, conteneurs, Dockerfile et Docker Compose pour lancer une application complète.",
+   "description": "« Ça marche sur ma machine » : Docker règle ce problème en emballant une application et tout ce dont elle a besoin. Dans ce cours, vous lancerez des conteneurs, écrirez un Dockerfile et décrirez une application complète (API, base de données) avec Docker Compose.\n\nPrérequis : utiliser un terminal, avoir déjà développé une petite application.",
+   "modules": [
+    {
+     "title": "Images et conteneurs",
+     "description": "Les notions de base",
+     "lessons": [
+      {
+       "title": "Image, conteneur, registre",
+       "type": "TEXT",
+       "durationMinutes": 12,
+       "content": "Une image est un modèle en lecture seule : un système de fichiers minimal plus votre application et ses dépendances. Exemple : postgres:16, node:22-alpine.\n\nUn conteneur est une image en cours d'exécution, isolée du reste de la machine. On peut lancer plusieurs conteneurs à partir de la même image.\n\nUn registre stocke et distribue les images. Docker Hub est le registre public par défaut.\n\nDifférence avec une machine virtuelle : un conteneur partage le noyau du système hôte au lieu d'embarquer un système d'exploitation complet. Il démarre en une seconde et consomme beaucoup moins de mémoire.\n\nCommandes essentielles :\ndocker run -d -p 8080:80 nginx   lance un serveur web, accessible sur le port 8080 de votre machine\ndocker ps                         liste les conteneurs en cours\ndocker logs <id>                  affiche leurs journaux\ndocker stop <id>                  les arrête",
+       "preview": true
+      },
+      {
+       "title": "Écrire un Dockerfile",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Un Dockerfile décrit comment construire l'image de votre application, instruction par instruction :\n\nFROM node:22-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n\nFROM choisit l'image de départ, WORKDIR le dossier de travail, COPY copie des fichiers, RUN exécute une commande à la construction, CMD la commande lancée au démarrage du conteneur.\n\nOn construit avec docker build -t mon-api . puis on lance avec docker run -p 3000:3000 mon-api.\n\nChaque instruction crée une couche mise en cache. On copie donc d'abord les fichiers de dépendances, puis le code : tant que les dépendances ne changent pas, npm ci n'est pas relancé et la construction est rapide.\n\nUn fichier .dockerignore exclut ce qui ne doit pas entrer dans l'image (node_modules, .git, .env)."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : images et conteneurs",
+       "description": "Les notions de base.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Un conteneur est :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Un conteneur est une instance en cours d'exécution d'une image.",
+         "choices": [
+          {
+           "text": "une image en cours d'exécution",
+           "correct": true
+          },
+          {
+           "text": "un fichier de configuration",
+           "correct": false
+          },
+          {
+           "text": "une machine virtuelle complète",
+           "correct": false
+          },
+          {
+           "text": "un registre d'images",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Pourquoi copier package.json avant le reste du code dans le Dockerfile ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "La couche des dépendances reste en cache tant que package.json ne change pas.",
+         "choices": [
+          {
+           "text": "Pour profiter du cache des couches et accélérer les constructions",
+           "correct": true
+          },
+          {
+           "text": "Parce que Docker l'exige",
+           "correct": false
+          },
+          {
+           "text": "Pour réduire la sécurité",
+           "correct": false
+          },
+          {
+           "text": "Pour lancer l'application plus tôt",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelles instructions s'exécutent à la construction de l'image ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "RUN et COPY agissent pendant docker build ; CMD s'exécute au démarrage du conteneur.",
+         "choices": [
+          {
+           "text": "RUN",
+           "correct": true
+          },
+          {
+           "text": "COPY",
+           "correct": true
+          },
+          {
+           "text": "CMD",
+           "correct": false
+          },
+          {
+           "text": "docker ps",
+           "correct": false
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Docker Compose",
+     "description": "Plusieurs services ensemble",
+     "lessons": [
+      {
+       "title": "Décrire une application avec Compose",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "Une vraie application combine plusieurs services : une API, une base de données, parfois un cache. Docker Compose les décrit dans un seul fichier docker-compose.yml :\n\nservices:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n    volumes:\n      - db-data:/var/lib/postgresql/data\n  api:\n    build: ./api\n    ports:\n      - \"8080:8080\"\n    environment:\n      DB_URL: jdbc:postgresql://db:5432/postgres\n    depends_on:\n      - db\nvolumes:\n  db-data:\n\ndocker compose up -d démarre tout, docker compose logs -f api suit les journaux, docker compose down arrête tout.\n\nLes services se joignent par leur nom : l'API se connecte à « db », pas à localhost. Un volume conserve les données de la base même quand le conteneur est recréé ; docker compose down -v supprime aussi les volumes, donc les données."
+      },
+      {
+       "title": "Bonnes pratiques",
+       "type": "TEXT",
+       "durationMinutes": 12,
+       "content": "Quelques règles pour des conteneurs fiables :\n\nUne seule responsabilité par conteneur : l'API dans un conteneur, la base dans un autre.\n\nConfiguration par variables d'environnement, jamais en dur dans l'image. Les secrets vont dans un fichier .env non versionné (ajouté au .gitignore).\n\nImages légères : partez d'images « alpine » ou « slim », et utilisez une construction en plusieurs étapes (multi-stage) pour ne garder dans l'image finale que le résultat compilé, sans les outils de construction.\n\nPas d'utilisateur root : créez un utilisateur dédié dans le Dockerfile.\n\nUn contrôle de santé (healthcheck) indique quand le service est vraiment prêt, et permet à Compose d'attendre la base de données avant de démarrer l'API.\n\nVersions fixées : préférez postgres:16 à postgres:latest pour que la même configuration donne le même résultat dans six mois."
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : Docker Compose",
+       "description": "Services, réseaux et volumes.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "questions": [
+        {
+         "text": "Dans Compose, comment l'API joint-elle le service « db » ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Les services d'un même projet Compose se joignent par leur nom.",
+         "choices": [
+          {
+           "text": "Par le nom du service : db",
+           "correct": true
+          },
+          {
+           "text": "Par localhost",
+           "correct": false
+          },
+          {
+           "text": "Par l'adresse IP de la machine",
+           "correct": false
+          },
+          {
+           "text": "Ils ne peuvent pas communiquer",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelle commande supprime aussi les données de la base ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "L'option -v supprime les volumes, donc les données qu'ils contiennent.",
+         "choices": [
+          {
+           "text": "docker compose down -v",
+           "correct": true
+          },
+          {
+           "text": "docker compose stop",
+           "correct": false
+          },
+          {
+           "text": "docker compose down",
+           "correct": false
+          },
+          {
+           "text": "docker compose logs",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Où placer un mot de passe de base de données ?",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "Les secrets passent par des variables d'environnement, depuis un .env non versionné.",
+         "choices": [
+          {
+           "text": "Dans une variable d'environnement, via un fichier .env non versionné",
+           "correct": true
+          },
+          {
+           "text": "En dur dans le Dockerfile",
+           "correct": false
+          },
+          {
+           "text": "Dans le README",
+           "correct": false
+          },
+          {
+           "text": "Dans le nom de l'image",
+           "correct": false
+          }
+         ]
+        }
+       ],
+       "timeLimitMinutes": 10
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
