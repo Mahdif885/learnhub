@@ -20,7 +20,7 @@ feature/courses        ●
 | `feature/certificates` | génération PDFBox, téléchargement, vérification publique |
 | `feature/dashboards` | statistiques apprenant, formateur, admin |
 | `test/e2e` | scénarios Selenium |
-| `docs/guides` | guides formateur et apprenant, rapport d'usabilité |
+| `docs/guides` | guides utilisateurs, rapport d'utilisabilité, corrections d'accessibilité issues de l'audit |
 | `devops/docker` | Docker Compose, CI |
 
 ## Cycle d'une fonctionnalité

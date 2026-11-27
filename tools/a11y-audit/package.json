@@ -1,0 +1,8 @@
+{
+  "name": "learnhub-a11y-audit",
+  "private": true,
+  "description": "axe-core accessibility audit of every LearnHub screen, with a mocked API",
+  "dependencies": {
+    "axe-core": "4.10.2"
+  }
+}
