@@ -103,8 +103,9 @@ public class QaService {
     /** Questions of the trainer's courses (all courses for an admin), newest first. */
     @Transactional(readOnly = true)
     public List<InboxItemDto> inbox(boolean unansweredOnly, AppUserPrincipal user) {
-        Long trainerId = user.role() == Role.ADMIN ? null : user.id();
-        List<LessonQuestion> found = questions.inbox(trainerId, PageRequest.of(0, 200));
+        List<LessonQuestion> found = user.role() == Role.ADMIN
+                ? questions.inboxAll(PageRequest.of(0, 200))
+                : questions.inbox(user.id(), PageRequest.of(0, 200));
         Map<Long, List<LessonAnswer>> byQuestion = answersByQuestion(found);
         return found.stream()
                 .map(q -> {

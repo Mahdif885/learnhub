@@ -32,6 +32,7 @@ import { parseApiError } from '../api/client';
 import { catalogApi } from '../api/courses';
 import { adminApi } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
+import { ReviewsModeration } from '../components/admin/ReviewsModeration';
 import { ConfirmDialog } from '../components/editor/ConfirmDialog';
 import { ErrorState, Loading } from '../components/QueryState';
 import { formatDate, plural } from '../lib/format';
@@ -41,7 +42,8 @@ import type { Category } from '../types/course';
 /** Administration: accounts and catalog categories. Platform statistics are on the dashboard. */
 export function AdminPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'categories' ? 'categories' : 'users';
+  const requested = params.get('tab');
+  const tab = requested === 'categories' || requested === 'reviews' ? requested : 'users';
 
   return (
     <Box sx={{ maxWidth: 1100 }}>
@@ -49,7 +51,7 @@ export function AdminPage() {
         Administration
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Gérez les comptes et les catégories du catalogue.
+        Gérez les comptes, les catégories du catalogue et les avis publiés.
       </Typography>
       <Tabs
         value={tab}
@@ -58,8 +60,11 @@ export function AdminPage() {
       >
         <Tab value="users" label="Utilisateurs" />
         <Tab value="categories" label="Catégories" data-testid="tab-categories" />
+        <Tab value="reviews" label="Avis" data-testid="tab-reviews" />
       </Tabs>
-      {tab === 'users' ? <UsersTab /> : <CategoriesTab />}
+      {tab === 'users' && <UsersTab />}
+      {tab === 'categories' && <CategoriesTab />}
+      {tab === 'reviews' && <ReviewsModeration />}
     </Box>
   );
 }

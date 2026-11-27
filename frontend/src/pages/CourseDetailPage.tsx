@@ -9,7 +9,7 @@ import ScheduleOutlined from '@mui/icons-material/ScheduleOutlined';
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import { Alert, Avatar, Box, Button, Chip, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { parseApiError } from '../api/client';
 import { certificateApi } from '../api/certificates';
@@ -20,6 +20,7 @@ import { useAuth } from '../auth/AuthContext';
 import { LevelChip, StatusChip } from '../components/course/CourseChips';
 import { CourseCover } from '../components/course/CourseCover';
 import { CourseOutline } from '../components/course/CourseOutline';
+import { CourseAnnouncements } from '../components/announcement/CourseAnnouncements';
 import { CourseReviews } from '../components/course/CourseReviews';
 import { RatingSummary } from '../components/course/RatingSummary';
 import { RichText } from '../components/content/RichText';
@@ -39,6 +40,12 @@ export function CourseDetailPage() {
   const paymentConfig = usePaymentConfig();
 
   const course = useQuery({ queryKey: ['course', slug], queryFn: () => catalogApi.bySlug(slug) });
+  // Links such as /catalog/sql#annonces (from a notification) land on their section once the page is there
+  const loaded = Boolean(course.data);
+  useEffect(() => {
+    if (!loaded || !location.hash) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [loaded, location.hash]);
   const completed = course.data?.progress?.status === 'COMPLETED';
   const certificates = useQuery({ queryKey: ['certificates'], queryFn: certificateApi.mine, enabled: completed });
   const certificate = certificates.data?.find((c) => c.courseId === course.data?.summary.id);
@@ -88,7 +95,9 @@ export function CourseDetailPage() {
     ...(summary.priceCents ? [{ icon: <AllInclusiveOutlined />, text: 'Accès à vie après achat, ou inclus dans Premium' }] : []),
     { icon: <LanguageOutlined />, text: `En ${(LANGUAGE_LABELS[summary.language] ?? summary.language).toLowerCase()}` },
   ];
+  const showAnnouncements = detail.enrolled || detail.canEdit;
   const sections = [
+    ...(showAnnouncements ? [{ id: 'annonces', label: 'Annonces' }] : []),
     { id: 'apropos', label: 'À propos' },
     { id: 'programme', label: 'Programme' },
     { id: 'formateur', label: 'Formateur' },
@@ -235,7 +244,7 @@ export function CourseDetailPage() {
           </Stack>
           <Typography color="text.secondary" sx={{ mb: 1 }}>
             Par{' '}
-            <Link href="#formateur" sx={{ fontWeight: 600 }}>
+            <Link component={RouterLink} to={`/trainers/${summary.trainer.id}`} sx={{ fontWeight: 600 }}>
               {summary.trainer.firstName} {summary.trainer.lastName}
             </Link>
           </Typography>
@@ -308,6 +317,14 @@ export function CourseDetailPage() {
       </Box>
 
       <Box sx={{ maxWidth: 820, '& > section': { scrollMarginTop: 130, mb: 6 } }}>
+        {showAnnouncements && (
+          <Box component="section" id="annonces" aria-labelledby="announcements-title">
+            <Typography id="announcements-title" variant="h3" component="h2" sx={{ mb: 2.5 }}>
+              Annonces du formateur
+            </Typography>
+            <CourseAnnouncements courseId={summary.id} />
+          </Box>
+        )}
         <Box component="section" id="apropos" aria-labelledby="about-title">
           <Typography id="about-title" variant="h3" component="h2" sx={{ mb: 2.5 }}>
             À propos de ce cours
@@ -383,13 +400,18 @@ export function CourseDetailPage() {
             </Avatar>
             <Box>
               <Typography variant="h4" component="p">
-                {summary.trainer.firstName} {summary.trainer.lastName}
+                <Link component={RouterLink} to={`/trainers/${summary.trainer.id}`} color="inherit" underline="hover" data-testid="trainer-link">
+                  {summary.trainer.firstName} {summary.trainer.lastName}
+                </Link>
               </Typography>
               <Typography color="text.secondary" sx={{ mb: 1 }}>
                 {plural(detail.trainerStats.courses, 'cours publié', 'cours publiés')} ·{' '}
                 {plural(detail.trainerStats.learners, 'apprenant', 'apprenants')}
               </Typography>
-              {summary.trainer.bio && <Typography>{summary.trainer.bio}</Typography>}
+              {summary.trainer.bio && <Typography sx={{ mb: 1 }}>{summary.trainer.bio}</Typography>}
+              <Link component={RouterLink} to={`/trainers/${summary.trainer.id}`} sx={{ fontWeight: 600 }}>
+                Voir tous ses cours et avis
+              </Link>
             </Box>
           </Stack>
         </Box>

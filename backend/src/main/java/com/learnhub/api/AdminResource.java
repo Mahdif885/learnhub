@@ -1,5 +1,8 @@
 package com.learnhub.api;
 
+import com.learnhub.dto.review.AdminReviewDto;
+import com.learnhub.service.ReviewService;
+
 import com.learnhub.dto.PageDto;
 import com.learnhub.dto.course.CategoryDto;
 import com.learnhub.dto.dashboard.AdminStatsDto;
@@ -36,6 +39,8 @@ import org.springframework.stereotype.Component;
  * POST   /api/admin/categories        {name}  -> 201
  * PUT    /api/admin/categories/{id}   {name}
  * DELETE /api/admin/categories/{id}   (409 if courses use it)
+ * GET    /api/admin/reviews?q=&amp;page=0&amp;size=20   every review, newest first (moderation)
+ * DELETE /api/admin/reviews/{id}?reason=             remove a review; its author is notified with the reason
  * </pre>
  */
 @Component
@@ -46,9 +51,11 @@ import org.springframework.stereotype.Component;
 public class AdminResource {
 
     private final AdminService admin;
+    private final ReviewService reviews;
     private final CurrentUser currentUser;
 
-    public AdminResource(AdminService admin, CurrentUser currentUser) {
+    public AdminResource(AdminService admin, ReviewService reviews, CurrentUser currentUser) {
+        this.reviews = reviews;
         this.admin = admin;
         this.currentUser = currentUser;
     }
@@ -89,6 +96,20 @@ public class AdminResource {
     @Path("/categories/{id}")
     public Response deleteCategory(@PathParam("id") Long id) {
         admin.deleteCategory(id);
+        return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/reviews")
+    public PageDto<AdminReviewDto> reviews(@QueryParam("q") String query, @QueryParam("page") @DefaultValue("0") int page,
+                                           @QueryParam("size") @DefaultValue("20") int size) {
+        return reviews.moderation(query, page, size);
+    }
+
+    @DELETE
+    @Path("/reviews/{id}")
+    public Response removeReview(@PathParam("id") Long id, @QueryParam("reason") String reason) {
+        reviews.remove(id, reason == null ? null : reason.length() > 300 ? reason.substring(0, 300) : reason);
         return Response.noContent().build();
     }
 }

@@ -22,8 +22,8 @@ export function RequireAuth({ roles }: { roles?: Role[] }) {
   if (!user) {
     // Visitors get the public home page at the root, every other page asks them to sign in
     if (!roles && location.pathname === '/') return <LandingPage />;
-    // The catalog and course pages are public, like a shop window; enrolling needs an account
-    if (!roles && /^\/(catalog(\/[^/]+)?|premium)\/?$/.test(location.pathname)) return <Outlet />;
+    // The catalog, course and trainer pages are public, like a shop window; enrolling needs an account
+    if (!roles && /^\/(catalog(\/[^/]+)?|premium|trainers\/\d+)\/?$/.test(location.pathname)) return <Outlet />;
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
   if (roles && !roles.includes(user.role)) {

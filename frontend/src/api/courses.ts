@@ -19,6 +19,10 @@ export interface CatalogFilters {
   q?: string;
   category?: string;
   level?: string;
+  /** free or paid */
+  price?: string;
+  /** newest (default), popular, rating or price */
+  sort?: string;
   page?: number;
   size?: number;
 }

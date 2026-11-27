@@ -4,6 +4,8 @@ import com.learnhub.domain.Course;
 import com.learnhub.domain.CourseReview;
 import com.learnhub.domain.Enrollment;
 import com.learnhub.dto.NotificationMessage;
+import com.learnhub.dto.PageDto;
+import com.learnhub.dto.review.AdminReviewDto;
 import com.learnhub.dto.review.RatingDto;
 import com.learnhub.dto.review.ReviewDto;
 import com.learnhub.dto.review.ReviewListDto;
@@ -113,6 +115,32 @@ public class ReviewService {
 
     public void delete(Long courseId, AppUserPrincipal user) {
         reviews.findByCourseIdAndUserId(courseId, user.id()).ifPresent(reviews::delete);
+    }
+
+    // ------------------------------------------------------------------ moderation (admin)
+
+    /** Every review, newest first; {@code query} searches the comment, the course title and the author's name. */
+    @Transactional(readOnly = true)
+    public PageDto<AdminReviewDto> moderation(String query, int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw ApiException.badRequest("page doit être >= 0 et size entre 1 et 100");
+        }
+        String like = query == null || query.isBlank() ? null : "%" + query.trim().toLowerCase(java.util.Locale.ROOT) + "%";
+        var pageable = PageRequest.of(page, size);
+        return PageDto.of(like == null ? reviews.moderation(pageable) : reviews.moderation(like, pageable), AdminReviewDto::from);
+    }
+
+    /** Removes a review that breaks the rules; its author is told why. */
+    public void remove(Long reviewId, String reason) {
+        CourseReview review = reviews.findById(reviewId).orElseThrow(() -> ApiException.notFound("Avis introuvable"));
+        String authorEmail = review.getUser().getEmail();
+        String courseTitle = review.getCourse().getTitle();
+        reviews.delete(review);
+        String why = reason == null || reason.isBlank() ? "" : " Motif : " + reason.strip();
+        var message = NotificationMessage.of("REVIEW_REMOVED", "Avis retiré",
+                "Votre avis sur « " + courseTitle + " » a été retiré par la modération." + why,
+                Map.of("courseSlug", review.getCourse().getSlug()));
+        AfterCommit.run(() -> notifier.notifyUser(authorEmail, message));
     }
 
     // ------------------------------------------------------------------ rules

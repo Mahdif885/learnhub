@@ -13,7 +13,7 @@ def user(role):
 def routes(role, det, verified=True):
     me = {**user(role), "emailVerified": verified}
     return [
-        ('/api/auth/me', me), ('/api/auth/verify-email', me), ('/api/auth/forgot-password', {}), ('/api/health', {"status": "UP"}),
+        ('/api/auth/me', me), ('/api/auth/verify-email', me), ('/api/auth/forgot-password', {}), ('/admin/reviews', M.admin_reviews), ('/api/health', {"status": "UP"}),
         ('/api/public/stats', {"publishedCourses": 7, "learners": 12, "trainers": 3, "certificates": 4}),
         ('/api/me/notifications', M.notifs), ('/api/me/dashboard', M.learner), ('/api/me/certificates', M.certs),
         ('/api/me/enrollments', [M.enr(1, "Introduction à React", "introduction-a-react", 60.0)]),
@@ -24,6 +24,8 @@ def routes(role, det, verified=True):
         ('/quizzes/5/results', M.results), ('/api/quizzes/5', M.info), ('/api/attempts/41', M.running), ('/api/attempts/40', M.finished),
         ('/api/payments/config', M.pay_config), ('/api/payments/subscription', M.subscription), ('/api/payments/mine', M.purchases),
         ('/api/payments/confirm', M.paid), ('/api/payments/purchases/7', M.purchase),
+        ('/public/trainers/', M.trainer_profile),
+        ('/announcements', M.announcements_editor if role in ('FORMATEUR', 'ADMIN') else M.announcements),
         ('/tutor/status', M.tutor_status), ('/quiz-drafts', M.quiz_drafts),
         ('/questions/inbox', M.qa_inbox), ('/questions', M.qa_list),
         ('/api/lessons/', M.lesson), ('/api/trainer/courses/', det), ('/api/courses/', det),
@@ -45,6 +47,10 @@ PAGES = [
     ('quiz-result', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=40'),
     ('checkout', 'APPRENANT', '/checkout/simulated/7'), ('payment-return', 'APPRENANT', '/payment/return?purchase=7'),
     ('premium', 'APPRENANT', '/premium'), ('purchases', 'APPRENANT', '/purchases'), ('premium-guest', None, '/premium'),
+    ('trainer-profile', None, '/trainers/2'), ('catalog-sorted', 'APPRENANT', '/catalog?sort=rating&price=free'),
+    ('course-enrolled', 'APPRENANT', '/catalog/introduction-a-react?enrolled'),
+    ('course-announcements', 'FORMATEUR', '/studio/courses/1?tab=announcements'),
+    ('admin-reviews', 'ADMIN', '/admin?tab=reviews'),
     ('my-courses', 'APPRENANT', '/my-courses'), ('certificates', 'APPRENANT', '/certificates'),
     ('trainer-dashboard', 'FORMATEUR', '/'), ('studio', 'FORMATEUR', '/studio'),
     ('course-editor', 'FORMATEUR', '/studio/courses/1'), ('course-learners', 'FORMATEUR', '/studio/courses/1?tab=learners'),
@@ -60,7 +66,7 @@ async def run(width):
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for name, role, path in PAGES:
-            det = M.detail(enrolled=role == 'APPRENANT' and 'learn' in path, canEdit=role in ('FORMATEUR', 'ADMIN'))
+            det = M.detail(enrolled=role == 'APPRENANT' and ('learn' in path or 'enrolled' in path), canEdit=role in ('FORMATEUR', 'ADMIN'))
             pg = await b.new_page(viewport={'width': width, 'height': 900}, color_scheme=MODE)
             table = routes(role or 'APPRENANT', det, verified='unverified' not in path)
             def make(table):

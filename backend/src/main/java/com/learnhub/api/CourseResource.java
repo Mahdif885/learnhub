@@ -47,9 +47,11 @@ public class CourseResource {
     public PageDto<CourseSummaryDto> search(@QueryParam("q") String query,
                                             @QueryParam("category") String category,
                                             @QueryParam("level") String level,
+                                            @QueryParam("price") String price,
+                                            @QueryParam("sort") String sort,
                                             @QueryParam("page") @DefaultValue("0") int page,
                                             @QueryParam("size") @DefaultValue("12") int size) {
-        return catalog.search(query, category, level, page, size);
+        return catalog.search(query, category, level, price, sort, page, size);
     }
 
     @GET

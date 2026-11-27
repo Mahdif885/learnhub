@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { QuestionsInboxPage } from './pages/QuestionsInboxPage';
+import { TrainerProfilePage } from './pages/TrainerProfilePage';
 import { ForgotPasswordPage } from './pages/account/ForgotPasswordPage';
 import { ProfilePage } from './pages/account/ProfilePage';
 import { ResetPasswordPage } from './pages/account/ResetPasswordPage';
@@ -56,6 +57,7 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="catalog" element={<CatalogPage />} />
           <Route path="catalog/:slug" element={<CourseDetailPage />} />
+          <Route path="trainers/:id" element={<TrainerProfilePage />} />
           <Route path="learn/:slug/:lessonId" element={<LessonPage />} />
           <Route path="learn/:slug/quiz/:quizId" element={<QuizPage />} />
           <Route path="forbidden" element={<ForbiddenPage />} />
