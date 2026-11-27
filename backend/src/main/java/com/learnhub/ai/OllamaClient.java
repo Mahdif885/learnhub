@@ -122,7 +122,10 @@ public class OllamaClient implements ChatModelClient {
         root.put("keep_alive", "30m"); // keep the model loaded between questions
         ObjectNode options = root.putObject("options");
         options.put("num_ctx", CONTEXT_TOKENS);
-        options.put("num_predict", config.maxTokens());
+        options.put("num_predict", request.maxTokens() != null ? request.maxTokens() : config.maxTokens());
+        if (request.jsonOutput()) {
+            root.put("format", "json");
+        }
         options.put("temperature", 0.3); // explanations, not creative writing
 
         ArrayNode messages = root.putArray("messages");

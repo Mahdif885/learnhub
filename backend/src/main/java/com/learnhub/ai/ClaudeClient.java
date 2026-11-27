@@ -79,7 +79,7 @@ public class ClaudeClient implements ChatModelClient {
     String body(Request request) {
         ObjectNode root = json.createObjectNode();
         root.put("model", config.model());
-        root.put("max_tokens", config.maxTokens());
+        root.put("max_tokens", request.maxTokens() != null ? request.maxTokens() : config.maxTokens());
         root.put("stream", true);
 
         ArrayNode system = root.putArray("system");

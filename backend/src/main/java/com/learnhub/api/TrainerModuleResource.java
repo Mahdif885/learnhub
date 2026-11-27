@@ -10,6 +10,9 @@ import com.learnhub.dto.quiz.QuizRequest;
 import com.learnhub.security.CurrentUser;
 import com.learnhub.service.CourseAuthoringService;
 import com.learnhub.service.QuizAuthoringService;
+import com.learnhub.service.QuizGeneratorService;
+import com.learnhub.dto.quiz.GenerateQuestionsRequest;
+import com.learnhub.dto.quiz.GeneratedQuestionsDto;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -31,6 +34,7 @@ import org.springframework.stereotype.Component;
  * POST   /api/trainer/modules/{id}/lessons        add a lesson               -> 201
  * PUT    /api/trainer/modules/{id}/lessons/order  {ids: [...]}
  * POST   /api/trainer/modules/{id}/quizzes        add a quiz                 -> 201
+ * POST   /api/trainer/modules/{id}/quiz-drafts    AI: draft questions from the module's lessons (not saved)
  * </pre>
  */
 @Component
@@ -42,9 +46,12 @@ public class TrainerModuleResource {
 
     private final CourseAuthoringService authoring;
     private final QuizAuthoringService quizAuthoring;
+    private final QuizGeneratorService generator;
     private final CurrentUser currentUser;
 
-    public TrainerModuleResource(CourseAuthoringService authoring, QuizAuthoringService quizAuthoring, CurrentUser currentUser) {
+    public TrainerModuleResource(CourseAuthoringService authoring, QuizAuthoringService quizAuthoring,
+                                 QuizGeneratorService generator, CurrentUser currentUser) {
+        this.generator = generator;
         this.authoring = authoring;
         this.quizAuthoring = quizAuthoring;
         this.currentUser = currentUser;
@@ -81,5 +88,12 @@ public class TrainerModuleResource {
     public Response addQuiz(@PathParam("id") Long id, @Valid @NotNull QuizRequest request) {
         QuizEditorDto quiz = quizAuthoring.create(id, request, currentUser.get());
         return Response.status(Response.Status.CREATED).entity(quiz).build();
+    }
+
+    @POST
+    @Path("/{id}/quiz-drafts")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public GeneratedQuestionsDto draftQuestions(@PathParam("id") Long id, @Valid @NotNull GenerateQuestionsRequest request) {
+        return generator.generate(id, request, currentUser.get());
     }
 }
