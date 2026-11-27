@@ -17,6 +17,7 @@ import { ProgramNav } from '../components/course/ProgramNav';
 import { formatDuration, formatFileSize, formatPercent, LESSON_TYPE_LABELS } from '../lib/format';
 import { useLessonTracking } from '../lib/useLessonTracking';
 import { tokens } from '../theme/theme';
+import { TutorLauncher } from '../components/tutor/TutorPanel';
 import type { CourseDetail, Lesson } from '../types/course';
 
 /** Lesson player: outline on the side, the video, document or text in the main area. */
@@ -142,7 +143,18 @@ export function LessonPage() {
           current={{ kind: 'lesson', id }}
           emphasizeNext={!tracking.tracked || tracking.completed}
         />
+        {/* Room so the tutor button never hides the last controls */}
+        <Box sx={{ height: 72 }} />
       </Box>
+
+      {(detail.enrolled || detail.canEdit) && (
+        <TutorLauncher
+          courseId={detail.summary.id}
+          courseTitle={detail.summary.title}
+          lessonId={lesson.data?.id}
+          lessonTitle={lesson.data?.title}
+        />
+      )}
     </Box>
   );
 }

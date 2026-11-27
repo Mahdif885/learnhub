@@ -227,7 +227,14 @@ function LessonForm({
             value={content}
             onChange={(event) => setContent(event.target.value)}
             error={Boolean(show(errors.content))}
-            helperText={show(errors.content) ?? (type === 'TEXT' ? 'Laissez une ligne vide entre deux paragraphes.' : undefined)}
+            helperText={
+              show(errors.content) ??
+              (type === 'TEXT'
+                ? 'Laissez une ligne vide entre deux paragraphes.'
+                : type === 'VIDEO'
+                  ? 'Un résumé de la vidéo ici permet aussi au tuteur IA d’en parler.'
+                  : undefined)
+            }
             slotProps={{ htmlInput: { 'data-testid': 'lesson-content' } }}
           />
 

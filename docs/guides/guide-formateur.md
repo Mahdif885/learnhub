@@ -84,6 +84,17 @@ La cloche en haut à droite garde toutes vos notifications, y compris celles re�
 
 L'onglet **Apprenants** d'un cours liste chaque inscrit avec sa progression, ses leçons terminées et quiz réussis, le temps passé, son score moyen, sa dernière visite et, s'il a terminé, le code de son certificat. La liste se met à jour en direct quand un apprenant avance.
 
+## Le tuteur IA de vos cours
+
+Vos apprenants peuvent poser des questions à un tuteur IA depuis les leçons (bouton **Tuteur IA**). Il répond à partir de ce que vous avez mis dans le cours :
+
+- la description et le programme ;
+- le texte des leçons de type texte et les notes des autres leçons ;
+- le texte des documents PDF (un PDF scanné, fait d'images, ne donne aucun texte) ;
+- pour les vidéos, seulement le titre : écrivez un résumé dans le champ **Notes pour les apprenants** de la leçon pour que le tuteur puisse en parler.
+
+Les questions et réponses de vos quiz ne lui sont jamais transmises, et il refuse de donner les réponses. Vous pouvez l'essayer vous-même sur vos cours, même en brouillon.
+
 ## Informations du cours
 
 Dans l'onglet **Informations** :

@@ -57,6 +57,12 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://frontend}
       CERT_VERIFY_BASE_URL: ${PUBLIC_URL:-http://localhost:3000}/certificates/verify
       SEED_DATA: ${SEED_DATA:-true}
+      # AI tutor: a free local model by default (start it with --profile ai), or Claude with an API key
+      TUTOR_PROVIDER: ${TUTOR_PROVIDER:-ollama}
+      TUTOR_MODEL: ${TUTOR_MODEL:-}
+      OLLAMA_URL: http://ollama:11434
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TUTOR_MESSAGES_PER_HOUR: ${TUTOR_MESSAGES_PER_HOUR:-30}
     ports:
       - "8080:8080"
 
@@ -68,6 +74,24 @@ services:
         condition: service_healthy
     ports:
       - "3000:80"
+
+  # Local language model for the AI tutor, free and offline. Started only with --profile ai.
+  # The first start downloads the model (about 2 GB, kept in the ollama-models volume).
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "11434:11434"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve &
+        until ollama list > /dev/null 2>&1; do sleep 1; done
+        ollama pull "${TUTOR_MODEL:-qwen2.5:3b}"
+        wait
 
   # Browser used by the Selenium end-to-end tests (e2e/). Started only with --profile e2e.
   selenium:
@@ -89,3 +113,4 @@ services:
 volumes:
   postgres-data:
   minio-data:
+  ollama-models:
