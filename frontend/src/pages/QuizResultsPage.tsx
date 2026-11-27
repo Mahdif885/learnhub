@@ -131,7 +131,7 @@ export function QuizResultsPage() {
           <Typography variant="h4" component="h2" sx={{ mb: 2 }}>
             Tentatives
           </Typography>
-          <TableContainer component={Paper} variant="outlined">
+          <TableContainer component={Paper} variant="outlined" tabIndex={0} role="region" aria-label="Tentatives, défilement horizontal">
             <Table size="small" aria-label="Tentatives des apprenants">
               <TableHead>
                 <TableRow>

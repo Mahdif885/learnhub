@@ -20,7 +20,7 @@ public class CatalogPage extends BasePage {
     /** Searches, waits for the course to appear and opens its page. */
     public CoursePage openCourse(String title) {
         type("catalog-search", title);
-        By card = By.xpath("//*[@data-testid='course-card'][.//h3[normalize-space()=\"" + title + "\"]]");
+        By card = By.xpath("//*[@data-testid='course-card'][.//h2[normalize-space()=\"" + title + "\"]]");
         WebElement element = wait.until(ExpectedConditions.elementToBeClickable(card));
         element.click();
         return new CoursePage(driver).waitUntilLoaded(title);

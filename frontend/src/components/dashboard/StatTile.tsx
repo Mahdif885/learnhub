@@ -15,7 +15,7 @@ export function StatTile({ label, value, detail }: { label: string; value: React
         {value}
       </Typography>
       {detail && (
-        <Typography variant="body2" color="text.secondary">
+        <Typography component="dd" variant="body2" color="text.secondary" sx={{ m: 0 }}>
           {detail}
         </Typography>
       )}

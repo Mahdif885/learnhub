@@ -152,7 +152,7 @@ export function CurriculumEditor({ course }: { course: CourseDetail }) {
                           <Typography variant="body2" color="text.secondary">
                             Module {index + 1}
                           </Typography>
-                          <Typography variant="h5" component="h3">
+                          <Typography variant="h5" component="h2">
                             {module.title}
                           </Typography>
                           {module.description && <Typography color="text.secondary">{module.description}</Typography>}

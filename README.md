@@ -15,12 +15,23 @@ Système de gestion de l'apprentissage pour formateurs et apprenants : création
 
 ## Démarrage rapide (Docker)
 
-Prérequis : Docker Desktop.
+Prérequis : Docker Desktop, démarré.
+
+Linux, macOS ou Git Bash :
 
 ```bash
 cp .env.example .env
 docker compose up -d --build
 ```
+
+Windows (invite de commandes ou PowerShell) :
+
+```bat
+copy .env.example .env
+docker compose up -d --build
+```
+
+Le premier build télécharge les dépendances et prend plusieurs minutes. L'application est prête quand `docker compose ps` affiche `healthy` pour le backend. En cas de problème : `docker compose logs backend`.
 
 | Service | URL |
 |---|---|
@@ -88,7 +99,8 @@ frontend/   application React
   realtime/     connexion STOMP partagée
   layouts/ pages/ components/ theme/
 e2e/        scénarios Selenium (Page Object pattern)
-docs/       architecture, API, stratégie Git
+docs/       architecture, API, stratégie Git, guides, rapport d'utilisabilité
+tools/      audit d'accessibilité automatisé
 ```
 
 ## Workflow Git
@@ -99,4 +111,19 @@ Voir [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) : `main` (versions stables), `
 
 - [Architecture et modèle de données](docs/ARCHITECTURE.md)
 - [Référence de l'API](docs/API.md)
-- Guides formateur et apprenant : `docs/guides/` (rédigés au fil des fonctionnalités)
+- [Guides utilisateurs](docs/guides/README.md) : formateur, apprenant, administrateur
+- [Rapport d'utilisabilité et de retours](docs/rapport-utilisabilite.md)
+
+## Livrables du projet
+
+| Livrable demandé | Où le trouver |
+|---|---|
+| Création et diffusion de cours (vidéos, documents, modules) | catalogue, éditeur de cours, lecteur de leçons ; [guide formateur](docs/guides/guide-formateur.md) |
+| Quiz automatiques avec notation instantanée | éditeur et lecteur de quiz, correction, résultats ; [API Quiz](docs/API.md#quiz) |
+| Suivi de progression, tableaux de bord, statistiques | progression par leçon et par cours, tableaux de bord apprenant, formateur et admin, mis à jour en temps réel (WebSocket) |
+| Certificats PDF personnalisés | génération PDFBox avec QR code, page publique de vérification |
+| Code commenté sur Git, branches thématiques | historique `feature/*` fusionné dans `develop` puis `main` ; [stratégie Git](docs/GIT_WORKFLOW.md) |
+| Guides formateurs et apprenants | [docs/guides](docs/guides/README.md) |
+| Tests E2E Selenium | [e2e/](e2e/) : inscription et connexion, parcours d'un cours jusqu'au certificat, passage d'un quiz |
+| docker-compose | [docker-compose.yml](docker-compose.yml) : PostgreSQL, MinIO, backend, frontend, Selenium (profil `e2e`) |
+| Rapport d'utilisabilité / feedback | [docs/rapport-utilisabilite.md](docs/rapport-utilisabilite.md) |

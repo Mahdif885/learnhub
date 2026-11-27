@@ -1,3 +1,4 @@
+import { visuallyHidden } from '../../lib/a11y';
 import {
   Box,
   Button,
@@ -168,7 +169,9 @@ export function TrainerDashboardContent({
                 <TableCell>Cours</TableCell>
                 <TableCell align="right">Progression</TableCell>
                 <TableCell>Dernière visite</TableCell>
-                <TableCell />
+                <TableCell>
+                  <Box component="span" sx={visuallyHidden}>Actions</Box>
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

@@ -28,7 +28,7 @@ export function VerifyCertificatePage() {
   const notFound = axios.isAxiosError(result.error) && result.error.response?.status === 404;
 
   return (
-    <Box sx={{ minHeight: '100dvh', bgcolor: 'background.default', px: 2, py: { xs: 3, sm: 6 } }}>
+    <Box component="main" sx={{ minHeight: '100dvh', bgcolor: 'background.default', px: 2, py: { xs: 3, sm: 6 } }}>
       <Box sx={{ maxWidth: 640, mx: 'auto' }}>
         <Box sx={{ mb: 4 }}>
           <Logo />

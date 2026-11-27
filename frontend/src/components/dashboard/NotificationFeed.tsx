@@ -1,3 +1,4 @@
+import { visuallyHidden } from '../../lib/a11y';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { notificationApi } from '../../api/dashboard';
@@ -26,11 +27,14 @@ export function NotificationFeed({ title = 'Activité récente', limit = 8 }: { 
         {items.map((item) => (
           <Box component="li" key={item.id ?? item.timestamp} sx={{ display: 'grid', gridTemplateColumns: '10px 1fr', columnGap: 1.25 }}>
             <Box
-              aria-label={item.read ? undefined : 'Non lue'}
+              aria-hidden
               sx={{ width: 8, height: 8, mt: 0.9, borderRadius: '50%', bgcolor: item.read ? 'divider' : tokens.saffron }}
             />
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontWeight: 600 }}>{item.title}</Typography>
+              <Typography sx={{ fontWeight: 600 }}>
+                {!item.read && <Box component="span" sx={visuallyHidden}>Non lue : </Box>}
+                {item.title}
+              </Typography>
               <Typography color="text.secondary">{item.message}</Typography>
               <Typography variant="body2" color="text.secondary">
                 {formatDateTime(item.timestamp)}

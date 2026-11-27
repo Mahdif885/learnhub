@@ -1,3 +1,4 @@
+import { visuallyHidden } from '../lib/a11y';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import {
   Alert,
@@ -175,7 +176,9 @@ export function QuizPage() {
                   <TableCell>Date</TableCell>
                   <TableCell align="right">Score</TableCell>
                   <TableCell>Résultat</TableCell>
-                  <TableCell />
+                  <TableCell>
+                  <Box component="span" sx={visuallyHidden}>Actions</Box>
+                </TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
