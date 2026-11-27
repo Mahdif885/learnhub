@@ -8,11 +8,12 @@ AXE = open('node_modules/axe-core/axe.min.js').read()
 
 def user(role):
     return {"id": 1 if role == 'ADMIN' else 3, "email": "x@y", "firstName": {"APPRENANT": "Amira", "FORMATEUR": "Sami", "ADMIN": "Admin"}[role],
-            "lastName": "Trabelsi", "role": role, "bio": None, "createdAt": "2026-10-01T00:00:00Z"}
+            "lastName": "Trabelsi", "role": role, "bio": None, "createdAt": "2026-10-01T00:00:00Z", "emailVerified": True}
 
-def routes(role, det):
+def routes(role, det, verified=True):
+    me = {**user(role), "emailVerified": verified}
     return [
-        ('/api/auth/me', user(role)), ('/api/health', {"status": "UP"}),
+        ('/api/auth/me', me), ('/api/auth/verify-email', me), ('/api/auth/forgot-password', {}), ('/api/health', {"status": "UP"}),
         ('/api/public/stats', {"publishedCourses": 7, "learners": 12, "trainers": 3, "certificates": 4}),
         ('/api/me/notifications', M.notifs), ('/api/me/dashboard', M.learner), ('/api/me/certificates', M.certs),
         ('/api/me/enrollments', [M.enr(1, "Introduction à React", "introduction-a-react", 60.0)]),
@@ -30,6 +31,10 @@ def routes(role, det):
 PAGES = [
     ('landing', None, '/'), ('login', None, '/login'), ('register', None, '/register'),
     ('verify', None, '/certificates/verify/LH-2026-7KQ2MX9A'),
+    ('forgot-password', None, '/forgot-password'), ('reset-password', None, '/reset-password?token=abc'),
+    ('verify-email', None, '/verify-email?token=abc'),
+    ('profile', 'APPRENANT', '/profile'), ('profile-unverified', 'APPRENANT', '/profile?unverified'),
+    ('profile-trainer', 'FORMATEUR', '/profile'),
     ('learner-dashboard', 'APPRENANT', '/'), ('catalog', 'APPRENANT', '/catalog'),
     ('course-detail', 'APPRENANT', '/catalog/introduction-a-react'),
     ('lesson', 'APPRENANT', '/learn/introduction-a-react/103'),
@@ -56,7 +61,7 @@ async def run(width):
         for name, role, path in PAGES:
             det = M.detail(enrolled=role == 'APPRENANT' and 'learn' in path, canEdit=role in ('FORMATEUR', 'ADMIN'))
             pg = await b.new_page(viewport={'width': width, 'height': 900}, color_scheme=MODE)
-            table = routes(role or 'APPRENANT', det)
+            table = routes(role or 'APPRENANT', det, verified='unverified' not in path)
             def make(table):
               async def handler(route):
                   u = route.request.url

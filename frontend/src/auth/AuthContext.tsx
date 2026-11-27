@@ -12,6 +12,10 @@ interface AuthState {
   login: (email: string, password: string) => Promise<User>;
   register: (payload: RegisterPayload) => Promise<User>;
   logout: () => void;
+  /** Replaces the session after a password change (the server issues a new token). */
+  applySession: (response: AuthResponse) => User;
+  /** Updates the signed-in user after a profile change or an e-mail confirmation. */
+  setUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -64,8 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ user, token, initializing, login, register, logout }),
-    [user, token, initializing, login, register, logout],
+    () => ({ user, token, initializing, login, register, logout, applySession, setUser }),
+    [user, token, initializing, login, register, logout, applySession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

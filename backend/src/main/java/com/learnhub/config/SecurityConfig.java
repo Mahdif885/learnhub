@@ -47,6 +47,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(ant(HttpMethod.OPTIONS, "/**")).permitAll()
                         .requestMatchers(ant(null, "/api/auth/register"), ant(null, "/api/auth/login")).permitAll()
+                        .requestMatchers(ant(HttpMethod.POST, "/api/auth/forgot-password"), ant(HttpMethod.POST, "/api/auth/reset-password"),
+                                ant(HttpMethod.POST, "/api/auth/verify-email")).permitAll()
                         .requestMatchers(ant(null, "/api/health"), ant(null, "/actuator/health/**")).permitAll()
                         // Public catalog and certificate verification
                         .requestMatchers(ant(HttpMethod.GET, "/api/courses/**"), ant(HttpMethod.GET, "/api/categories/**")).permitAll()

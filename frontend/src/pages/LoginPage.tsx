@@ -18,6 +18,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
+  const notice = (location.state as { notice?: string } | null)?.notice;
   const {
     register,
     handleSubmit,
@@ -45,6 +46,11 @@ export function LoginPage() {
       </Typography>
 
       <Stack spacing={2.5}>
+        {notice && !error && (
+          <Alert severity="success" role="status">
+            {notice}
+          </Alert>
+        )}
         {error && (
           <Alert severity="error" data-testid="login-error">
             {error}
@@ -69,6 +75,9 @@ export function LoginPage() {
           helperText={errors.password?.message}
           slotProps={{ htmlInput: { 'data-testid': 'login-password' } }}
         />
+        <Link component={RouterLink} to="/forgot-password" sx={{ alignSelf: 'flex-end', mt: '-8px !important' }} data-testid="forgot-link">
+          Mot de passe oublié ?
+        </Link>
         <Button type="submit" variant="contained" size="large" disabled={isSubmitting} data-testid="login-submit">
           {isSubmitting ? 'Connexion…' : 'Se connecter'}
         </Button>

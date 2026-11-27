@@ -1,6 +1,7 @@
 package com.learnhub.config;
 
 import com.learnhub.domain.Role;
+import io.jsonwebtoken.Claims;
 import com.learnhub.security.AppUserDetailsService;
 import com.learnhub.security.AppUserPrincipal;
 import com.learnhub.security.JwtService;
@@ -62,9 +63,13 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         if (header == null || !header.startsWith("Bearer ")) {
             throw new MessageDeliveryException("Missing bearer token");
         }
-        String email = jwtService.validateAndGetSubject(header.substring(7))
+        Claims claims = jwtService.claims(header.substring(7))
+                .filter(c -> c.getSubject() != null)
                 .orElseThrow(() -> new MessageDeliveryException("Invalid or expired token"));
-        AppUserPrincipal principal = userDetailsService.loadUserByUsername(email);
+        AppUserPrincipal principal = userDetailsService.loadUserByUsername(claims.getSubject());
+        if (!principal.isEnabled() || jwtService.isStale(claims, principal)) {
+            throw new MessageDeliveryException("Session ended");
+        }
         return new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
     }
 

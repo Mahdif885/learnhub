@@ -31,6 +31,7 @@ import {
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
 import { Link as RouterLink, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { VerifyEmailBanner } from '../components/VerifyEmailBanner';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
 import { NotificationBell } from '../components/dashboard/NotificationBell';
@@ -193,6 +194,9 @@ export function AppLayout() {
                 </Typography>
               </Box>
               <Divider />
+              <MenuItem component={RouterLink} to="/profile" onClick={() => setMenuAnchor(null)} data-testid="profile-link">
+                Mon profil
+              </MenuItem>
               <MenuItem data-testid="logout" onClick={logout}>
                 Se déconnecter
               </MenuItem>
@@ -234,6 +238,7 @@ export function AppLayout() {
 
       <Box component="main" id="main-content" tabIndex={-1} sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4 }, py: 3, '&:focus': { outline: 'none' } }}>
         <Toolbar />
+        <VerifyEmailBanner />
         <Outlet />
       </Box>
     </Box>

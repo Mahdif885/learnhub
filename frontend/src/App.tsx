@@ -1,5 +1,9 @@
 import { Route, Routes } from 'react-router-dom';
 import { QuestionsInboxPage } from './pages/QuestionsInboxPage';
+import { ForgotPasswordPage } from './pages/account/ForgotPasswordPage';
+import { ProfilePage } from './pages/account/ProfilePage';
+import { ResetPasswordPage } from './pages/account/ResetPasswordPage';
+import { VerifyEmailPage } from './pages/account/VerifyEmailPage';
 import { RedirectIfAuthenticated, RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
@@ -39,7 +43,12 @@ export default function App() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
+      </Route>
+      <Route element={<AuthLayout />}>
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
       </Route>
 
       <Route element={<RequireAuth />}>
@@ -52,6 +61,7 @@ export default function App() {
           <Route path="forbidden" element={<ForbiddenPage />} />
           <Route path="premium" element={<PremiumPage />} />
           <Route path="purchases" element={<PurchasesPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="checkout/simulated/:purchaseId" element={<SimulatedCheckoutPage />} />
           <Route path="payment/return" element={<PaymentReturnPage />} />
           <Route path="payment/cancel" element={<PaymentCancelPage />} />
