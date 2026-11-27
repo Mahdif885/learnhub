@@ -14,6 +14,10 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     boolean existsByUserIdAndCourseId(Long userId, Long courseId);
 
+    @org.springframework.data.jpa.repository.Query(
+            "select count(distinct e.user.id) from Enrollment e where e.course.trainer.id = :trainerId")
+    long countLearnersOfTrainer(@org.springframework.data.repository.query.Param("trainerId") Long trainerId);
+
     List<Enrollment> findByUserIdOrderByLastAccessedAtDesc(Long userId);
 
     List<Enrollment> findByCourseId(Long courseId);

@@ -52,7 +52,7 @@ public class CatalogService {
     /**
      * Published courses, newest first.
      *
-     * @param query     words searched in title and short description (optional)
+     * @param query     words searched in title, short description and skills (optional)
      * @param category  category slug (optional)
      * @param level     BEGINNER, INTERMEDIATE or ADVANCED (optional)
      */
@@ -66,7 +66,8 @@ public class CatalogService {
             String like = "%" + escapeLike(query.trim().toLowerCase(Locale.ROOT)) + "%";
             spec = spec.and((root, q, cb) -> cb.or(
                     cb.like(cb.lower(root.get("title")), like, '\\'),
-                    cb.like(cb.lower(root.get("shortDescription")), like, '\\')));
+                    cb.like(cb.lower(root.get("shortDescription")), like, '\\'),
+                    cb.like(cb.lower(root.get("skills")), like, '\\')));
         }
         if (category != null && !category.isBlank()) {
             spec = spec.and((root, q, cb) -> cb.equal(root.get("category").get("slug"), category));

@@ -35,6 +35,8 @@ class DemoCatalogTest {
             assertThat(trainers).contains(course.trainer());
             CourseLevel.valueOf(course.level());
             assertThat(course.modules()).isNotEmpty();
+            assertThat(course.objectives()).as("objectives of %s", course.slug()).isNotEmpty().allMatch(o -> o.length() <= 200);
+            assertThat(course.skills()).as("skills of %s", course.slug()).isNotEmpty().allMatch(k -> k.length() <= 40);
 
             Set<String> lessonTitles = new HashSet<>();
             for (DataSeeder.ModuleSeed module : course.modules()) {

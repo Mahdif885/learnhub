@@ -23,9 +23,19 @@ Les filtres apparaissent dans l'adresse de la page : vous pouvez l'enregistrer o
 
 ## La page d'un cours
 
-Elle présente le formateur, le niveau, la durée et le **programme** complet. Les leçons marquées **Aperçu gratuit** sont accessibles sans inscription ; les autres portent un cadenas.
+Le catalogue et les pages de cours sont consultables **sans compte**. Une page de cours présente :
+
+- la note moyenne et le nombre d'inscrits ;
+- **ce que vous allez apprendre** et les **compétences** acquises (cliquez sur une compétence pour voir les autres cours qui l'enseignent) ;
+- ce que le cours comprend : leçons, quiz notés, tuteur IA, certificat ;
+- le **programme** complet : les leçons marquées **Aperçu gratuit** sont accessibles sans inscription, les autres portent un cadenas ;
+- le formateur et les **avis des apprenants**.
 
 Cliquez sur **S'inscrire gratuitement** : la première leçon s'ouvre aussitôt.
+
+## Donner votre avis
+
+Une fois une leçon terminée, vous pouvez noter le cours de 1 à 5 étoiles et ajouter un commentaire, en bas de sa page (section **Avis**). Vous pouvez modifier ou supprimer votre avis à tout moment. Sur la page, seuls votre prénom et l'initiale de votre nom apparaissent.
 
 ## Suivre les leçons
 
@@ -75,6 +85,7 @@ Quand un cours est terminé à 100 %, un certificat est délivré automatiquemen
 - Retrouvez-le dans **Mes certificats**, sur la page du cours ou dans **Mes cours**, et cliquez sur **Télécharger le certificat** pour obtenir le PDF.
 - Il indique votre nom, la formation, le formateur, la date, votre score final aux quiz et un **code unique**.
 - Pour prouver qu'il est authentique (à un employeur, par exemple), partagez le **lien de vérification** ou laissez scanner le **QR code** : il ouvre une page publique, accessible sans compte, qui confirme le certificat.
+- **Ajouter à LinkedIn** ouvre votre profil LinkedIn avec la certification déjà remplie : nom de la formation, LearnHub comme émetteur, date, code et lien de vérification. **Partager** publie le lien de vérification dans votre fil.
 
 ## Votre tableau de bord
 

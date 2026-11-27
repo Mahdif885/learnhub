@@ -169,7 +169,7 @@ export function TrainerDashboardContent({
                 <TableCell>Cours</TableCell>
                 <TableCell align="right">Progression</TableCell>
                 <TableCell>Dernière visite</TableCell>
-                <TableCell>
+                <TableCell sx={{ position: 'relative' }}>
                   <Box component="span" sx={visuallyHidden}>Actions</Box>
                 </TableCell>
               </TableRow>

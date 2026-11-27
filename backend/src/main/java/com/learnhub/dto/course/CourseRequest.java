@@ -8,7 +8,12 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Create or update the general information of a course. */
+import java.util.List;
+
+/**
+ * Create or update the general information of a course.
+ * {@code objectives} and {@code skills} left out (null) keep their current value.
+ */
 public record CourseRequest(
         @NotBlank @Size(max = 200) String title,
         @Size(max = 500) String shortDescription,
@@ -17,5 +22,7 @@ public record CourseRequest(
         @Pattern(regexp = "^[a-z]{2}$", message = "doit être un code de langue à deux lettres (fr, en, ar...)") String language,
         Long categoryId,
         @Min(1) @Max(10000) Integer estimatedDurationMinutes,
-        Long thumbnailId
+        Long thumbnailId,
+        @Size(max = 8, message = "8 objectifs au maximum") List<@Size(max = 200) String> objectives,
+        @Size(max = 12, message = "12 compétences au maximum") List<@Size(max = 40) String> skills
 ) {}

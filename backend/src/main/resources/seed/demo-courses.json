@@ -175,6 +175,19 @@
      ],
      "quizzes": []
     }
+   ],
+   "objectives": [
+    "Créer des composants React et les assembler en une page",
+    "Transmettre des données avec les props",
+    "Gérer l'état d'un composant avec useState",
+    "Synchroniser un composant avec une API grâce à useEffect"
+   ],
+   "skills": [
+    "React",
+    "JavaScript",
+    "JSX",
+    "Hooks",
+    "Interfaces web"
    ]
   },
   {
@@ -429,6 +442,19 @@
       }
      ]
     }
+   ],
+   "objectives": [
+    "Créer un dépôt et enregistrer son travail en commits clairs",
+    "Travailler sur des branches et résoudre un conflit de fusion",
+    "Publier un projet sur GitHub et collaborer par pull request",
+    "Protéger ses secrets avec .gitignore"
+   ],
+   "skills": [
+    "Git",
+    "GitHub",
+    "Versionnement",
+    "Pull requests",
+    "Ligne de commande"
    ]
   },
   {
@@ -680,6 +706,19 @@
       }
      ]
     }
+   ],
+   "objectives": [
+    "Écrire des scripts Python simples : variables, listes, boucles, fonctions",
+    "Charger un fichier CSV dans un DataFrame pandas",
+    "Nettoyer des données : valeurs manquantes, doublons, types",
+    "Répondre à une question en regroupant et en résumant des données"
+   ],
+   "skills": [
+    "Python",
+    "pandas",
+    "Analyse de données",
+    "Nettoyage de données",
+    "CSV"
    ]
   },
   {
@@ -889,6 +928,18 @@
       }
      ]
     }
+   ],
+   "objectives": [
+    "Expliquer ce qu'est l'apprentissage automatique avec un exemple",
+    "Distinguer entraînement, évaluation et surapprentissage",
+    "Comprendre comment fonctionne un modèle de langage",
+    "Utiliser une IA de façon critique et responsable"
+   ],
+   "skills": [
+    "Intelligence artificielle",
+    "Machine learning",
+    "Modèles de langage",
+    "Esprit critique"
    ]
   },
   {
@@ -1115,6 +1166,19 @@
       }
      ]
     }
+   ],
+   "objectives": [
+    "Lire des données avec SELECT, WHERE et ORDER BY",
+    "Croiser plusieurs tables avec JOIN et LEFT JOIN",
+    "Résumer des données avec GROUP BY et les fonctions d'agrégat",
+    "Éviter les pièges classiques (NULL, WHERE ou HAVING)"
+   ],
+   "skills": [
+    "SQL",
+    "PostgreSQL",
+    "Bases de données",
+    "Jointures",
+    "Agrégats"
    ]
   },
   {
@@ -1324,6 +1388,19 @@
       }
      ]
     }
+   ],
+   "objectives": [
+    "Appliquer les règles essentielles du WCAG niveau AA",
+    "Vérifier les contrastes et rédiger des textes alternatifs utiles",
+    "Rendre une interface entièrement utilisable au clavier",
+    "Structurer une page en HTML sémantique et utiliser ARIA à bon escient"
+   ],
+   "skills": [
+    "Accessibilité",
+    "WCAG",
+    "HTML sémantique",
+    "ARIA",
+    "UX design"
    ]
   },
   {
@@ -1550,6 +1627,19 @@
       }
      ]
     }
+   ],
+   "objectives": [
+    "Distinguer image, conteneur et registre",
+    "Écrire un Dockerfile efficace qui profite du cache",
+    "Décrire une application complète avec Docker Compose",
+    "Appliquer les bonnes pratiques : secrets, images légères, healthchecks"
+   ],
+   "skills": [
+    "Docker",
+    "Docker Compose",
+    "Conteneurs",
+    "DevOps",
+    "Déploiement"
    ]
   }
  ]

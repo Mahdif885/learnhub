@@ -41,6 +41,14 @@ public class Course extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    /** What the learner will be able to do, one objective per line. */
+    @Column(columnDefinition = "TEXT")
+    private String objectives;
+
+    /** Skills taught, separated by commas (shown as tags, searchable in the catalog). */
+    @Column(length = 600)
+    private String skills;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private CourseLevel level = CourseLevel.BEGINNER;

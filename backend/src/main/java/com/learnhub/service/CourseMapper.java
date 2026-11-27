@@ -16,6 +16,10 @@ import com.learnhub.dto.course.LessonSummaryDto;
 import com.learnhub.dto.course.ModuleDto;
 import com.learnhub.dto.course.QuizSummaryDto;
 import com.learnhub.dto.course.TrainerDto;
+import com.learnhub.domain.CourseStatus;
+import com.learnhub.dto.review.RatingDto;
+import com.learnhub.repository.CourseRepository;
+import com.learnhub.repository.CourseReviewRepository;
 import com.learnhub.repository.EnrollmentRepository;
 import org.springframework.stereotype.Component;
 
@@ -28,9 +32,13 @@ import java.util.Objects;
 public class CourseMapper {
 
     private final EnrollmentRepository enrollments;
+    private final CourseReviewRepository reviews;
+    private final CourseRepository courses;
 
-    public CourseMapper(EnrollmentRepository enrollments) {
+    public CourseMapper(EnrollmentRepository enrollments, CourseReviewRepository reviews, CourseRepository courses) {
         this.enrollments = enrollments;
+        this.reviews = reviews;
+        this.courses = courses;
     }
 
     public CourseSummaryDto summary(Course course) {
@@ -43,6 +51,7 @@ public class CourseMapper {
             }
         }
         String thumbnailUrl = course.getThumbnail() == null ? null : "/media/" + course.getThumbnail().getId() + "/content";
+        RatingDto rating = course.getId() == null ? RatingDto.NONE : RatingDto.fromStats(reviews.stats(course.getId()));
         return new CourseSummaryDto(
                 course.getId(),
                 course.getTitle(),
@@ -60,7 +69,9 @@ public class CourseMapper {
                 totalSeconds,
                 enrollments.countByCourseId(course.getId()),
                 course.getPublishedAt(),
-                course.getUpdatedAt());
+                course.getUpdatedAt(),
+                rating.average(),
+                rating.count());
     }
 
     public CourseDetailDto detail(Course course, boolean enrolled, boolean canEdit) {
@@ -70,7 +81,12 @@ public class CourseMapper {
     public CourseDetailDto detail(Course course, boolean enrolled, boolean canEdit, CourseProgressDto progress) {
         var modules = course.getModules().stream().map(this::module).toList();
         Long thumbnailId = course.getThumbnail() == null ? null : course.getThumbnail().getId();
-        return new CourseDetailDto(summary(course), course.getDescription(), thumbnailId, modules, enrolled, canEdit, progress);
+        Long trainerId = course.getTrainer().getId();
+        var trainerStats = new CourseDetailDto.TrainerStats(
+                courses.countByTrainerIdAndStatus(trainerId, CourseStatus.PUBLISHED),
+                enrollments.countLearnersOfTrainer(trainerId));
+        return new CourseDetailDto(summary(course), course.getDescription(), thumbnailId, modules, enrolled, canEdit, progress,
+                CourseTexts.lines(course.getObjectives()), CourseTexts.skills(course.getSkills()), trainerStats);
     }
 
     public ModuleDto module(CourseModule module) {

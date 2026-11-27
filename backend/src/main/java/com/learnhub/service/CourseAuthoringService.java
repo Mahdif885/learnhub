@@ -227,6 +227,12 @@ public class CourseAuthoringService {
         course.setLevel(request.level());
         course.setLanguage(request.language() == null || request.language().isBlank() ? "fr" : request.language());
         course.setEstimatedDurationMinutes(request.estimatedDurationMinutes());
+        if (request.objectives() != null) {
+            course.setObjectives(CourseTexts.joinLines(request.objectives()));
+        }
+        if (request.skills() != null) {
+            course.setSkills(CourseTexts.joinSkills(request.skills()));
+        }
         course.setCategory(request.categoryId() == null ? null
                 : categories.findById(request.categoryId()).orElseThrow(() -> ApiException.badRequest("Catégorie inconnue")));
         if (request.thumbnailId() == null) {

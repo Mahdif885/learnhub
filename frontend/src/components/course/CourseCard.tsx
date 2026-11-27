@@ -4,6 +4,7 @@ import { courseDuration, plural } from '../../lib/format';
 import type { CourseSummary } from '../../types/course';
 import { LevelChip } from './CourseChips';
 import { CourseCover } from './CourseCover';
+import { RatingSummary } from './RatingSummary';
 
 /** Catalog tile: cover, title, trainer and the facts that help choose a course. */
 export function CourseCard({ course }: { course: CourseSummary }) {
@@ -38,6 +39,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
           <Typography variant="body2" color="text.secondary">
             {course.trainer.firstName} {course.trainer.lastName}
           </Typography>
+          {course.ratingCount > 0 && <RatingSummary average={course.ratingAverage} count={course.ratingCount} />}
           <Box sx={{ flex: 1 }} />
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <LevelChip level={course.level} />
