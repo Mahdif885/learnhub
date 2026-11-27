@@ -25,12 +25,20 @@ export interface ApiError {
   fieldErrors: Record<string, string>;
 }
 
+/** A notification: saved ones have an id; course activity events (live only) do not. */
 export interface NotificationMessage {
+  id: number | null;
   type: string;
   title: string;
   message: string;
   data: Record<string, unknown>;
+  read: boolean;
   timestamp: string;
+}
+
+export interface NotificationList {
+  items: NotificationMessage[];
+  unreadCount: number;
 }
 
 export const ROLE_LABELS: Record<Role, string> = {
