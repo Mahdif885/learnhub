@@ -49,6 +49,8 @@ public class CertificateService {
     /** No 0/O or 1/I: codes are read and typed by people. */
     private static final String ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
+    /** Bump when the PDF design changes, so stored certificates are regenerated on next download. */
+    static final String TEMPLATE_VERSION = "design2";
 
     private final CertificateRepository certificates;
     private final EnrollmentRepository enrollments;
@@ -105,7 +107,8 @@ public class CertificateService {
         }
         String fileName = "certificat-" + certificate.getCode() + ".pdf";
 
-        if (certificate.getObjectKey() != null) {
+        // A PDF stored with an older design is generated again with the current one.
+        if (certificate.getObjectKey() != null && certificate.getObjectKey().contains(TEMPLATE_VERSION)) {
             try (InputStream in = storage.download(certificate.getObjectKey())) {
                 return new Pdf(fileName, in.readAllBytes());
             } catch (IOException | StorageService.StorageException e) {
@@ -114,7 +117,7 @@ public class CertificateService {
         }
         byte[] bytes = generator.generate(data(certificate));
         try {
-            certificate.setObjectKey(storage.upload("certificates", fileName, new ByteArrayInputStream(bytes),
+            certificate.setObjectKey(storage.upload("certificates", TEMPLATE_VERSION + "-" + fileName, new ByteArrayInputStream(bytes),
                     bytes.length, "application/pdf"));
         } catch (StorageService.StorageException e) {
             log.warn("Certificate {} served without being stored: {}", certificate.getCode(), e.getMessage());
@@ -148,7 +151,24 @@ public class CertificateService {
         Enrollment e = c.getEnrollment();
         Course course = e.getCourse();
         return new CertificateData(c.getCode(), e.getUser().getFullName(), course.getTitle(),
-                course.getTrainer().getFullName(), c.getIssuedAt(), c.getFinalScore(), verificationUrl(c.getCode()));
+                course.getTrainer().getFullName(), c.getIssuedAt(), c.getFinalScore(), programSummary(course),
+                verificationUrl(c.getCode()));
+    }
+
+    /** "2 modules, 5 leçons et 1 quiz", printed under the course title. */
+    static String programSummary(Course course) {
+        int modules = course.getModules().size();
+        int lessons = course.getModules().stream().mapToInt(m -> m.getLessons().size()).sum();
+        int quizzes = course.getModules().stream().mapToInt(m -> m.getQuizzes().size()).sum();
+        if (lessons == 0) {
+            return null;
+        }
+        String text = plural(modules, "module") + ", " + plural(lessons, "leçon");
+        return quizzes == 0 ? text.replace(", ", " et ") : text + " et " + plural(quizzes, "quiz");
+    }
+
+    private static String plural(int count, String word) {
+        return count + " " + (count > 1 && !word.endsWith("z") ? word + "s" : word);
     }
 
     private String verificationUrl(String code) {

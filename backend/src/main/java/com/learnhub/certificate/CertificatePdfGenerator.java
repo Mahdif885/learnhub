@@ -35,9 +35,11 @@ import java.util.Map;
 @Component
 public class CertificatePdfGenerator {
 
-    private static final Color PRIMARY = new Color(0x1F, 0x3A, 0x5F);
-    private static final Color ACCENT = new Color(0xC8, 0x9B, 0x3C);
-    private static final Color MUTED = new Color(0x5F, 0x6B, 0x7A);
+    // LearnHub colors (frontend theme tokens): forest ink, saffron for achievement, muted green-grey
+    private static final Color PRIMARY = new Color(0x17, 0x32, 0x2B);
+    private static final Color ACCENT = new Color(0xE8, 0xB2, 0x3A);
+    private static final Color GREEN = new Color(0x1E, 0x6B, 0x52);
+    private static final Color MUTED = new Color(0x55, 0x64, 0x5E);
     private static final DateTimeFormatter DATE_FR =
             DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).withZone(ZoneId.of("Africa/Tunis"));
 
@@ -57,22 +59,28 @@ public class CertificatePdfGenerator {
             float h = landscape.getHeight();
             try (PDPageContentStream cs = new PDPageContentStream(doc, page)) {
                 drawBorders(cs, w, h);
+                drawLogo(cs, 62, h - 92);
 
-                centered(cs, titleFont, 40, PRIMARY, "CERTIFICAT DE RÉUSSITE", w, h - 110);
-                centered(cs, bodyFont, 14, MUTED, "Ce certificat est décerné à", w, h - 165);
-                centered(cs, nameFont, 34, PRIMARY, data.learnerName(), w, h - 215);
+                centered(cs, titleFont, 38, PRIMARY, "CERTIFICAT DE RÉUSSITE", w, h - 135);
+                centered(cs, bodyFont, 14, MUTED, "Ce certificat est décerné à", w, h - 180);
+                centered(cs, nameFont, 34, PRIMARY, data.learnerName(), w, h - 228);
 
                 cs.setStrokingColor(ACCENT);
-                cs.setLineWidth(1.2f);
-                cs.moveTo(w / 2 - 180, h - 228);
-                cs.lineTo(w / 2 + 180, h - 228);
+                cs.setLineWidth(1.5f);
+                cs.moveTo(w / 2 - 180, h - 242);
+                cs.lineTo(w / 2 + 180, h - 242);
                 cs.stroke();
 
-                centered(cs, bodyFont, 14, MUTED, "pour avoir complété avec succès la formation", w, h - 265);
-                centered(cs, bodyBold, 22, PRIMARY, data.courseTitle(), w, h - 300);
+                centered(cs, bodyFont, 14, MUTED, "pour avoir complété avec succès la formation", w, h - 276);
+                centered(cs, bodyBold, 22, GREEN, data.courseTitle(), w, h - 308);
+                float y = h - 334;
+                if (data.programSummary() != null) {
+                    centered(cs, bodyFont, 12, MUTED, data.programSummary(), w, y);
+                    y -= 20;
+                }
                 if (data.finalScore() != null) {
-                    centered(cs, bodyFont, 13, MUTED,
-                            "avec un score final de %.0f %%".formatted(data.finalScore()), w, h - 330);
+                    centered(cs, bodyFont, 12, MUTED,
+                            "avec un score final de %.0f %%".formatted(data.finalScore()), w, y);
                 }
 
                 // Footer: date (left), trainer signature line (center)
@@ -92,13 +100,47 @@ public class CertificatePdfGenerator {
                 cs.drawImage(qr, w - 175, 78, 90, 90);
                 text(cs, bodyFont, 8, MUTED, "Code : " + data.code(), w - 182, 66);
 
-                centered(cs, bodyFont, 9, MUTED, "Vérifiez l'authenticité de ce certificat : " + data.verificationUrl(), w, 42);
+                centered(cs, bodyFont, 9, MUTED, "Vérifiez l'authenticité de ce certificat : " + data.verificationUrl(), w, 52);
             }
             doc.save(out);
             return out.toByteArray();
         } catch (IOException e) {
             throw new UncheckedIOException("Certificate generation failed", e);
         }
+    }
+
+    /** The LearnHub mark (ink square, white L, saffron dot) and wordmark, bottom-left corner at (x, y). */
+    private void drawLogo(PDPageContentStream cs, float x, float y) throws IOException {
+        float size = 26;
+        float s = size / 32f; // the mark is drawn on a 32-unit grid, like frontend/public/favicon.svg
+        cs.setNonStrokingColor(PRIMARY);
+        cs.addRect(x, y, size, size);
+        cs.fill();
+        // "L": SVG path M8 22 V10 h3 v9.5 h6 V22 z (y axis pointing down in SVG, up in PDF)
+        cs.setNonStrokingColor(Color.WHITE);
+        cs.moveTo(x + 8 * s, y + (32 - 22) * s);
+        cs.lineTo(x + 8 * s, y + (32 - 10) * s);
+        cs.lineTo(x + 11 * s, y + (32 - 10) * s);
+        cs.lineTo(x + 11 * s, y + (32 - 19.5f) * s);
+        cs.lineTo(x + 17 * s, y + (32 - 19.5f) * s);
+        cs.lineTo(x + 17 * s, y + (32 - 22) * s);
+        cs.closePath();
+        cs.fill();
+        circle(cs, x + 22.5f * s, y + (32 - 11.5f) * s, 3 * s, ACCENT);
+        text(cs, bodyBold, 15, PRIMARY, "LearnHub", x + size + 8, y + 8);
+    }
+
+    /** Filled circle from four Bézier curves (PDF has no circle operator). */
+    private static void circle(PDPageContentStream cs, float cx, float cy, float r, Color color) throws IOException {
+        float k = 0.5523f * r;
+        cs.setNonStrokingColor(color);
+        cs.moveTo(cx + r, cy);
+        cs.curveTo(cx + r, cy + k, cx + k, cy + r, cx, cy + r);
+        cs.curveTo(cx - k, cy + r, cx - r, cy + k, cx - r, cy);
+        cs.curveTo(cx - r, cy - k, cx - k, cy - r, cx, cy - r);
+        cs.curveTo(cx + k, cy - r, cx + r, cy - k, cx + r, cy);
+        cs.closePath();
+        cs.fill();
     }
 
     private void drawBorders(PDPageContentStream cs, float w, float h) throws IOException {
