@@ -13,6 +13,7 @@ def user(role):
 def routes(role, det):
     return [
         ('/api/auth/me', user(role)), ('/api/health', {"status": "UP"}),
+        ('/api/public/stats', {"publishedCourses": 7, "learners": 12, "trainers": 3, "certificates": 4}),
         ('/api/me/notifications', M.notifs), ('/api/me/dashboard', M.learner), ('/api/me/certificates', M.certs),
         ('/api/me/enrollments', [M.enr(1, "Introduction à React", "introduction-a-react", 60.0)]),
         ('/api/trainer/dashboard', M.trainer), ('/api/admin/stats', M.admin), ('/api/admin/users', M.users),
@@ -23,7 +24,7 @@ def routes(role, det):
     ]
 
 PAGES = [
-    ('login', None, '/login'), ('register', None, '/register'),
+    ('landing', None, '/'), ('login', None, '/login'), ('register', None, '/register'),
     ('verify', None, '/certificates/verify/LH-2026-7KQ2MX9A'),
     ('learner-dashboard', 'APPRENANT', '/'), ('catalog', 'APPRENANT', '/catalog'),
     ('course-detail', 'APPRENANT', '/catalog/introduction-a-react'),

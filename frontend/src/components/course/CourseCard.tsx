@@ -16,7 +16,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
         data-testid="course-card"
         sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
       >
-        <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} />
+        <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} category={course.category?.slug} />
         <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
           {course.category && (
             <Typography variant="body2" color="primary" sx={{ fontWeight: 600 }}>

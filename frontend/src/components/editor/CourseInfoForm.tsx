@@ -161,7 +161,7 @@ export function CourseInfoForm({
         </Stack>
 
         <Stack spacing={2}>
-          <CourseCover id={course.summary.id} title={course.summary.title} thumbnailUrl={thumbnail.url} height={180} radius={12} />
+          <CourseCover id={course.summary.id} title={course.summary.title} thumbnailUrl={thumbnail.url} category={course.summary.category?.slug} height={180} radius={12} />
           <FileUploadField
             label="Image de couverture"
             hint="PNG, JPEG ou WebP, idéalement 1200 × 675."

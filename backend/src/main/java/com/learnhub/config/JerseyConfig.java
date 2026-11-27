@@ -16,6 +16,7 @@ import com.learnhub.api.TrainerDashboardResource;
 import com.learnhub.api.TrainerLessonResource;
 import com.learnhub.api.TrainerModuleResource;
 import com.learnhub.api.TrainerQuizResource;
+import com.learnhub.api.PublicResource;
 import com.learnhub.api.TutorResource;
 import com.learnhub.exception.ApiExceptionMapper;
 import com.learnhub.exception.JsonErrorMapper;
@@ -56,6 +57,7 @@ public class JerseyConfig extends ResourceConfig {
         register(TrainerDashboardResource.class);
         register(AdminResource.class);
         register(TutorResource.class);
+        register(PublicResource.class);
 
         // Features
         register(MultiPartFeature.class);          // multipart/form-data uploads

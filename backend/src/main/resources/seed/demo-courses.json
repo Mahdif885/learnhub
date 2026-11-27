@@ -35,6 +35,149 @@
  ],
  "courses": [
   {
+   "slug": "introduction-a-react",
+   "title": "Introduction à React",
+   "category": "developpement-web",
+   "trainer": "formateur@learnhub.local",
+   "level": "BEGINNER",
+   "estimatedMinutes": 90,
+   "shortDescription": "Les bases de React : composants, props, état et hooks.",
+   "description": "Une formation pratique pour construire vos premières interfaces avec React.",
+   "modules": [
+    {
+     "title": "Les fondamentaux",
+     "description": "Composants, JSX et props",
+     "lessons": [
+      {
+       "title": "Qu'est-ce que React ?",
+       "type": "TEXT",
+       "durationMinutes": 5,
+       "content": "**React** est une bibliothèque JavaScript, créée par Meta, pour construire des interfaces utilisateur. Elle ne s'occupe que de l'**affichage** : pour le reste (navigation, appels réseau), on l'associe à d'autres outils.\n\n## Les composants\n\nL'idée centrale est le **composant** : un morceau d'interface réutilisable (un bouton, une carte de cours, un formulaire) qui décrit ce qu'il doit afficher en fonction de ses données. On assemble les composants comme des briques pour construire une page entière.\n\n## Une approche déclarative\n\nOn décrit le **résultat voulu** pour un état donné, et React met à jour l'écran quand l'état change. On n'a plus à modifier le DOM à la main.\n\n## Créer un projet\n\n```bash\nnpm create vite@latest mon-app -- --template react\ncd mon-app\nnpm install\nnpm run dev\n```",
+       "previousContents": [
+        "React est une bibliothèque JavaScript pour construire des interfaces utilisateur à partir de composants.",
+        "React est une bibliothèque JavaScript, créée par Meta, pour construire des interfaces utilisateur. Elle ne s'occupe que de l'affichage : pour le reste (navigation, appels réseau), on l'associe à d'autres outils.\n\nL'idée centrale est le composant : un morceau d'interface réutilisable (un bouton, une carte de cours, un formulaire) qui décrit ce qu'il doit afficher en fonction de ses données. On assemble les composants comme des briques pour construire une page entière.\n\nReact est déclaratif : on décrit le résultat voulu pour un état donné, et React met à jour l'écran quand l'état change. On n'a plus à modifier le DOM à la main.\n\nPour créer un projet, l'outil le plus courant est Vite : npm create vite@latest mon-app, puis choisir React."
+       ],
+       "preview": true
+      },
+      {
+       "title": "JSX et composants",
+       "type": "TEXT",
+       "durationMinutes": 10,
+       "content": "Le **JSX** permet d'écrire du balisage proche du HTML directement dans JavaScript.\n\nUn **composant** est une fonction dont le nom commence par une majuscule et qui retourne du JSX :\n\n```jsx\nfunction Carte({ prenom }) {\n  return (\n    <div className=\"carte\">\n      <h2>Bonjour {prenom}</h2>\n      <p>Bienvenue dans votre premier composant.</p>\n    </div>\n  );\n}\n\n// Utilisation, comme une balise\n<Carte prenom=\"Amira\" />\n```\n\n## Les différences avec le HTML\n\n| HTML | JSX |\n|---|---|\n| `class=\"carte\"` | `className=\"carte\"` |\n| `<img src=\"…\">` | `<img src=\"…\" />` (toujours fermer) |\n| plusieurs éléments à la racine | un seul élément, ou un fragment `<>…</>` |\n\nLes **accolades** insèrent une expression JavaScript : `{prenom}`, `{prix * 1.2}`.\n\n> Le JSX n'est pas obligatoire : c'est du sucre syntaxique transformé en appels à `React.createElement`, mais il rend le code bien plus lisible.",
+       "previousContents": [
+        "Le JSX permet d'écrire du balisage dans JavaScript. Un composant est une fonction qui retourne du JSX.",
+        "Le JSX est une syntaxe qui permet d'écrire du balisage proche du HTML directement dans JavaScript :\nconst titre = <h1>Bonjour</h1>;\n\nUn composant est une fonction dont le nom commence par une majuscule et qui retourne du JSX :\nfunction Carte() {\n  return <div className=\"carte\">Mon premier composant</div>;\n}\n\nOn l'utilise ensuite comme une balise : <Carte />.\n\nQuelques différences avec le HTML : on écrit className au lieu de class, toutes les balises doivent être fermées (<img />), et un composant retourne un seul élément racine (on peut entourer plusieurs éléments d'un fragment <>…</>).\n\nLes accolades insèrent une expression JavaScript : <p>{prenom}</p> affiche la valeur de la variable prenom.\n\nLe JSX n'est pas obligatoire : c'est du sucre syntaxique transformé en appels à React.createElement, mais il rend le code bien plus lisible."
+       ]
+      },
+      {
+       "title": "Les props",
+       "type": "TEXT",
+       "durationMinutes": 10,
+       "content": "Les **props** (propriétés) sont les paramètres d'un composant. Le parent les transmet comme des attributs :\n\n```jsx\n<Carte titre=\"Git\" duree={90} />\n```\n\nLe composant les reçoit dans un objet, souvent déstructuré :\n\n```jsx\nfunction Carte({ titre, duree }) {\n  return <p>{titre} : {duree} min</p>;\n}\n```\n\n## Un sens unique, en lecture seule\n\nLes props circulent **du parent vers l'enfant**. Un composant ne doit **jamais modifier ses props** : s'il a besoin d'une valeur qui change, c'est de l'**état** (`useState`).\n\n## Remonter une information\n\nPour qu'un enfant prévienne son parent (d'un clic par exemple), le parent lui passe une **fonction** en prop :\n\n```jsx\n<Bouton onClick={() => setOuvert(true)} />\n```\n\n> La prop spéciale `children` contient ce qui est placé entre les balises : `<Cadre><p>Texte</p></Cadre>`.",
+       "previousContents": [
+        "Les props sont les paramètres d'un composant, transmis par son parent.",
+        "Les props (propriétés) sont les paramètres d'un composant. Le parent les transmet comme des attributs :\n<Carte titre=\"Git\" duree={90} />\n\nLe composant les reçoit dans un objet, souvent déstructuré :\nfunction Carte({ titre, duree }) {\n  return <p>{titre} : {duree} min</p>;\n}\n\nLes props circulent dans un seul sens, du parent vers l'enfant. Elles sont en lecture seule : un composant ne doit jamais modifier ses props. S'il a besoin d'une valeur qui change, c'est de l'état (useState).\n\nPour qu'un enfant prévienne son parent (par exemple d'un clic), le parent lui passe une fonction en prop :\n<Bouton onClick={() => setOuvert(true)} />\n\nLa prop spéciale children contient ce qui est placé entre les balises : <Cadre><p>Texte</p></Cadre>."
+       ]
+      }
+     ],
+     "quizzes": [
+      {
+       "title": "Quiz : les fondamentaux",
+       "description": "Vérifiez vos connaissances sur les bases de React.",
+       "passingScore": 70,
+       "maxAttempts": 3,
+       "timeLimitMinutes": 10,
+       "questions": [
+        {
+         "text": "React est principalement :",
+         "type": "SINGLE_CHOICE",
+         "points": 1,
+         "explanation": "React est une bibliothèque centrée sur la couche vue.",
+         "choices": [
+          {
+           "text": "Une bibliothèque pour construire des interfaces",
+           "correct": true
+          },
+          {
+           "text": "Un framework backend",
+           "correct": false
+          },
+          {
+           "text": "Une base de données",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Quelles affirmations sur les props sont vraies ?",
+         "type": "MULTIPLE_CHOICE",
+         "points": 2,
+         "explanation": "Les props viennent du parent et ne doivent pas être modifiées par l'enfant.",
+         "choices": [
+          {
+           "text": "Elles sont transmises par le composant parent",
+           "correct": true
+          },
+          {
+           "text": "Elles sont en lecture seule dans le composant enfant",
+           "correct": true
+          },
+          {
+           "text": "Elles remplacent l'état local",
+           "correct": false
+          }
+         ]
+        },
+        {
+         "text": "Le JSX est obligatoire pour utiliser React.",
+         "type": "TRUE_FALSE",
+         "points": 1,
+         "explanation": "Le JSX est du sucre syntaxique pour React.createElement, il est recommandé mais pas obligatoire.",
+         "choices": [
+          {
+           "text": "Vrai",
+           "correct": false
+          },
+          {
+           "text": "Faux",
+           "correct": true
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "État et hooks",
+     "description": "useState, useEffect",
+     "lessons": [
+      {
+       "title": "useState",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "`useState` ajoute une **variable d'état** locale à un composant. Il renvoie la valeur actuelle et une fonction pour la modifier :\n\n```jsx\nimport { useState } from 'react';\n\nfunction Compteur() {\n  const [compteur, setCompteur] = useState(0);\n  return (\n    <button onClick={() => setCompteur(compteur + 1)}>\n      Cliqué {compteur} fois\n    </button>\n  );\n}\n```\n\nQuand on appelle `setCompteur`, React enregistre la nouvelle valeur et **réaffiche** le composant.\n\n## Les erreurs classiques\n\n```jsx\ncompteur = compteur + 1;          // ✗ ne déclenche aucun affichage\nsetCompteur(c => c + 1);          // ✓ quand la valeur dépend de l'ancienne\nsetPanier([...panier, article]);  // ✓ copier un tableau plutôt que le modifier\n```\n\n> Chaque composant a **son propre état** : deux `<Compteur />` affichés côte à côte comptent indépendamment.",
+       "previousContents": [
+        "useState ajoute une variable d'état locale à un composant fonctionnel.",
+        "useState ajoute une variable d'état locale à un composant fonctionnel. Il renvoie la valeur actuelle et une fonction pour la modifier :\nconst [compteur, setCompteur] = useState(0);\n\nQuand on appelle setCompteur(compteur + 1), React enregistre la nouvelle valeur et réaffiche le composant. Il ne faut jamais modifier l'état directement (compteur = compteur + 1 ne déclenche aucun affichage).\n\nLa mise à jour n'est pas immédiate : la nouvelle valeur est visible au prochain rendu. Quand la nouvelle valeur dépend de l'ancienne, on passe une fonction : setCompteur(c => c + 1).\n\nPour un objet ou un tableau, on crée une copie plutôt que de le modifier :\nsetPanier([...panier, nouvelArticle]);\n\nChaque composant a son propre état : deux <Compteur /> affichés côte à côte comptent indépendamment."
+       ]
+      },
+      {
+       "title": "useEffect",
+       "type": "TEXT",
+       "durationMinutes": 15,
+       "content": "`useEffect` **synchronise** un composant avec un système externe : un appel à une API, un minuteur, un abonnement à des événements.\n\n```jsx\nuseEffect(() => {\n  const id = setInterval(() => setSecondes(s => s + 1), 1000);\n  return () => clearInterval(id); // nettoyage\n}, []);\n```\n\n- Le premier argument s'exécute **après l'affichage**. Il peut retourner une fonction de **nettoyage**, appelée quand le composant disparaît ou avant que l'effet ne soit relancé.\n- Le second argument, le **tableau de dépendances**, indique quand relancer l'effet :\n\n| Dépendances | L'effet s'exécute… |\n|---|---|\n| `[]` | une seule fois, après le premier affichage |\n| `[id]` | à chaque changement de `id` |\n| aucun tableau | après chaque affichage |\n\n> Un effet ne sert pas à calculer une valeur à partir des props ou de l'état : calculez-la directement pendant le rendu. Réservez `useEffect` aux échanges avec l'extérieur.",
+       "previousContents": [
+        "useEffect synchronise un composant avec un système externe (API, timer, abonnement).",
+        "useEffect synchronise un composant avec un système externe : un appel à une API, un minuteur, un abonnement à des événements.\n\nuseEffect(() => {\n  const id = setInterval(() => setSecondes(s => s + 1), 1000);\n  return () => clearInterval(id);\n}, []);\n\nLe premier argument est la fonction à exécuter après l'affichage. Elle peut retourner une fonction de nettoyage, appelée quand le composant disparaît ou avant que l'effet ne soit relancé.\n\nLe second argument, le tableau de dépendances, indique quand relancer l'effet : [] une seule fois après le premier affichage, [id] à chaque changement de id, et sans tableau après chaque affichage.\n\nUn effet ne sert pas à calculer une valeur à partir des props ou de l'état : on la calcule directement pendant le rendu. On réserve useEffect aux échanges avec l'extérieur."
+       ]
+      }
+     ],
+     "quizzes": []
+    }
+   ]
+  },
+  {
    "slug": "git-et-github",
    "title": "Git et GitHub pour débuter",
    "category": "devops-cloud",
@@ -52,28 +195,40 @@
        "title": "Pourquoi utiliser Git ?",
        "type": "TEXT",
        "durationMinutes": 8,
-       "content": "Sans outil de versionnement, on finit avec des dossiers « projet-final », « projet-final-v2 », « projet-final-VRAIMENT-final ». Git résout ce problème : il enregistre l'historique complet d'un projet sous forme de commits.\n\nUn commit est une photo de l'état des fichiers à un instant donné, accompagnée d'un message qui explique ce qui a changé et pourquoi. On peut revenir à n'importe quelle photo, comparer deux versions ou retrouver qui a modifié une ligne.\n\nGit est distribué : chaque développeur possède une copie complète de l'historique sur sa machine. On peut donc travailler hors ligne, puis synchroniser son travail avec les autres.\n\nGit et GitHub sont deux choses différentes. Git est le logiciel installé sur votre ordinateur. GitHub est un site qui héberge des dépôts Git en ligne et ajoute des outils de collaboration (pull requests, revues de code, tickets). GitLab et Bitbucket sont des alternatives à GitHub.",
-       "preview": true
+       "content": "Sans outil de versionnement, on finit avec des dossiers `projet-final`, `projet-final-v2`, `projet-final-VRAIMENT-final`. **Git** résout ce problème : il enregistre l'historique complet d'un projet sous forme de **commits**.\n\n## Le commit, une photo du projet\n\nUn commit est une photo de l'état des fichiers à un instant donné, accompagnée d'un message qui explique **ce qui a changé et pourquoi**. Grâce à l'historique, on peut :\n\n- revenir à n'importe quelle version ;\n- comparer deux versions ;\n- retrouver qui a modifié une ligne, et quand.\n\n## Un outil distribué\n\nChaque développeur possède une **copie complète** de l'historique sur sa machine. On peut donc travailler hors ligne, puis synchroniser son travail avec les autres.\n\n## Git ou GitHub ?\n\n| | Git | GitHub |\n|---|---|---|\n| Nature | logiciel installé sur votre ordinateur | site web qui héberge des dépôts Git |\n| Rôle | versionner le code | partager et collaborer (pull requests, revues, tickets) |\n| Alternatives | – | GitLab, Bitbucket |",
+       "preview": true,
+       "previousContents": [
+        "Sans outil de versionnement, on finit avec des dossiers « projet-final », « projet-final-v2 », « projet-final-VRAIMENT-final ». Git résout ce problème : il enregistre l'historique complet d'un projet sous forme de commits.\n\nUn commit est une photo de l'état des fichiers à un instant donné, accompagnée d'un message qui explique ce qui a changé et pourquoi. On peut revenir à n'importe quelle photo, comparer deux versions ou retrouver qui a modifié une ligne.\n\nGit est distribué : chaque développeur possède une copie complète de l'historique sur sa machine. On peut donc travailler hors ligne, puis synchroniser son travail avec les autres.\n\nGit et GitHub sont deux choses différentes. Git est le logiciel installé sur votre ordinateur. GitHub est un site qui héberge des dépôts Git en ligne et ajoute des outils de collaboration (pull requests, revues de code, tickets). GitLab et Bitbucket sont des alternatives à GitHub."
+       ]
       },
       {
        "title": "Créer un dépôt (vidéo)",
        "type": "VIDEO",
        "durationMinutes": 1,
-       "content": "Cette courte vidéo montre la commande qui crée un dépôt : git init.\n\nÀ retenir : git init crée un dossier caché .git qui contient tout l'historique. Ne le supprimez jamais, sinon l'historique est perdu.",
-       "file": "lecon-git-init.mp4"
+       "content": "Cette courte vidéo montre la commande qui crée un dépôt :\n\n```bash\ngit init\n```\n\n> **À retenir :** `git init` crée un dossier caché `.git` qui contient tout l'historique. Ne le supprimez jamais, sinon l'historique est perdu.",
+       "file": "lecon-git-init.mp4",
+       "previousContents": [
+        "Cette courte vidéo montre la commande qui crée un dépôt : git init.\n\nÀ retenir : git init crée un dossier caché .git qui contient tout l'historique. Ne le supprimez jamais, sinon l'historique est perdu."
+       ]
       },
       {
        "title": "Le cycle add, commit",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Dans Git, un fichier passe par trois zones.\n\nLe répertoire de travail : les fichiers tels que vous les modifiez dans votre éditeur.\n\nLa zone de préparation (staging area) : les modifications que vous avez choisies pour le prochain commit. On y ajoute des fichiers avec git add.\n\nL'historique : les commits enregistrés. On crée un commit avec git commit -m \"message\".\n\nLe cycle quotidien est donc : modifier des fichiers, vérifier avec git status, préparer avec git add, enregistrer avec git commit.\n\nExemple :\ngit status\ngit add index.html\ngit commit -m \"Ajoute la page d'accueil\"\n\nLa commande git log --oneline affiche l'historique, un commit par ligne. git diff montre les modifications pas encore préparées.\n\nUn bon message de commit est court, au présent, et explique l'intention : « Corrige le calcul de la TVA » plutôt que « modifs ». De petits commits fréquents sont plus faciles à relire et à annuler qu'un énorme commit en fin de journée."
+       "content": "Dans Git, une modification passe par **trois zones** :\n\n1. **Le répertoire de travail** : les fichiers tels que vous les modifiez dans votre éditeur.\n2. **La zone de préparation** (*staging area*) : les modifications choisies pour le prochain commit, ajoutées avec `git add`.\n3. **L'historique** : les commits enregistrés avec `git commit`.\n\n## Le cycle quotidien\n\nModifier, vérifier, préparer, enregistrer :\n\n```bash\ngit status                               # qu'est-ce qui a changé ?\ngit add index.html                       # préparer un fichier\ngit commit -m \"Ajoute la page d'accueil\" # enregistrer\n```\n\nDeux commandes pour s'y retrouver :\n\n- `git log --oneline` affiche l'historique, un commit par ligne ;\n- `git diff` montre les modifications pas encore préparées.\n\n## Écrire un bon message\n\nUn bon message est court, au présent, et explique l'**intention** :\n\n| À éviter | Mieux |\n|---|---|\n| `modifs` | `Corrige le calcul de la TVA` |\n| `wip` | `Ajoute le formulaire de connexion` |\n\n> De petits commits fréquents sont plus faciles à relire et à annuler qu'un énorme commit en fin de journée.",
+       "previousContents": [
+        "Dans Git, un fichier passe par trois zones.\n\nLe répertoire de travail : les fichiers tels que vous les modifiez dans votre éditeur.\n\nLa zone de préparation (staging area) : les modifications que vous avez choisies pour le prochain commit. On y ajoute des fichiers avec git add.\n\nL'historique : les commits enregistrés. On crée un commit avec git commit -m \"message\".\n\nLe cycle quotidien est donc : modifier des fichiers, vérifier avec git status, préparer avec git add, enregistrer avec git commit.\n\nExemple :\ngit status\ngit add index.html\ngit commit -m \"Ajoute la page d'accueil\"\n\nLa commande git log --oneline affiche l'historique, un commit par ligne. git diff montre les modifications pas encore préparées.\n\nUn bon message de commit est court, au présent, et explique l'intention : « Corrige le calcul de la TVA » plutôt que « modifs ». De petits commits fréquents sont plus faciles à relire et à annuler qu'un énorme commit en fin de journée."
+       ]
       },
       {
        "title": "Aide-mémoire des commandes (PDF)",
        "type": "DOCUMENT",
        "durationMinutes": 10,
-       "content": "Gardez ce document sous la main pendant vos premiers jours avec Git. Il récapitule les commandes de base et le cycle de travail.",
-       "file": "commandes-git.pdf"
+       "content": "Gardez ce document sous la main pendant vos premiers jours avec Git : il récapitule **les commandes de base** et **le cycle de travail**.\n\n> Astuce : posez vos questions sur ce document au **tuteur IA**, il en connaît le contenu.",
+       "file": "commandes-git.pdf",
+       "previousContents": [
+        "Gardez ce document sous la main pendant vos premiers jours avec Git. Il récapitule les commandes de base et le cycle de travail."
+       ]
       }
      ],
      "quizzes": [
@@ -183,13 +338,19 @@
        "title": "Travailler avec des branches",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Une branche est une ligne de développement indépendante. Elle permet de travailler sur une fonctionnalité sans toucher à la version stable du projet, qui reste sur la branche principale (main).\n\nCréer une branche et s'y placer : git switch -c ajout-panier\nRevenir sur main : git switch main\nLister les branches : git branch\n\nQuand la fonctionnalité est terminée, on la fusionne dans main : depuis main, git merge ajout-panier.\n\nSi les deux branches ont modifié les mêmes lignes, Git ne peut pas choisir à votre place : c'est un conflit. Git marque les lignes concernées avec <<<<<<<, ======= et >>>>>>>. On choisit la bonne version, on supprime les marqueurs, puis on termine avec git add et git commit.\n\nBonne pratique : une branche par fonctionnalité ou par correction, avec un nom explicite (feature/connexion, fix/calcul-tva)."
+       "content": "Une **branche** est une ligne de développement indépendante. Elle permet de travailler sur une fonctionnalité sans toucher à la version stable, qui reste sur la branche principale `main`.\n\n## Les commandes\n\n```bash\ngit switch -c ajout-panier   # créer une branche et s'y placer\ngit switch main              # revenir sur main\ngit branch                   # lister les branches\n```\n\nQuand la fonctionnalité est terminée, on la **fusionne** dans `main` :\n\n```bash\ngit switch main\ngit merge ajout-panier\n```\n\n## Les conflits\n\nSi les deux branches ont modifié les mêmes lignes, Git ne peut pas choisir à votre place : c'est un **conflit**. Git marque les lignes concernées :\n\n```text\n<<<<<<< HEAD\nprix = 10\n=======\nprix = 12\n>>>>>>> ajout-panier\n```\n\nPour le résoudre : choisir la bonne version, **supprimer les marqueurs**, puis terminer avec `git add` et `git commit`.\n\n> **Bonne pratique :** une branche par fonctionnalité ou par correction, avec un nom explicite : `feature/connexion`, `fix/calcul-tva`.",
+       "previousContents": [
+        "Une branche est une ligne de développement indépendante. Elle permet de travailler sur une fonctionnalité sans toucher à la version stable du projet, qui reste sur la branche principale (main).\n\nCréer une branche et s'y placer : git switch -c ajout-panier\nRevenir sur main : git switch main\nLister les branches : git branch\n\nQuand la fonctionnalité est terminée, on la fusionne dans main : depuis main, git merge ajout-panier.\n\nSi les deux branches ont modifié les mêmes lignes, Git ne peut pas choisir à votre place : c'est un conflit. Git marque les lignes concernées avec <<<<<<<, ======= et >>>>>>>. On choisit la bonne version, on supprime les marqueurs, puis on termine avec git add et git commit.\n\nBonne pratique : une branche par fonctionnalité ou par correction, avec un nom explicite (feature/connexion, fix/calcul-tva)."
+       ]
       },
       {
        "title": "Publier sur GitHub",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Pour partager un dépôt, on le relie à un dépôt distant (remote), par exemple sur GitHub.\n\nRelier le dépôt local : git remote add origin https://github.com/votre-compte/mon-projet.git\nEnvoyer une branche : git push -u origin main\nRécupérer le travail des autres : git pull\n\ngit clone URL copie un dépôt distant complet sur votre machine.\n\nSur GitHub, on ne fusionne généralement pas directement dans main. On pousse sa branche, puis on ouvre une pull request : une demande de fusion que les collègues relisent et commentent. Les tests automatiques (intégration continue) peuvent s'exécuter sur chaque pull request. Une fois approuvée, la pull request est fusionnée.\n\nNe publiez jamais de mots de passe ou de clés d'API : ajoutez les fichiers sensibles (.env par exemple) au fichier .gitignore pour que Git les ignore."
+       "content": "Pour partager un dépôt, on le relie à un **dépôt distant** (*remote*), par exemple sur GitHub.\n\n```bash\ngit remote add origin https://github.com/votre-compte/mon-projet.git  # relier\ngit push -u origin main                                               # envoyer\ngit pull                                                              # récupérer le travail des autres\ngit clone https://github.com/votre-compte/mon-projet.git              # copier un dépôt existant\n```\n\n## La pull request\n\nSur GitHub, on ne fusionne généralement pas directement dans `main` :\n\n1. on pousse sa branche ;\n2. on ouvre une **pull request**, une demande de fusion ;\n3. les collègues la relisent et la commentent, et les **tests automatiques** s'exécutent ;\n4. une fois approuvée, elle est fusionnée.\n\n> **Attention :** ne publiez jamais de mots de passe ou de clés d'API. Ajoutez les fichiers sensibles (comme `.env`) au fichier `.gitignore` pour que Git les ignore.",
+       "previousContents": [
+        "Pour partager un dépôt, on le relie à un dépôt distant (remote), par exemple sur GitHub.\n\nRelier le dépôt local : git remote add origin https://github.com/votre-compte/mon-projet.git\nEnvoyer une branche : git push -u origin main\nRécupérer le travail des autres : git pull\n\ngit clone URL copie un dépôt distant complet sur votre machine.\n\nSur GitHub, on ne fusionne généralement pas directement dans main. On pousse sa branche, puis on ouvre une pull request : une demande de fusion que les collègues relisent et commentent. Les tests automatiques (intégration continue) peuvent s'exécuter sur chaque pull request. Une fois approuvée, la pull request est fusionnée.\n\nNe publiez jamais de mots de passe ou de clés d'API : ajoutez les fichiers sensibles (.env par exemple) au fichier .gitignore pour que Git les ignore."
+       ]
       }
      ],
      "quizzes": [
@@ -288,14 +449,20 @@
        "title": "Variables et types",
        "type": "TEXT",
        "durationMinutes": 12,
-       "content": "Une variable est un nom associé à une valeur. En Python, on la crée simplement en lui donnant une valeur :\nprix = 19.90\nquantite = 3\nproduit = \"Cahier\"\n\nPython devine le type : prix est un nombre décimal (float), quantite un entier (int), produit une chaîne de caractères (str). La fonction type(prix) affiche le type d'une valeur.\n\nOn peut calculer avec les variables : total = prix * quantite donne 59.7.\n\nAttention aux types : \"3\" (texte) n'est pas 3 (nombre). \"3\" + \"3\" donne \"33\", alors que 3 + 3 donne 6. Pour convertir, on utilise int(\"3\") ou float(\"19.90\").\n\nLes booléens (bool) valent True ou False et servent dans les conditions :\nif total > 50:\n    print(\"Livraison gratuite\")",
-       "preview": true
+       "content": "Une **variable** est un nom associé à une valeur. En Python, on la crée simplement en lui donnant une valeur :\n\n```python\nprix = 19.90       # nombre décimal (float)\nquantite = 3       # entier (int)\nproduit = \"Cahier\" # chaîne de caractères (str)\n```\n\nPython devine le type tout seul ; `type(prix)` l'affiche. On calcule directement avec les variables :\n\n```python\ntotal = prix * quantite  # 59.7\n```\n\n## Attention aux types\n\n`\"3\"` (du texte) n'est pas `3` (un nombre) :\n\n```python\n\"3\" + \"3\"   # \"33\" : les textes sont mis bout à bout\n3 + 3       # 6\nint(\"3\")    # convertit le texte en entier\n```\n\n## Les booléens\n\nUn booléen (`bool`) vaut `True` ou `False` et sert dans les conditions :\n\n```python\nif total > 50:\n    print(\"Livraison gratuite\")\n```",
+       "preview": true,
+       "previousContents": [
+        "Une variable est un nom associé à une valeur. En Python, on la crée simplement en lui donnant une valeur :\nprix = 19.90\nquantite = 3\nproduit = \"Cahier\"\n\nPython devine le type : prix est un nombre décimal (float), quantite un entier (int), produit une chaîne de caractères (str). La fonction type(prix) affiche le type d'une valeur.\n\nOn peut calculer avec les variables : total = prix * quantite donne 59.7.\n\nAttention aux types : \"3\" (texte) n'est pas 3 (nombre). \"3\" + \"3\" donne \"33\", alors que 3 + 3 donne 6. Pour convertir, on utilise int(\"3\") ou float(\"19.90\").\n\nLes booléens (bool) valent True ou False et servent dans les conditions :\nif total > 50:\n    print(\"Livraison gratuite\")"
+       ]
       },
       {
        "title": "Listes, dictionnaires et boucles",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Une liste contient plusieurs valeurs dans un ordre : ventes = [120, 85, 240, 60]. On accède au premier élément avec ventes[0] (les indices commencent à 0). len(ventes) donne le nombre d'éléments, sum(ventes) leur somme.\n\nUn dictionnaire associe des clés à des valeurs : stock = {\"cahier\": 40, \"stylo\": 120}. On lit une valeur avec stock[\"stylo\"].\n\nUne boucle for parcourt une liste :\nfor montant in ventes:\n    print(montant * 1.2)\n\nUne fonction regroupe des instructions réutilisables :\ndef prix_ttc(prix_ht, taux=0.2):\n    return prix_ht * (1 + taux)\n\nprix_ttc(100) renvoie 120.0. Le paramètre taux a une valeur par défaut : on peut l'omettre."
+       "content": "## Les listes\n\nUne **liste** contient plusieurs valeurs dans un ordre :\n\n```python\nventes = [120, 85, 240, 60]\nventes[0]     # 120 : les indices commencent à 0\nlen(ventes)   # 4 éléments\nsum(ventes)   # 505\n```\n\n## Les dictionnaires\n\nUn **dictionnaire** associe des clés à des valeurs :\n\n```python\nstock = {\"cahier\": 40, \"stylo\": 120}\nstock[\"stylo\"]  # 120\n```\n\n## Les boucles\n\nUne boucle `for` parcourt une liste :\n\n```python\nfor montant in ventes:\n    print(montant * 1.2)\n```\n\n## Les fonctions\n\nUne **fonction** regroupe des instructions réutilisables. Ici, `taux` a une valeur par défaut, on peut donc l'omettre :\n\n```python\ndef prix_ttc(prix_ht, taux=0.2):\n    return prix_ht * (1 + taux)\n\nprix_ttc(100)        # 120.0\nprix_ttc(100, 0.1)   # 110.0\n```",
+       "previousContents": [
+        "Une liste contient plusieurs valeurs dans un ordre : ventes = [120, 85, 240, 60]. On accède au premier élément avec ventes[0] (les indices commencent à 0). len(ventes) donne le nombre d'éléments, sum(ventes) leur somme.\n\nUn dictionnaire associe des clés à des valeurs : stock = {\"cahier\": 40, \"stylo\": 120}. On lit une valeur avec stock[\"stylo\"].\n\nUne boucle for parcourt une liste :\nfor montant in ventes:\n    print(montant * 1.2)\n\nUne fonction regroupe des instructions réutilisables :\ndef prix_ttc(prix_ht, taux=0.2):\n    return prix_ht * (1 + taux)\n\nprix_ttc(100) renvoie 120.0. Le paramètre taux a une valeur par défaut : on peut l'omettre."
+       ]
       }
      ],
      "quizzes": [
@@ -389,19 +556,28 @@
        "title": "Charger un fichier avec pandas",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "pandas est la bibliothèque de référence pour manipuler des tableaux de données en Python. Elle s'importe ainsi : import pandas as pd.\n\nUn DataFrame est un tableau avec des lignes et des colonnes nommées, comme une feuille de calcul. On le crée souvent à partir d'un fichier CSV :\ndf = pd.read_csv(\"ventes.csv\")\n\nPremières commandes pour découvrir les données :\ndf.head() affiche les 5 premières lignes ;\ndf.shape donne le nombre de lignes et de colonnes ;\ndf.info() liste les colonnes, leur type et le nombre de valeurs non vides ;\ndf.describe() calcule des statistiques (moyenne, minimum, maximum…) sur les colonnes numériques.\n\nOn sélectionne une colonne avec df[\"montant\"], et on filtre des lignes avec une condition : df[df[\"montant\"] > 100] garde les ventes de plus de 100 €."
+       "content": "**pandas** est la bibliothèque de référence pour manipuler des tableaux de données en Python. Son objet central est le **DataFrame** : un tableau avec des lignes et des colonnes nommées, comme une feuille de calcul.\n\n```python\nimport pandas as pd\n\ndf = pd.read_csv(\"ventes.csv\")\n```\n\n## Découvrir les données\n\n| Commande | Ce qu'elle montre |\n|---|---|\n| `df.head()` | les 5 premières lignes |\n| `df.shape` | le nombre de lignes et de colonnes |\n| `df.info()` | les colonnes, leur type, les valeurs non vides |\n| `df.describe()` | moyenne, minimum, maximum… des colonnes numériques |\n\n## Sélectionner et filtrer\n\n```python\ndf[\"montant\"]                 # une colonne\ndf[df[\"montant\"] > 100]       # les ventes de plus de 100 €\ndf[[\"date\", \"montant\"]]       # plusieurs colonnes\n```",
+       "previousContents": [
+        "pandas est la bibliothèque de référence pour manipuler des tableaux de données en Python. Elle s'importe ainsi : import pandas as pd.\n\nUn DataFrame est un tableau avec des lignes et des colonnes nommées, comme une feuille de calcul. On le crée souvent à partir d'un fichier CSV :\ndf = pd.read_csv(\"ventes.csv\")\n\nPremières commandes pour découvrir les données :\ndf.head() affiche les 5 premières lignes ;\ndf.shape donne le nombre de lignes et de colonnes ;\ndf.info() liste les colonnes, leur type et le nombre de valeurs non vides ;\ndf.describe() calcule des statistiques (moyenne, minimum, maximum…) sur les colonnes numériques.\n\nOn sélectionne une colonne avec df[\"montant\"], et on filtre des lignes avec une condition : df[df[\"montant\"] > 100] garde les ventes de plus de 100 €."
+       ]
       },
       {
        "title": "Nettoyer les données",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Les données réelles sont rarement propres. Avant toute analyse, on vérifie trois problèmes fréquents.\n\nLes valeurs manquantes : df.isna().sum() compte les cases vides par colonne. On peut supprimer les lignes concernées avec df.dropna(), ou remplacer les vides avec df[\"remise\"].fillna(0).\n\nLes doublons : df.duplicated().sum() les compte, df.drop_duplicates() les supprime.\n\nLes mauvais types : une date lue comme du texte se convertit avec pd.to_datetime(df[\"date\"]) ; un nombre écrit avec une virgule (« 12,5 ») doit être converti en 12.5.\n\nRègle d'or : ne modifiez jamais le fichier d'origine. Gardez-le intact et faites le nettoyage dans le code, pour pouvoir le refaire et l'expliquer."
+       "content": "Les données réelles sont rarement propres. Avant toute analyse, vérifiez **trois problèmes fréquents**.\n\n## 1. Les valeurs manquantes\n\n```python\ndf.isna().sum()                  # nombre de cases vides par colonne\ndf = df.dropna()                 # supprimer les lignes incomplètes\ndf[\"remise\"] = df[\"remise\"].fillna(0)  # ou remplacer les vides\n```\n\n## 2. Les doublons\n\n```python\ndf.duplicated().sum()   # combien de lignes en double ?\ndf = df.drop_duplicates()\n```\n\n## 3. Les mauvais types\n\n```python\ndf[\"date\"] = pd.to_datetime(df[\"date\"])  # texte -> date\n```\n\nUn nombre écrit avec une virgule (« 12,5 ») est lu comme du texte : il faut le convertir en `12.5`.\n\n> **Règle d'or :** ne modifiez jamais le fichier d'origine. Faites le nettoyage dans le code, pour pouvoir le refaire et l'expliquer.",
+       "previousContents": [
+        "Les données réelles sont rarement propres. Avant toute analyse, on vérifie trois problèmes fréquents.\n\nLes valeurs manquantes : df.isna().sum() compte les cases vides par colonne. On peut supprimer les lignes concernées avec df.dropna(), ou remplacer les vides avec df[\"remise\"].fillna(0).\n\nLes doublons : df.duplicated().sum() les compte, df.drop_duplicates() les supprime.\n\nLes mauvais types : une date lue comme du texte se convertit avec pd.to_datetime(df[\"date\"]) ; un nombre écrit avec une virgule (« 12,5 ») doit être converti en 12.5.\n\nRègle d'or : ne modifiez jamais le fichier d'origine. Gardez-le intact et faites le nettoyage dans le code, pour pouvoir le refaire et l'expliquer."
+       ]
       },
       {
        "title": "Regrouper et résumer",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "La plupart des questions d'analyse se résument à « combien par … ? ». La méthode groupby y répond.\n\nChiffre d'affaires par catégorie :\ndf.groupby(\"categorie\")[\"montant\"].sum()\n\nPanier moyen par mois :\ndf[\"mois\"] = df[\"date\"].dt.month\ndf.groupby(\"mois\")[\"montant\"].mean()\n\nOn trie le résultat avec sort_values(ascending=False) pour voir d'abord les plus grandes valeurs.\n\nPour plusieurs statistiques à la fois : df.groupby(\"categorie\")[\"montant\"].agg([\"sum\", \"mean\", \"count\"]).\n\nEnfin, un graphique rend le résultat lisible : df.groupby(\"mois\")[\"montant\"].sum().plot(kind=\"bar\") trace un diagramme en barres (avec la bibliothèque matplotlib)."
+       "content": "La plupart des questions d'analyse se résument à **« combien par… ? »**. La méthode `groupby` y répond.\n\n```python\n# Chiffre d'affaires par catégorie, du plus grand au plus petit\ndf.groupby(\"categorie\")[\"montant\"].sum().sort_values(ascending=False)\n\n# Panier moyen par mois\ndf[\"mois\"] = df[\"date\"].dt.month\ndf.groupby(\"mois\")[\"montant\"].mean()\n```\n\n## Plusieurs statistiques à la fois\n\n```python\ndf.groupby(\"categorie\")[\"montant\"].agg([\"sum\", \"mean\", \"count\"])\n```\n\n## Visualiser\n\nUn graphique rend le résultat lisible en une seconde (bibliothèque *matplotlib*) :\n\n```python\ndf.groupby(\"mois\")[\"montant\"].sum().plot(kind=\"bar\")\n```",
+       "previousContents": [
+        "La plupart des questions d'analyse se résument à « combien par … ? ». La méthode groupby y répond.\n\nChiffre d'affaires par catégorie :\ndf.groupby(\"categorie\")[\"montant\"].sum()\n\nPanier moyen par mois :\ndf[\"mois\"] = df[\"date\"].dt.month\ndf.groupby(\"mois\")[\"montant\"].mean()\n\nOn trie le résultat avec sort_values(ascending=False) pour voir d'abord les plus grandes valeurs.\n\nPour plusieurs statistiques à la fois : df.groupby(\"categorie\")[\"montant\"].agg([\"sum\", \"mean\", \"count\"]).\n\nEnfin, un graphique rend le résultat lisible : df.groupby(\"mois\")[\"montant\"].sum().plot(kind=\"bar\") trace un diagramme en barres (avec la bibliothèque matplotlib)."
+       ]
       }
      ],
      "quizzes": [
@@ -524,14 +700,20 @@
        "title": "Qu'est-ce que l'IA ?",
        "type": "TEXT",
        "durationMinutes": 10,
-       "content": "L'intelligence artificielle désigne les programmes capables d'accomplir des tâches qui semblaient demander de l'intelligence humaine : reconnaître une image, traduire un texte, recommander un film.\n\nIl existe deux grandes approches. Les systèmes à règles suivent des instructions écrites par des humains (« si le message contient tel mot, c'est un spam »). L'apprentissage automatique (machine learning), aujourd'hui dominant, fait l'inverse : on donne au programme de nombreux exemples, et il en déduit lui-même les règles.\n\nL'apprentissage profond (deep learning) est une branche de l'apprentissage automatique qui utilise des réseaux de neurones à de nombreuses couches. C'est lui qui permet la reconnaissance d'images et les modèles de langage actuels.\n\nUne IA actuelle est spécialisée : elle excelle dans ce pour quoi elle a été entraînée, mais ne « comprend » pas le monde comme un humain.",
-       "preview": true
+       "content": "L'**intelligence artificielle** désigne les programmes capables d'accomplir des tâches qui semblaient demander de l'intelligence humaine : reconnaître une image, traduire un texte, recommander un film.\n\n## Deux grandes approches\n\n| | Systèmes à règles | Apprentissage automatique |\n|---|---|---|\n| Principe | des humains écrivent les règles | le programme déduit les règles d'exemples |\n| Exemple | « si le message contient tel mot, c'est un spam » | on montre 10 000 e-mails étiquetés |\n| Aujourd'hui | cas simples et bien définis | approche dominante |\n\nL'**apprentissage profond** (*deep learning*) est une branche de l'apprentissage automatique qui utilise des **réseaux de neurones** à nombreuses couches. C'est lui qui permet la reconnaissance d'images et les modèles de langage actuels.\n\n> Une IA actuelle est **spécialisée** : elle excelle dans ce pour quoi elle a été entraînée, mais ne « comprend » pas le monde comme un humain.",
+       "preview": true,
+       "previousContents": [
+        "L'intelligence artificielle désigne les programmes capables d'accomplir des tâches qui semblaient demander de l'intelligence humaine : reconnaître une image, traduire un texte, recommander un film.\n\nIl existe deux grandes approches. Les systèmes à règles suivent des instructions écrites par des humains (« si le message contient tel mot, c'est un spam »). L'apprentissage automatique (machine learning), aujourd'hui dominant, fait l'inverse : on donne au programme de nombreux exemples, et il en déduit lui-même les règles.\n\nL'apprentissage profond (deep learning) est une branche de l'apprentissage automatique qui utilise des réseaux de neurones à de nombreuses couches. C'est lui qui permet la reconnaissance d'images et les modèles de langage actuels.\n\nUne IA actuelle est spécialisée : elle excelle dans ce pour quoi elle a été entraînée, mais ne « comprend » pas le monde comme un humain."
+       ]
       },
       {
        "title": "Comment une machine apprend",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Prenons un exemple : prédire si un e-mail est un spam.\n\n1. Les données : on rassemble des milliers d'e-mails, chacun étiqueté « spam » ou « normal ». C'est l'apprentissage supervisé : les exemples portent la bonne réponse.\n\n2. L'entraînement : le modèle fait une prédiction pour chaque exemple, on mesure son erreur, puis on ajuste ses paramètres pour réduire cette erreur. On répète des milliers de fois.\n\n3. L'évaluation : on teste le modèle sur des e-mails qu'il n'a jamais vus (le jeu de test). C'est le seul moyen de savoir s'il généralise.\n\nLe piège principal est le surapprentissage : un modèle qui apprend ses exemples par cœur obtient un score parfait à l'entraînement mais échoue sur de nouvelles données, comme un élève qui récite sans comprendre.\n\nIl existe aussi l'apprentissage non supervisé, sans étiquettes, qui cherche des groupes ou des structures dans les données (par exemple regrouper des clients aux comportements proches)."
+       "content": "Prenons un exemple : **prédire si un e-mail est un spam**.\n\n1. **Les données** : on rassemble des milliers d'e-mails, chacun étiqueté « spam » ou « normal ». C'est l'**apprentissage supervisé** : les exemples portent la bonne réponse.\n2. **L'entraînement** : le modèle fait une prédiction pour chaque exemple, on mesure son erreur, puis on ajuste ses paramètres pour la réduire. On répète des milliers de fois.\n3. **L'évaluation** : on teste le modèle sur des e-mails qu'il **n'a jamais vus** (le jeu de test). C'est le seul moyen de savoir s'il généralise.\n\n## Le piège : le surapprentissage\n\nUn modèle qui apprend ses exemples par cœur obtient un score parfait à l'entraînement mais échoue sur de nouvelles données, comme un élève qui récite sans comprendre.\n\n## Sans étiquettes\n\nL'**apprentissage non supervisé** cherche des groupes ou des structures dans des données non étiquetées, par exemple pour regrouper des clients aux comportements proches.",
+       "previousContents": [
+        "Prenons un exemple : prédire si un e-mail est un spam.\n\n1. Les données : on rassemble des milliers d'e-mails, chacun étiqueté « spam » ou « normal ». C'est l'apprentissage supervisé : les exemples portent la bonne réponse.\n\n2. L'entraînement : le modèle fait une prédiction pour chaque exemple, on mesure son erreur, puis on ajuste ses paramètres pour réduire cette erreur. On répète des milliers de fois.\n\n3. L'évaluation : on teste le modèle sur des e-mails qu'il n'a jamais vus (le jeu de test). C'est le seul moyen de savoir s'il généralise.\n\nLe piège principal est le surapprentissage : un modèle qui apprend ses exemples par cœur obtient un score parfait à l'entraînement mais échoue sur de nouvelles données, comme un élève qui récite sans comprendre.\n\nIl existe aussi l'apprentissage non supervisé, sans étiquettes, qui cherche des groupes ou des structures dans les données (par exemple regrouper des clients aux comportements proches)."
+       ]
       }
      ],
      "quizzes": [
@@ -617,13 +799,19 @@
        "title": "Comment fonctionne un modèle de langage",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Un grand modèle de langage (LLM) est un réseau de neurones entraîné sur d'immenses quantités de textes. Sa tâche de base est simple : prédire le morceau de texte suivant (un « token », souvent un bout de mot) à partir de ce qui précède.\n\nEn répétant cette prédiction, il écrit des phrases entières. Comme il a vu énormément d'exemples, il a appris la grammaire, beaucoup de faits et des façons de raisonner.\n\nLes modèles utilisés dans les assistants sont ensuite affinés pour suivre des instructions et répondre de manière utile et sûre.\n\nLe contexte est la quantité de texte que le modèle peut prendre en compte à la fois : votre question, l'historique de la conversation et les documents fournis. Un tuteur IA comme celui de cette plateforme reçoit le contenu du cours dans son contexte, ce qui lui permet de répondre à partir du cours plutôt que de mémoire.\n\nUn petit modèle (quelques milliards de paramètres) peut tourner sur un ordinateur personnel ; les plus grands tournent dans des centres de données."
+       "content": "Un **grand modèle de langage** (*LLM*) est un réseau de neurones entraîné sur d'immenses quantités de textes. Sa tâche de base est simple : **prédire le morceau de texte suivant** (un *token*, souvent un bout de mot) à partir de ce qui précède.\n\nEn répétant cette prédiction, il écrit des phrases entières. Comme il a vu énormément d'exemples, il a appris la grammaire, beaucoup de faits et des façons de raisonner. Les modèles des assistants sont ensuite **affinés** pour suivre des instructions et répondre de façon utile et sûre.\n\n## Le contexte\n\nLe **contexte** est le texte que le modèle prend en compte à la fois : votre question, l'historique de la conversation et les documents fournis.\n\n> C'est ainsi que fonctionne le **tuteur IA** de cette plateforme : il reçoit le contenu du cours dans son contexte, et répond à partir du cours plutôt que de mémoire.\n\n## Petits et grands modèles\n\n| | Petit modèle | Grand modèle |\n|---|---|---|\n| Taille | quelques milliards de paramètres | des centaines de milliards |\n| Où il tourne | un ordinateur personnel | un centre de données |\n| Points forts | gratuit, privé, hors ligne | qualité des réponses |",
+       "previousContents": [
+        "Un grand modèle de langage (LLM) est un réseau de neurones entraîné sur d'immenses quantités de textes. Sa tâche de base est simple : prédire le morceau de texte suivant (un « token », souvent un bout de mot) à partir de ce qui précède.\n\nEn répétant cette prédiction, il écrit des phrases entières. Comme il a vu énormément d'exemples, il a appris la grammaire, beaucoup de faits et des façons de raisonner.\n\nLes modèles utilisés dans les assistants sont ensuite affinés pour suivre des instructions et répondre de manière utile et sûre.\n\nLe contexte est la quantité de texte que le modèle peut prendre en compte à la fois : votre question, l'historique de la conversation et les documents fournis. Un tuteur IA comme celui de cette plateforme reçoit le contenu du cours dans son contexte, ce qui lui permet de répondre à partir du cours plutôt que de mémoire.\n\nUn petit modèle (quelques milliards de paramètres) peut tourner sur un ordinateur personnel ; les plus grands tournent dans des centres de données."
+       ]
       },
       {
        "title": "Limites et bon usage",
        "type": "TEXT",
        "durationMinutes": 12,
-       "content": "Un modèle de langage peut se tromper avec assurance. Comme il produit le texte le plus probable, il peut inventer une référence, un chiffre ou une citation : on parle d'hallucination. Vérifiez toujours les informations importantes auprès d'une source fiable.\n\nIl reproduit aussi les biais présents dans ses données d'entraînement, et ses connaissances s'arrêtent à une date donnée.\n\nQuelques règles de bon usage :\n- donner du contexte et une consigne précise ;\n- demander des explications, des exemples ou une reformulation plutôt qu'une réponse à recopier ;\n- ne pas lui confier de données personnelles ou confidentielles sans savoir où elles vont ;\n- garder son esprit critique : l'IA est un assistant, pas une autorité.\n\nPour apprendre, l'IA est la plus utile quand elle vous fait réfléchir : demandez-lui de vous poser des questions, de vérifier votre raisonnement, ou d'expliquer autrement une notion difficile."
+       "content": "## Les limites\n\n- **Les hallucinations** : comme il produit le texte le plus probable, un modèle peut inventer une référence, un chiffre ou une citation, avec assurance.\n- **Les biais** : il reproduit ceux de ses données d'entraînement.\n- **La date** : ses connaissances s'arrêtent à la fin de son entraînement.\n\n> Vérifiez toujours les informations importantes auprès d'une source fiable.\n\n## Le bon usage\n\n- donner du **contexte** et une consigne précise ;\n- demander des **explications**, des exemples ou une reformulation plutôt qu'une réponse à recopier ;\n- ne pas confier de **données personnelles** ou confidentielles sans savoir où elles vont ;\n- garder son **esprit critique** : l'IA est un assistant, pas une autorité.\n\n## Pour apprendre\n\nL'IA est la plus utile quand elle vous fait réfléchir. Essayez avec le tuteur :\n\n- « Pose-moi une question pour vérifier que j'ai compris. »\n- « Explique-moi autrement, avec un exemple de la vie courante. »\n- « Voici mon raisonnement, où est l'erreur ? »",
+       "previousContents": [
+        "Un modèle de langage peut se tromper avec assurance. Comme il produit le texte le plus probable, il peut inventer une référence, un chiffre ou une citation : on parle d'hallucination. Vérifiez toujours les informations importantes auprès d'une source fiable.\n\nIl reproduit aussi les biais présents dans ses données d'entraînement, et ses connaissances s'arrêtent à une date donnée.\n\nQuelques règles de bon usage :\n- donner du contexte et une consigne précise ;\n- demander des explications, des exemples ou une reformulation plutôt qu'une réponse à recopier ;\n- ne pas lui confier de données personnelles ou confidentielles sans savoir où elles vont ;\n- garder son esprit critique : l'IA est un assistant, pas une autorité.\n\nPour apprendre, l'IA est la plus utile quand elle vous fait réfléchir : demandez-lui de vous poser des questions, de vérifier votre raisonnement, ou d'expliquer autrement une notion difficile."
+       ]
       }
      ],
      "quizzes": [
@@ -721,14 +909,20 @@
        "title": "Tables et requête SELECT",
        "type": "TEXT",
        "durationMinutes": 12,
-       "content": "Une base de données relationnelle range les données dans des tables. Chaque table a des colonnes (nom, type) et des lignes (les enregistrements). Une clé primaire identifie chaque ligne de façon unique, souvent une colonne id.\n\nLa requête de base est SELECT :\nSELECT nom, ville FROM clients;\n\nSELECT * sélectionne toutes les colonnes, pratique pour explorer mais à éviter dans une application (on ne charge que ce dont on a besoin).\n\nOn peut calculer et renommer :\nSELECT nom, prix * 1.2 AS prix_ttc FROM produits;\n\nLe point-virgule termine la requête. Les mots-clés SQL ne sont pas sensibles à la casse, mais on les écrit souvent en majuscules par lisibilité.",
-       "preview": true
+       "content": "Une **base de données relationnelle** range les données dans des **tables**. Chaque table a des colonnes (un nom, un type) et des lignes (les enregistrements). Une **clé primaire**, souvent `id`, identifie chaque ligne de façon unique.\n\nExemple, la table `clients` :\n\n| id | nom | ville |\n|---|---|---|\n| 1 | Ben Salah | Tunis |\n| 2 | Gharbi | Sfax |\n\n## La requête SELECT\n\n```sql\nSELECT nom, ville FROM clients;\n```\n\n`SELECT *` sélectionne toutes les colonnes : pratique pour explorer, mais à éviter dans une application, où l'on ne charge que ce dont on a besoin.\n\nOn peut aussi calculer et renommer une colonne :\n\n```sql\nSELECT nom, prix * 1.2 AS prix_ttc\nFROM produits;\n```\n\n> Les mots-clés SQL ne sont pas sensibles à la casse, mais on les écrit en majuscules par lisibilité. Le point-virgule termine la requête.",
+       "preview": true,
+       "previousContents": [
+        "Une base de données relationnelle range les données dans des tables. Chaque table a des colonnes (nom, type) et des lignes (les enregistrements). Une clé primaire identifie chaque ligne de façon unique, souvent une colonne id.\n\nLa requête de base est SELECT :\nSELECT nom, ville FROM clients;\n\nSELECT * sélectionne toutes les colonnes, pratique pour explorer mais à éviter dans une application (on ne charge que ce dont on a besoin).\n\nOn peut calculer et renommer :\nSELECT nom, prix * 1.2 AS prix_ttc FROM produits;\n\nLe point-virgule termine la requête. Les mots-clés SQL ne sont pas sensibles à la casse, mais on les écrit souvent en majuscules par lisibilité."
+       ]
       },
       {
        "title": "Filtrer et trier",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "WHERE garde les lignes qui respectent une condition :\nSELECT * FROM commandes WHERE montant > 100;\n\nOn combine les conditions avec AND et OR, et on utilise :\n- IN pour une liste : WHERE ville IN ('Tunis', 'Sfax')\n- BETWEEN pour un intervalle : WHERE montant BETWEEN 50 AND 100\n- LIKE pour un motif : WHERE nom LIKE 'Ben%' (% remplace n'importe quelle suite de caractères)\n- IS NULL pour une valeur absente : WHERE telephone IS NULL (et non = NULL, qui ne fonctionne pas)\n\nORDER BY trie le résultat : ORDER BY montant DESC pour du plus grand au plus petit. LIMIT 10 ne garde que les 10 premières lignes.\n\nExemple : les 5 plus grosses commandes de 2026 :\nSELECT id, montant FROM commandes\nWHERE date_commande >= '2026-01-01'\nORDER BY montant DESC\nLIMIT 5;"
+       "content": "## WHERE : garder certaines lignes\n\n```sql\nSELECT * FROM commandes WHERE montant > 100;\n```\n\nOn combine les conditions avec `AND` et `OR`, et on dispose de quelques opérateurs utiles :\n\n| Opérateur | Exemple | Sens |\n|---|---|---|\n| `IN` | `ville IN ('Tunis', 'Sfax')` | dans une liste |\n| `BETWEEN` | `montant BETWEEN 50 AND 100` | dans un intervalle |\n| `LIKE` | `nom LIKE 'Ben%'` | selon un motif (`%` = n'importe quelle suite) |\n| `IS NULL` | `telephone IS NULL` | valeur absente |\n\n> **Piège classique :** `telephone = NULL` ne renvoie jamais rien. Utilisez `IS NULL`.\n\n## ORDER BY et LIMIT : trier et limiter\n\nLes 5 plus grosses commandes de 2026 :\n\n```sql\nSELECT id, montant\nFROM commandes\nWHERE date_commande >= '2026-01-01'\nORDER BY montant DESC\nLIMIT 5;\n```",
+       "previousContents": [
+        "WHERE garde les lignes qui respectent une condition :\nSELECT * FROM commandes WHERE montant > 100;\n\nOn combine les conditions avec AND et OR, et on utilise :\n- IN pour une liste : WHERE ville IN ('Tunis', 'Sfax')\n- BETWEEN pour un intervalle : WHERE montant BETWEEN 50 AND 100\n- LIKE pour un motif : WHERE nom LIKE 'Ben%' (% remplace n'importe quelle suite de caractères)\n- IS NULL pour une valeur absente : WHERE telephone IS NULL (et non = NULL, qui ne fonctionne pas)\n\nORDER BY trie le résultat : ORDER BY montant DESC pour du plus grand au plus petit. LIMIT 10 ne garde que les 10 premières lignes.\n\nExemple : les 5 plus grosses commandes de 2026 :\nSELECT id, montant FROM commandes\nWHERE date_commande >= '2026-01-01'\nORDER BY montant DESC\nLIMIT 5;"
+       ]
       }
      ],
      "quizzes": [
@@ -822,13 +1016,19 @@
        "title": "Les jointures",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Les données sont réparties dans plusieurs tables pour éviter les répétitions : une commande contient seulement client_id, une clé étrangère qui pointe vers la table clients.\n\nPour afficher le nom du client avec chaque commande, on fait une jointure :\nSELECT c.nom, o.montant\nFROM commandes o\nJOIN clients c ON c.id = o.client_id;\n\nJOIN (ou INNER JOIN) ne garde que les lignes qui ont une correspondance des deux côtés.\n\nLEFT JOIN garde toutes les lignes de la table de gauche, même sans correspondance (les colonnes de droite valent alors NULL). Exemple : tous les clients, y compris ceux qui n'ont jamais commandé :\nSELECT c.nom, o.id\nFROM clients c\nLEFT JOIN commandes o ON o.client_id = c.id;\n\nLes alias (c, o) raccourcissent les requêtes et lèvent l'ambiguïté quand deux tables ont une colonne du même nom."
+       "content": "Les données sont réparties dans plusieurs tables pour éviter les répétitions : une commande contient seulement `client_id`, une **clé étrangère** qui pointe vers la table `clients`.\n\n## JOIN\n\nPour afficher le nom du client avec chaque commande :\n\n```sql\nSELECT c.nom, o.montant\nFROM commandes o\nJOIN clients c ON c.id = o.client_id;\n```\n\n`JOIN` (ou `INNER JOIN`) ne garde que les lignes qui ont une correspondance **des deux côtés**.\n\n## LEFT JOIN\n\n`LEFT JOIN` garde **toutes** les lignes de la table de gauche, même sans correspondance (les colonnes de droite valent alors `NULL`). Tous les clients, y compris ceux qui n'ont jamais commandé :\n\n```sql\nSELECT c.nom, o.id AS commande\nFROM clients c\nLEFT JOIN commandes o ON o.client_id = c.id;\n```\n\n> Les **alias** (`c`, `o`) raccourcissent les requêtes et lèvent l'ambiguïté quand deux tables ont une colonne du même nom.",
+       "previousContents": [
+        "Les données sont réparties dans plusieurs tables pour éviter les répétitions : une commande contient seulement client_id, une clé étrangère qui pointe vers la table clients.\n\nPour afficher le nom du client avec chaque commande, on fait une jointure :\nSELECT c.nom, o.montant\nFROM commandes o\nJOIN clients c ON c.id = o.client_id;\n\nJOIN (ou INNER JOIN) ne garde que les lignes qui ont une correspondance des deux côtés.\n\nLEFT JOIN garde toutes les lignes de la table de gauche, même sans correspondance (les colonnes de droite valent alors NULL). Exemple : tous les clients, y compris ceux qui n'ont jamais commandé :\nSELECT c.nom, o.id\nFROM clients c\nLEFT JOIN commandes o ON o.client_id = c.id;\n\nLes alias (c, o) raccourcissent les requêtes et lèvent l'ambiguïté quand deux tables ont une colonne du même nom."
+       ]
       },
       {
        "title": "Agrégats et GROUP BY",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Les fonctions d'agrégat résument plusieurs lignes en une valeur : COUNT (nombre), SUM (somme), AVG (moyenne), MIN et MAX.\n\nSELECT COUNT(*) FROM commandes; compte toutes les commandes.\n\nGROUP BY calcule un agrégat par groupe. Chiffre d'affaires par client :\nSELECT c.nom, SUM(o.montant) AS total\nFROM commandes o\nJOIN clients c ON c.id = o.client_id\nGROUP BY c.nom\nORDER BY total DESC;\n\nRègle : toute colonne du SELECT qui n'est pas dans un agrégat doit figurer dans le GROUP BY.\n\nPour filtrer sur un agrégat, on utilise HAVING et non WHERE (WHERE filtre les lignes avant le regroupement, HAVING les groupes après) :\n... GROUP BY c.nom HAVING SUM(o.montant) > 1000;"
+       "content": "Les **fonctions d'agrégat** résument plusieurs lignes en une valeur : `COUNT`, `SUM`, `AVG`, `MIN` et `MAX`.\n\n```sql\nSELECT COUNT(*) FROM commandes;  -- nombre de commandes\n```\n\n## GROUP BY\n\n`GROUP BY` calcule un agrégat **par groupe**. Chiffre d'affaires par client :\n\n```sql\nSELECT c.nom, SUM(o.montant) AS total\nFROM commandes o\nJOIN clients c ON c.id = o.client_id\nGROUP BY c.nom\nORDER BY total DESC;\n```\n\n> **Règle :** toute colonne du `SELECT` qui n'est pas dans un agrégat doit figurer dans le `GROUP BY`.\n\n## HAVING\n\nPour filtrer sur un agrégat, on utilise `HAVING`, pas `WHERE` :\n\n- `WHERE` filtre les **lignes**, avant le regroupement ;\n- `HAVING` filtre les **groupes**, après.\n\n```sql\nSELECT c.nom, SUM(o.montant) AS total\nFROM commandes o\nJOIN clients c ON c.id = o.client_id\nGROUP BY c.nom\nHAVING SUM(o.montant) > 1000;\n```",
+       "previousContents": [
+        "Les fonctions d'agrégat résument plusieurs lignes en une valeur : COUNT (nombre), SUM (somme), AVG (moyenne), MIN et MAX.\n\nSELECT COUNT(*) FROM commandes; compte toutes les commandes.\n\nGROUP BY calcule un agrégat par groupe. Chiffre d'affaires par client :\nSELECT c.nom, SUM(o.montant) AS total\nFROM commandes o\nJOIN clients c ON c.id = o.client_id\nGROUP BY c.nom\nORDER BY total DESC;\n\nRègle : toute colonne du SELECT qui n'est pas dans un agrégat doit figurer dans le GROUP BY.\n\nPour filtrer sur un agrégat, on utilise HAVING et non WHERE (WHERE filtre les lignes avant le regroupement, HAVING les groupes après) :\n... GROUP BY c.nom HAVING SUM(o.montant) > 1000;"
+       ]
       }
      ],
      "quizzes": [
@@ -935,14 +1135,20 @@
        "title": "Pourquoi l'accessibilité ?",
        "type": "TEXT",
        "durationMinutes": 10,
-       "content": "L'accessibilité numérique consiste à rendre un site ou une application utilisable par tous, y compris les personnes en situation de handicap visuel, auditif, moteur ou cognitif.\n\nLa référence internationale est le WCAG (Web Content Accessibility Guidelines). Ses règles s'organisent autour de quatre principes : le contenu doit être perceptible, utilisable, compréhensible et robuste. Le niveau AA est l'objectif habituel, et souvent une obligation légale pour les services publics et les grandes entreprises.\n\nL'accessibilité profite à tous : les sous-titres servent dans un lieu bruyant, un bon contraste se lit au soleil, la navigation au clavier accélère les utilisateurs avancés. On parle d'effet « trottoir abaissé » : conçu pour les fauteuils roulants, il sert aussi aux poussettes et aux valises.",
-       "preview": true
+       "content": "L'**accessibilité numérique** consiste à rendre un site ou une application utilisable par tous, y compris les personnes en situation de handicap visuel, auditif, moteur ou cognitif.\n\n## Le WCAG\n\nLa référence internationale est le **WCAG** (*Web Content Accessibility Guidelines*). Ses règles reposent sur quatre principes : le contenu doit être\n\n1. **perceptible** ;\n2. **utilisable** ;\n3. **compréhensible** ;\n4. **robuste**.\n\nLe niveau **AA** est l'objectif habituel, et souvent une obligation légale pour les services publics et les grandes entreprises.\n\n## Une amélioration pour tous\n\n- les sous-titres servent dans un lieu bruyant ;\n- un bon contraste se lit en plein soleil ;\n- la navigation au clavier accélère les utilisateurs avancés.\n\n> C'est l'effet **« trottoir abaissé »** : conçu pour les fauteuils roulants, il sert aussi aux poussettes et aux valises.",
+       "preview": true,
+       "previousContents": [
+        "L'accessibilité numérique consiste à rendre un site ou une application utilisable par tous, y compris les personnes en situation de handicap visuel, auditif, moteur ou cognitif.\n\nLa référence internationale est le WCAG (Web Content Accessibility Guidelines). Ses règles s'organisent autour de quatre principes : le contenu doit être perceptible, utilisable, compréhensible et robuste. Le niveau AA est l'objectif habituel, et souvent une obligation légale pour les services publics et les grandes entreprises.\n\nL'accessibilité profite à tous : les sous-titres servent dans un lieu bruyant, un bon contraste se lit au soleil, la navigation au clavier accélère les utilisateurs avancés. On parle d'effet « trottoir abaissé » : conçu pour les fauteuils roulants, il sert aussi aux poussettes et aux valises."
+       ]
       },
       {
        "title": "Couleurs, contrastes et textes alternatifs",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Contraste : le texte doit se détacher de son fond. Le WCAG demande un rapport d'au moins 4,5:1 pour le texte courant et 3:1 pour les grands textes et les éléments d'interface (bordures de champs, icônes). Des outils comme l'analyseur de contraste des navigateurs le mesurent.\n\nNe jamais transmettre une information par la couleur seule. Un champ en erreur ne doit pas être seulement rouge : ajoutez un message et une icône. Environ 8 % des hommes perçoivent mal certaines couleurs.\n\nTextes alternatifs : chaque image utile a un attribut alt qui décrit son information (« Graphique : les ventes doublent entre mars et juin »). Une image décorative a un alt vide (alt=\"\"), pour que le lecteur d'écran l'ignore.\n\nLiens et boutons doivent avoir un nom explicite : « Télécharger le rapport 2026 (PDF) » plutôt que « Cliquez ici »."
+       "content": "## Le contraste\n\nLe texte doit se détacher de son fond. Le WCAG AA demande un rapport minimum de :\n\n| Élément | Contraste minimum |\n|---|---|\n| texte courant | **4,5:1** |\n| grand texte, icônes, bordures de champs | **3:1** |\n\nLes outils de développement des navigateurs mesurent ce rapport.\n\n## Jamais la couleur seule\n\nUn champ en erreur ne doit pas être seulement rouge : ajoutez un **message** et une **icône**. Environ 8 % des hommes perçoivent mal certaines couleurs.\n\n## Les textes alternatifs\n\nChaque image utile a un attribut `alt` qui décrit son **information** ; une image décorative a un `alt` vide, pour que le lecteur d'écran l'ignore :\n\n```html\n<img src=\"ventes.png\" alt=\"Graphique : les ventes doublent entre mars et juin\">\n<img src=\"vague.svg\" alt=\"\">\n```\n\n## Des liens explicites\n\n```html\n<!-- À éviter -->\n<a href=\"rapport.pdf\">Cliquez ici</a>\n<!-- Mieux -->\n<a href=\"rapport.pdf\">Télécharger le rapport 2026 (PDF)</a>\n```",
+       "previousContents": [
+        "Contraste : le texte doit se détacher de son fond. Le WCAG demande un rapport d'au moins 4,5:1 pour le texte courant et 3:1 pour les grands textes et les éléments d'interface (bordures de champs, icônes). Des outils comme l'analyseur de contraste des navigateurs le mesurent.\n\nNe jamais transmettre une information par la couleur seule. Un champ en erreur ne doit pas être seulement rouge : ajoutez un message et une icône. Environ 8 % des hommes perçoivent mal certaines couleurs.\n\nTextes alternatifs : chaque image utile a un attribut alt qui décrit son information (« Graphique : les ventes doublent entre mars et juin »). Une image décorative a un alt vide (alt=\"\"), pour que le lecteur d'écran l'ignore.\n\nLiens et boutons doivent avoir un nom explicite : « Télécharger le rapport 2026 (PDF) » plutôt que « Cliquez ici »."
+       ]
       }
      ],
      "quizzes": [
@@ -1028,13 +1234,19 @@
        "title": "Navigation au clavier",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "De nombreuses personnes n'utilisent pas de souris : handicap moteur, lecteur d'écran, ou simple préférence. Tout doit donc être utilisable au clavier.\n\nTab passe à l'élément suivant, Maj+Tab revient en arrière, Entrée active un lien ou un bouton, Espace coche une case ou active un bouton, les flèches parcourent les listes et les menus.\n\nTrois règles :\n1. L'ordre de tabulation suit l'ordre logique de lecture.\n2. Le focus est toujours visible : ne supprimez jamais le contour de focus sans le remplacer par un style au moins aussi visible.\n3. Pas de piège : on doit pouvoir sortir d'une fenêtre modale avec Échap.\n\nUn lien d'évitement (« Aller au contenu principal »), premier élément de la page, permet de sauter le menu sur chaque page."
+       "content": "De nombreuses personnes n'utilisent pas de souris : handicap moteur, lecteur d'écran, ou simple préférence. **Tout doit être utilisable au clavier.**\n\n| Touche | Action |\n|---|---|\n| `Tab` / `Maj+Tab` | élément suivant / précédent |\n| `Entrée` | activer un lien ou un bouton |\n| `Espace` | cocher une case, activer un bouton |\n| Flèches | parcourir une liste, un menu |\n| `Échap` | fermer une fenêtre ou un menu |\n\n## Trois règles\n\n1. L'ordre de tabulation suit l'**ordre logique** de lecture.\n2. Le **focus est toujours visible** : ne supprimez jamais le contour de focus sans le remplacer par un style au moins aussi visible.\n3. **Pas de piège** : on doit pouvoir sortir d'une fenêtre modale avec `Échap`.\n\n```css\n/* À ne jamais faire seul */\n:focus { outline: none; }\n\n/* À la place : un focus bien visible */\n:focus-visible { outline: 3px solid #1E6B52; outline-offset: 2px; }\n```\n\n> Un **lien d'évitement** (« Aller au contenu principal »), premier élément de la page, permet de sauter le menu. Essayez sur cette plateforme : appuyez sur `Tab` en arrivant sur une page.",
+       "previousContents": [
+        "De nombreuses personnes n'utilisent pas de souris : handicap moteur, lecteur d'écran, ou simple préférence. Tout doit donc être utilisable au clavier.\n\nTab passe à l'élément suivant, Maj+Tab revient en arrière, Entrée active un lien ou un bouton, Espace coche une case ou active un bouton, les flèches parcourent les listes et les menus.\n\nTrois règles :\n1. L'ordre de tabulation suit l'ordre logique de lecture.\n2. Le focus est toujours visible : ne supprimez jamais le contour de focus sans le remplacer par un style au moins aussi visible.\n3. Pas de piège : on doit pouvoir sortir d'une fenêtre modale avec Échap.\n\nUn lien d'évitement (« Aller au contenu principal »), premier élément de la page, permet de sauter le menu sur chaque page."
+       ]
       },
       {
        "title": "HTML sémantique et ARIA",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Les lecteurs d'écran (NVDA, VoiceOver, TalkBack) lisent la structure de la page. Le HTML sémantique la leur donne gratuitement :\n- un vrai <button> plutôt qu'un <div> cliquable (il est focalisable et réagit au clavier) ;\n- des titres h1, h2, h3 dans l'ordre, sans sauter de niveau ;\n- des zones <header>, <nav>, <main>, <footer> ;\n- une <label> associée à chaque champ de formulaire.\n\nARIA (attributs aria-*) complète le HTML quand il ne suffit pas : aria-label donne un nom à un bouton icône, aria-live annonce un contenu qui change (un message de confirmation), aria-expanded indique si un menu est ouvert.\n\nPremière règle d'ARIA : ne pas utiliser ARIA si un élément HTML natif fait déjà le travail. Un mauvais ARIA est pire que pas d'ARIA.\n\nPour vérifier : un outil automatique (axe, Lighthouse) détecte environ la moitié des problèmes ; le reste demande de tester au clavier et avec un lecteur d'écran."
+       "content": "Les lecteurs d'écran (NVDA, VoiceOver, TalkBack) lisent la **structure** de la page. Le HTML sémantique la leur donne gratuitement.\n\n## Utiliser les bons éléments\n\n```html\n<!-- À éviter : ni focalisable, ni activable au clavier -->\n<div class=\"bouton\" onclick=\"envoyer()\">Envoyer</div>\n\n<!-- Mieux -->\n<button type=\"button\" onclick=\"envoyer()\">Envoyer</button>\n```\n\n- des titres `h1`, `h2`, `h3` dans l'ordre, sans sauter de niveau ;\n- des zones `<header>`, `<nav>`, `<main>`, `<footer>` ;\n- une `<label>` associée à chaque champ de formulaire.\n\n## ARIA, en complément\n\nLes attributs `aria-*` complètent le HTML quand il ne suffit pas :\n\n```html\n<button aria-label=\"Fermer\"><svg>…</svg></button>\n<div aria-live=\"polite\">Votre message a été envoyé.</div>\n<button aria-expanded=\"false\" aria-controls=\"menu\">Menu</button>\n```\n\n> **Première règle d'ARIA :** ne pas utiliser ARIA si un élément HTML natif fait déjà le travail. Un mauvais ARIA est pire que pas d'ARIA.\n\n## Vérifier\n\nUn outil automatique (axe, Lighthouse) détecte environ **la moitié** des problèmes. Le reste demande de tester au clavier et avec un lecteur d'écran.",
+       "previousContents": [
+        "Les lecteurs d'écran (NVDA, VoiceOver, TalkBack) lisent la structure de la page. Le HTML sémantique la leur donne gratuitement :\n- un vrai <button> plutôt qu'un <div> cliquable (il est focalisable et réagit au clavier) ;\n- des titres h1, h2, h3 dans l'ordre, sans sauter de niveau ;\n- des zones <header>, <nav>, <main>, <footer> ;\n- une <label> associée à chaque champ de formulaire.\n\nARIA (attributs aria-*) complète le HTML quand il ne suffit pas : aria-label donne un nom à un bouton icône, aria-live annonce un contenu qui change (un message de confirmation), aria-expanded indique si un menu est ouvert.\n\nPremière règle d'ARIA : ne pas utiliser ARIA si un élément HTML natif fait déjà le travail. Un mauvais ARIA est pire que pas d'ARIA.\n\nPour vérifier : un outil automatique (axe, Lighthouse) détecte environ la moitié des problèmes ; le reste demande de tester au clavier et avec un lecteur d'écran."
+       ]
       }
      ],
      "quizzes": [
@@ -1132,14 +1344,20 @@
        "title": "Image, conteneur, registre",
        "type": "TEXT",
        "durationMinutes": 12,
-       "content": "Une image est un modèle en lecture seule : un système de fichiers minimal plus votre application et ses dépendances. Exemple : postgres:16, node:22-alpine.\n\nUn conteneur est une image en cours d'exécution, isolée du reste de la machine. On peut lancer plusieurs conteneurs à partir de la même image.\n\nUn registre stocke et distribue les images. Docker Hub est le registre public par défaut.\n\nDifférence avec une machine virtuelle : un conteneur partage le noyau du système hôte au lieu d'embarquer un système d'exploitation complet. Il démarre en une seconde et consomme beaucoup moins de mémoire.\n\nCommandes essentielles :\ndocker run -d -p 8080:80 nginx   lance un serveur web, accessible sur le port 8080 de votre machine\ndocker ps                         liste les conteneurs en cours\ndocker logs <id>                  affiche leurs journaux\ndocker stop <id>                  les arrête",
-       "preview": true
+       "content": "Trois notions à distinguer :\n\n| Notion | Définition | Exemple |\n|---|---|---|\n| **Image** | un modèle en lecture seule : système minimal + application + dépendances | `postgres:16`, `node:22-alpine` |\n| **Conteneur** | une image en cours d'exécution, isolée du reste de la machine | votre base de données qui tourne |\n| **Registre** | un dépôt d'images | Docker Hub |\n\n## Conteneur ou machine virtuelle ?\n\nUn conteneur **partage le noyau** du système hôte au lieu d'embarquer un système d'exploitation complet : il démarre en une seconde et consomme beaucoup moins de mémoire.\n\n## Les commandes essentielles\n\n```bash\ndocker run -d -p 8080:80 nginx   # lancer un serveur web sur le port 8080\ndocker ps                        # lister les conteneurs en cours\ndocker logs <id>                 # afficher leurs journaux\ndocker stop <id>                 # les arrêter\n```",
+       "preview": true,
+       "previousContents": [
+        "Une image est un modèle en lecture seule : un système de fichiers minimal plus votre application et ses dépendances. Exemple : postgres:16, node:22-alpine.\n\nUn conteneur est une image en cours d'exécution, isolée du reste de la machine. On peut lancer plusieurs conteneurs à partir de la même image.\n\nUn registre stocke et distribue les images. Docker Hub est le registre public par défaut.\n\nDifférence avec une machine virtuelle : un conteneur partage le noyau du système hôte au lieu d'embarquer un système d'exploitation complet. Il démarre en une seconde et consomme beaucoup moins de mémoire.\n\nCommandes essentielles :\ndocker run -d -p 8080:80 nginx   lance un serveur web, accessible sur le port 8080 de votre machine\ndocker ps                         liste les conteneurs en cours\ndocker logs <id>                  affiche leurs journaux\ndocker stop <id>                  les arrête"
+       ]
       },
       {
        "title": "Écrire un Dockerfile",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Un Dockerfile décrit comment construire l'image de votre application, instruction par instruction :\n\nFROM node:22-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n\nFROM choisit l'image de départ, WORKDIR le dossier de travail, COPY copie des fichiers, RUN exécute une commande à la construction, CMD la commande lancée au démarrage du conteneur.\n\nOn construit avec docker build -t mon-api . puis on lance avec docker run -p 3000:3000 mon-api.\n\nChaque instruction crée une couche mise en cache. On copie donc d'abord les fichiers de dépendances, puis le code : tant que les dépendances ne changent pas, npm ci n'est pas relancé et la construction est rapide.\n\nUn fichier .dockerignore exclut ce qui ne doit pas entrer dans l'image (node_modules, .git, .env)."
+       "content": "Un **Dockerfile** décrit comment construire l'image de votre application, instruction par instruction :\n\n```dockerfile\nFROM node:22-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n```\n\n| Instruction | Rôle |\n|---|---|\n| `FROM` | image de départ |\n| `WORKDIR` | dossier de travail |\n| `COPY` | copier des fichiers dans l'image |\n| `RUN` | exécuter une commande **à la construction** |\n| `CMD` | commande lancée **au démarrage** du conteneur |\n\n```bash\ndocker build -t mon-api .\ndocker run -p 3000:3000 mon-api\n```\n\n## Profiter du cache\n\nChaque instruction crée une **couche** mise en cache. On copie donc d'abord les fichiers de dépendances, puis le code : tant que `package.json` ne change pas, `npm ci` n'est pas relancé et la construction est rapide.\n\n> Un fichier `.dockerignore` exclut ce qui ne doit pas entrer dans l'image : `node_modules`, `.git`, `.env`.",
+       "previousContents": [
+        "Un Dockerfile décrit comment construire l'image de votre application, instruction par instruction :\n\nFROM node:22-alpine\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]\n\nFROM choisit l'image de départ, WORKDIR le dossier de travail, COPY copie des fichiers, RUN exécute une commande à la construction, CMD la commande lancée au démarrage du conteneur.\n\nOn construit avec docker build -t mon-api . puis on lance avec docker run -p 3000:3000 mon-api.\n\nChaque instruction crée une couche mise en cache. On copie donc d'abord les fichiers de dépendances, puis le code : tant que les dépendances ne changent pas, npm ci n'est pas relancé et la construction est rapide.\n\nUn fichier .dockerignore exclut ce qui ne doit pas entrer dans l'image (node_modules, .git, .env)."
+       ]
       }
      ],
      "quizzes": [
@@ -1233,13 +1451,19 @@
        "title": "Décrire une application avec Compose",
        "type": "TEXT",
        "durationMinutes": 15,
-       "content": "Une vraie application combine plusieurs services : une API, une base de données, parfois un cache. Docker Compose les décrit dans un seul fichier docker-compose.yml :\n\nservices:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n    volumes:\n      - db-data:/var/lib/postgresql/data\n  api:\n    build: ./api\n    ports:\n      - \"8080:8080\"\n    environment:\n      DB_URL: jdbc:postgresql://db:5432/postgres\n    depends_on:\n      - db\nvolumes:\n  db-data:\n\ndocker compose up -d démarre tout, docker compose logs -f api suit les journaux, docker compose down arrête tout.\n\nLes services se joignent par leur nom : l'API se connecte à « db », pas à localhost. Un volume conserve les données de la base même quand le conteneur est recréé ; docker compose down -v supprime aussi les volumes, donc les données."
+       "content": "Une vraie application combine plusieurs services : une API, une base de données, parfois un cache. **Docker Compose** les décrit dans un seul fichier `docker-compose.yml` :\n\n```yaml\nservices:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n    volumes:\n      - db-data:/var/lib/postgresql/data\n  api:\n    build: ./api\n    ports:\n      - \"8080:8080\"\n    environment:\n      DB_URL: jdbc:postgresql://db:5432/postgres\n    depends_on:\n      - db\nvolumes:\n  db-data:\n```\n\n```bash\ndocker compose up -d        # tout démarrer\ndocker compose logs -f api  # suivre les journaux de l'API\ndocker compose down         # tout arrêter\n```\n\n## Deux choses à retenir\n\n- Les services se joignent **par leur nom** : l'API se connecte à `db`, pas à `localhost`.\n- Un **volume** conserve les données de la base même quand le conteneur est recréé.\n\n> **Attention :** `docker compose down -v` supprime aussi les volumes, donc les données.",
+       "previousContents": [
+        "Une vraie application combine plusieurs services : une API, une base de données, parfois un cache. Docker Compose les décrit dans un seul fichier docker-compose.yml :\n\nservices:\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: secret\n    volumes:\n      - db-data:/var/lib/postgresql/data\n  api:\n    build: ./api\n    ports:\n      - \"8080:8080\"\n    environment:\n      DB_URL: jdbc:postgresql://db:5432/postgres\n    depends_on:\n      - db\nvolumes:\n  db-data:\n\ndocker compose up -d démarre tout, docker compose logs -f api suit les journaux, docker compose down arrête tout.\n\nLes services se joignent par leur nom : l'API se connecte à « db », pas à localhost. Un volume conserve les données de la base même quand le conteneur est recréé ; docker compose down -v supprime aussi les volumes, donc les données."
+       ]
       },
       {
        "title": "Bonnes pratiques",
        "type": "TEXT",
        "durationMinutes": 12,
-       "content": "Quelques règles pour des conteneurs fiables :\n\nUne seule responsabilité par conteneur : l'API dans un conteneur, la base dans un autre.\n\nConfiguration par variables d'environnement, jamais en dur dans l'image. Les secrets vont dans un fichier .env non versionné (ajouté au .gitignore).\n\nImages légères : partez d'images « alpine » ou « slim », et utilisez une construction en plusieurs étapes (multi-stage) pour ne garder dans l'image finale que le résultat compilé, sans les outils de construction.\n\nPas d'utilisateur root : créez un utilisateur dédié dans le Dockerfile.\n\nUn contrôle de santé (healthcheck) indique quand le service est vraiment prêt, et permet à Compose d'attendre la base de données avant de démarrer l'API.\n\nVersions fixées : préférez postgres:16 à postgres:latest pour que la même configuration donne le même résultat dans six mois."
+       "content": "Quelques règles pour des conteneurs fiables :\n\n1. **Une responsabilité par conteneur** : l'API dans un conteneur, la base dans un autre.\n2. **Configuration par variables d'environnement**, jamais en dur dans l'image. Les secrets vont dans un fichier `.env` non versionné.\n3. **Des images légères** : partez d'images `alpine` ou `slim`, et utilisez une construction en plusieurs étapes.\n4. **Pas d'utilisateur root** : créez un utilisateur dédié.\n5. **Un contrôle de santé** (*healthcheck*), pour que Compose attende la base avant de démarrer l'API.\n6. **Des versions fixées** : `postgres:16` plutôt que `postgres:latest`.\n\n## Exemple de construction en plusieurs étapes\n\n```dockerfile\n# Étape 1 : compiler\nFROM maven:3.9-eclipse-temurin-21 AS build\nWORKDIR /build\nCOPY . .\nRUN mvn -B package -DskipTests\n\n# Étape 2 : seulement le résultat, sans les outils de construction\nFROM eclipse-temurin:21-jre-alpine\nRUN adduser -S app\nUSER app\nCOPY --from=build /build/target/app.jar /app.jar\nCMD [\"java\", \"-jar\", \"/app.jar\"]\n```",
+       "previousContents": [
+        "Quelques règles pour des conteneurs fiables :\n\nUne seule responsabilité par conteneur : l'API dans un conteneur, la base dans un autre.\n\nConfiguration par variables d'environnement, jamais en dur dans l'image. Les secrets vont dans un fichier .env non versionné (ajouté au .gitignore).\n\nImages légères : partez d'images « alpine » ou « slim », et utilisez une construction en plusieurs étapes (multi-stage) pour ne garder dans l'image finale que le résultat compilé, sans les outils de construction.\n\nPas d'utilisateur root : créez un utilisateur dédié dans le Dockerfile.\n\nUn contrôle de santé (healthcheck) indique quand le service est vraiment prêt, et permet à Compose d'attendre la base de données avant de démarrer l'API.\n\nVersions fixées : préférez postgres:16 à postgres:latest pour que la même configuration donne le même résultat dans six mois."
+       ]
       }
      ],
      "quizzes": [

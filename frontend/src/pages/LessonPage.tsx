@@ -17,6 +17,7 @@ import { ProgramNav } from '../components/course/ProgramNav';
 import { formatDuration, formatFileSize, formatPercent, LESSON_TYPE_LABELS } from '../lib/format';
 import { useLessonTracking } from '../lib/useLessonTracking';
 import { tokens } from '../theme/theme';
+import { RichText } from '../components/content/RichText';
 import { TutorLauncher } from '../components/tutor/TutorPanel';
 import type { CourseDetail, Lesson } from '../types/course';
 
@@ -204,12 +205,9 @@ function LessonContent({
       {lesson.type === 'DOCUMENT' && lesson.media && <DocumentViewer lesson={lesson} />}
 
       {lesson.content && (
-        <Typography
-          data-testid="lesson-content"
-          sx={{ whiteSpace: 'pre-line', mt: lesson.type === 'TEXT' ? 0 : 3, maxWidth: '72ch', fontSize: '1.05rem', lineHeight: 1.7 }}
-        >
-          {lesson.content}
-        </Typography>
+        <Box data-testid="lesson-content" sx={{ mt: lesson.type === 'TEXT' ? 0 : 3, maxWidth: '74ch' }}>
+          <RichText text={lesson.content} />
+        </Box>
       )}
     </Box>
   );

@@ -158,3 +158,10 @@ export interface LessonPayload {
   preview: boolean;
   mediaId: number | null;
 }
+
+export interface PublicStats {
+  publishedCourses: number;
+  learners: number;
+  trainers: number;
+  certificates: number;
+}
