@@ -1,5 +1,6 @@
 package com.learnhub.config;
 
+import com.learnhub.api.AdminResource;
 import com.learnhub.api.AttemptResource;
 import com.learnhub.api.AuthResource;
 import com.learnhub.api.CategoryResource;
@@ -11,6 +12,7 @@ import com.learnhub.api.MediaFileResource;
 import com.learnhub.api.MeResource;
 import com.learnhub.api.QuizResource;
 import com.learnhub.api.TrainerCourseResource;
+import com.learnhub.api.TrainerDashboardResource;
 import com.learnhub.api.TrainerLessonResource;
 import com.learnhub.api.TrainerModuleResource;
 import com.learnhub.api.TrainerQuizResource;
@@ -50,6 +52,8 @@ public class JerseyConfig extends ResourceConfig {
         register(QuizResource.class);
         register(AttemptResource.class);
         register(CertificateResource.class);
+        register(TrainerDashboardResource.class);
+        register(AdminResource.class);
 
         // Features
         register(MultiPartFeature.class);          // multipart/form-data uploads

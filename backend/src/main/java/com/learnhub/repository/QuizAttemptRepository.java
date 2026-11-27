@@ -27,6 +27,17 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
 
     boolean existsByQuizId(Long quizId);
 
+    List<QuizAttempt> findTop5ByUserIdAndStatusNotOrderBySubmittedAtDesc(Long userId, AttemptStatus status);
+
+    /** Best graded percentage per quiz for a user, across all courses: rows of [quizId, bestPercentage]. */
+    @Query("select a.quiz.id, max(a.percentage) from QuizAttempt a "
+            + "where a.user.id = :userId and a.percentage is not null group by a.quiz.id")
+    List<Object[]> bestPercentagesForUser(@Param("userId") Long userId);
+
+    /** Graded attempts (submitted or expired) of every quiz of a course. */
+    @Query("select a from QuizAttempt a where a.quiz.module.course.id = :courseId and a.percentage is not null")
+    List<QuizAttempt> gradedForCourse(@Param("courseId") Long courseId);
+
     /** Quizzes of a course that the user has passed at least once. */
     @Query("select distinct a.quiz.id from QuizAttempt a "
             + "where a.user.id = :userId and a.quiz.module.course.id = :courseId and a.passed = true")

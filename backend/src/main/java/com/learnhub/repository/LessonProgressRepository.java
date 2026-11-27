@@ -16,6 +16,15 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
 
     long countByEnrollmentIdAndCompletedTrue(Long enrollmentId);
 
+    @Query("select coalesce(sum(lp.timeSpentSeconds), 0) from LessonProgress lp where lp.enrollment.user.id = :userId")
+    long totalTimeSpentByUser(@Param("userId") Long userId);
+
+    @Query("select count(lp) from LessonProgress lp where lp.enrollment.user.id = :userId and lp.completed = true")
+    long countCompletedByUser(@Param("userId") Long userId);
+
+    @Query("select coalesce(sum(lp.timeSpentSeconds), 0) from LessonProgress lp where lp.enrollment.id = :enrollmentId")
+    long totalTimeSpentByEnrollment(@Param("enrollmentId") Long enrollmentId);
+
     @Query("select lp.lesson.id from LessonProgress lp where lp.enrollment.id = :enrollmentId and lp.completed = true")
     List<Long> completedLessonIds(@Param("enrollmentId") Long enrollmentId);
 

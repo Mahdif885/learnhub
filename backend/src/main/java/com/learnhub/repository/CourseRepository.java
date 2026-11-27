@@ -25,4 +25,8 @@ public interface CourseRepository extends JpaRepository<Course, Long>, JpaSpecif
 
     /** Thumbnails of published courses are public images. */
     boolean existsByThumbnailIdAndStatus(Long mediaId, CourseStatus status);
+
+    long countByStatus(CourseStatus status);
+
+    boolean existsByCategoryId(Long categoryId);
 }
