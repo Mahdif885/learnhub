@@ -52,6 +52,8 @@ public class SecurityConfig {
                         .requestMatchers(ant(HttpMethod.GET, "/api/courses/**"), ant(HttpMethod.GET, "/api/categories/**")).permitAll()
                         .requestMatchers(ant(HttpMethod.GET, "/api/certificates/verify/**")).permitAll()
                         .requestMatchers(ant(HttpMethod.GET, "/api/public/**")).permitAll()
+                        // Stripe calls the webhook without a token: its signature is checked instead
+                        .requestMatchers(ant(HttpMethod.GET, "/api/payments/config"), ant(HttpMethod.POST, "/api/payments/webhook")).permitAll()
                         // Media content: course thumbnails are public; MediaAccessService checks every other file
                         .requestMatchers(ant(HttpMethod.GET, "/api/media/*/content")).permitAll()
                         // STOMP handshake: authentication happens on the CONNECT frame (StompAuthChannelInterceptor)

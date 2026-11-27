@@ -233,6 +233,12 @@ public class CourseAuthoringService {
         if (request.skills() != null) {
             course.setSkills(CourseTexts.joinSkills(request.skills()));
         }
+        if (request.priceCents() != null) {
+            if (request.priceCents() > 0 && request.priceCents() < 50) {
+                throw ApiException.badRequest("Un cours payant coûte au moins 0,50 (minimum des paiements par carte)");
+            }
+            course.setPriceCents(request.priceCents() == 0 ? null : request.priceCents());
+        }
         course.setCategory(request.categoryId() == null ? null
                 : categories.findById(request.categoryId()).orElseThrow(() -> ApiException.badRequest("Catégorie inconnue")));
         if (request.thumbnailId() == null) {

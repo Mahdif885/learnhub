@@ -1,6 +1,7 @@
 package com.learnhub.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.learnhub.domain.AppSetting;
 import com.learnhub.domain.Category;
 import com.learnhub.domain.Choice;
 import com.learnhub.domain.Course;
@@ -14,6 +15,7 @@ import com.learnhub.domain.QuestionType;
 import com.learnhub.domain.Quiz;
 import com.learnhub.domain.Role;
 import com.learnhub.domain.User;
+import com.learnhub.repository.AppSettingRepository;
 import com.learnhub.repository.CategoryRepository;
 import com.learnhub.repository.CourseRepository;
 import com.learnhub.repository.LessonRepository;
@@ -61,6 +63,7 @@ public class DataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
     private static final String CATALOG = "seed/demo-courses.json";
+    private static final String PRICES_APPLIED = "demo.prices.applied";
 
     private final AppProperties properties;
     private final UserRepository users;
@@ -73,11 +76,12 @@ public class DataSeeder implements ApplicationRunner {
     private final PasswordEncoder encoder;
     private final ObjectMapper json;
     private final TransactionTemplate transaction;
+    private final AppSettingRepository settings;
 
     public DataSeeder(AppProperties properties, UserRepository users, CategoryRepository categories,
                       CourseRepository courses, LessonRepository lessons, MediaFileRepository mediaFiles,
                       MediaService media, StorageService storage, PasswordEncoder encoder, ObjectMapper json,
-                      PlatformTransactionManager transactionManager) {
+                      PlatformTransactionManager transactionManager, AppSettingRepository settings) {
         this.properties = properties;
         this.users = users;
         this.categories = categories;
@@ -89,6 +93,7 @@ public class DataSeeder implements ApplicationRunner {
         this.encoder = encoder;
         this.json = json;
         this.transaction = new TransactionTemplate(transactionManager);
+        this.settings = settings;
     }
 
     @Override
@@ -128,7 +133,7 @@ public class DataSeeder implements ApplicationRunner {
 
     record CourseSeed(String slug, String title, String category, String trainer, String level, Integer estimatedMinutes,
                       String shortDescription, String description, List<String> objectives, List<String> skills,
-                      List<ModuleSeed> modules) {}
+                      Integer priceCents, List<ModuleSeed> modules) {}
 
     record ModuleSeed(String title, String description, List<LessonSeed> lessons, List<QuizSeed> quizzes) {}
 
@@ -149,6 +154,16 @@ public class DataSeeder implements ApplicationRunner {
             catalog = json.readValue(in, Catalog.class);
         }
         transaction.executeWithoutResult(status -> catalog.courses().forEach(this::upgradeLessons));
+        // Demo prices arrived with payments: set them once on existing demo courses, never again (a trainer
+        // who later makes a course free keeps it free)
+        transaction.executeWithoutResult(status -> {
+            if (!settings.existsById(PRICES_APPLIED)) {
+                catalog.courses().stream().filter(c -> c.priceCents() != null).forEach(seed ->
+                        courses.findBySlug(seed.slug()).filter(c -> c.getPriceCents() == null)
+                                .ifPresent(c -> c.setPriceCents(seed.priceCents())));
+                settings.save(new AppSetting(PRICES_APPLIED, Instant.now().toString()));
+            }
+        });
         List<CourseSeed> missing = catalog.courses().stream().filter(c -> !courses.existsBySlug(c.slug())).toList();
         if (missing.isEmpty()) {
             return;
@@ -245,6 +260,7 @@ public class DataSeeder implements ApplicationRunner {
         course.setSlug(seed.slug());
         course.setShortDescription(seed.shortDescription());
         course.setDescription(seed.description());
+        course.setPriceCents(seed.priceCents());
         if (seed.objectives() != null) {
             course.setObjectives(CourseTexts.joinLines(seed.objectives()));
         }

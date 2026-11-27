@@ -63,6 +63,13 @@ services:
       OLLAMA_URL: http://ollama:11434
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       TUTOR_MESSAGES_PER_HOUR: ${TUTOR_MESSAGES_PER_HOUR:-30}
+      # Payments: simulated checkout by default, Stripe (test mode) when a secret key is set
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      PAYMENT_CURRENCY: ${PAYMENT_CURRENCY:-eur}
+      PREMIUM_MONTHLY_CENTS: ${PREMIUM_MONTHLY_CENTS:-990}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
     ports:
       - "8080:8080"
 
@@ -92,6 +99,16 @@ services:
         until ollama list > /dev/null 2>&1; do sleep 1; done
         ollama pull "${TUTOR_MODEL:-qwen2.5:3b}"
         wait
+
+  # Forwards Stripe test events to the backend webhook. Optional (the app also checks payments itself).
+  # Started only with --profile stripe; copy the "whsec_..." secret it prints into STRIPE_WEBHOOK_SECRET.
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    command: ["listen", "--api-key", "${STRIPE_SECRET_KEY:-}", "--forward-to", "http://backend:8080/api/payments/webhook"]
+    depends_on:
+      backend:
+        condition: service_healthy
 
   # Browser used by the Selenium end-to-end tests (e2e/). Started only with --profile e2e.
   selenium:

@@ -234,7 +234,7 @@ public class TutorService {
         if (access.canEdit(course, user)) {
             return course;
         }
-        if (course.getStatus() != CourseStatus.PUBLISHED || !access.isEnrolled(course, user)) {
+        if (course.getStatus() != CourseStatus.PUBLISHED || !access.canLearn(course, user)) {
             throw ApiException.forbidden("Inscrivez-vous à ce cours pour utiliser son tuteur IA");
         }
         return course;

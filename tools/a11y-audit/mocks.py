@@ -50,4 +50,18 @@ trainer={"totals":{"courses":3,"publishedCourses":2,"learners":24,"enrollments":
 admin={"learners":42,"trainers":5,"admins":1,"disabledUsers":1,"publishedCourses":6,"draftCourses":2,"enrollments":87,"completions":19,"certificates":17,"quizAttempts":143,"signupsPerWeek":weeks,"enrollmentsPerWeek":weeks}
 users={"content":[{"id":1,"email":"admin@learnhub.local","firstName":"Admin","lastName":"LearnHub","role":"ADMIN","enabled":True,"createdAt":"2026-10-28T10:00:00Z"},{"id":2,"email":"formateur@learnhub.local","firstName":"Sami","lastName":"Ben Ali","role":"FORMATEUR","enabled":True,"createdAt":"2026-10-28T10:00:00Z"},{"id":3,"email":"apprenant@learnhub.local","firstName":"Amira","lastName":"Trabelsi","role":"APPRENANT","enabled":False,"createdAt":"2026-10-28T10:00:00Z"}],"page":0,"size":20,"totalElements":3,"totalPages":1}
 learners=[{"learnerId":3,"name":"Amira Trabelsi","email":"apprenant@learnhub.local","enrolledAt":"2026-10-20T10:00:00Z","lastAccessedAt":"2026-11-26T10:00:00Z","status":"COMPLETED","progressPercent":100.0,"completedLessons":5,"totalLessons":5,"passedQuizzes":1,"totalQuizzes":1,"timeSpentSeconds":5400,"averageQuizScore":100.0,"certificateCode":"LH-2026-M6WJTVH5"},{"learnerId":4,"name":"Youssef Gharbi","email":"y@t.tn","enrolledAt":"2026-10-21T10:00:00Z","lastAccessedAt":"2026-11-10T10:00:00Z","status":"ACTIVE","progressPercent":33.3,"completedLessons":2,"totalLessons":5,"passedQuizzes":0,"totalQuizzes":1,"timeSpentSeconds":1500,"averageQuizScore":50.0,"certificateCode":None}]
-dash_detail={"summary":{**summ6(1,"Introduction à React","introduction-a-react"),"status":"PUBLISHED"},"description":None,"thumbnailId":None,"modules":[],"enrolled":False,"canEdit":True,"progress":None}
+dash_detail={"summary":{**summ6(1,"Introduction à React","introduction-a-react"),"status":"PUBLISHED"},"description":None,"thumbnailId":None,"modules":[],"enrolled":False,"canEdit":True,"progress":None}# Payments: a paid course, the simulated checkout, Premium and purchase history
+for i, c in enumerate(courses): c["priceCents"] = 1900 if i % 2 else None
+trainer["totals"].update(sales=12, revenueCents=22800)
+admin.update(revenueCents=41580, premiumSubscribers=3)
+pay_config={"provider":"simulated","currency":"eur","premiumMonthlyCents":990}
+purchase={"id":7,"type":"COURSE","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","amountCents":1900,"currency":"eur","provider":"simulated","status":"PENDING","createdAt":"2026-11-27T10:00:00Z","paidAt":None}
+paid={**purchase,"status":"PAID","paidAt":"2026-11-27T10:01:00Z"}
+purchases=[paid,{**paid,"id":8,"type":"PREMIUM","courseId":None,"courseTitle":None,"courseSlug":None,"amountCents":990}]
+subscription={"active":True,"cancelAtPeriodEnd":False,"currentPeriodEnd":"2026-12-27T10:00:00Z","monthlyCents":990,"currency":"eur","provider":"simulated"}
+_detail=detail
+def detail(enrolled=False,canEdit=False,status="PUBLISHED"):
+    d=_detail(enrolled,canEdit,status)
+    d["summary"]["priceCents"]=1900
+    d["offer"]={"paid":True,"priceCents":1900,"purchased":enrolled,"premium":False,"canLearn":enrolled or canEdit}
+    return d

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { parseApiError } from '../../api/client';
 import { catalogApi } from '../../api/courses';
 import { LANGUAGE_LABELS, LEVEL_LABELS } from '../../lib/format';
+import { usePaymentConfig } from '../../lib/usePaymentConfig';
 import type { CourseDetail, CourseLevel, CoursePayload, MediaFile } from '../../types/course';
 import { CourseCover } from '../course/CourseCover';
 import { FileUploadField } from './FileUploadField';
@@ -21,6 +22,14 @@ const schema = z.object({
   estimatedDurationMinutes: z
     .string()
     .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 10000), 'Entre 1 et 10 000 minutes'),
+  price: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^\d+([.,]\d{1,2})?$/.test(v), 'Un montant, par exemple 19,90')
+    .refine((v) => {
+      const n = toCents(v);
+      return n === 0 || (n >= 50 && n <= 100000);
+    }, '0 pour un cours gratuit, sinon entre 0,50 et 1 000'),
   objectives: z
     .string()
     .refine((v) => lines(v).length <= 8, '8 objectifs au maximum')
@@ -32,6 +41,7 @@ const schema = z.object({
 });
 type FormValues = z.infer<typeof schema>;
 
+const toCents = (text: string) => (text.trim() === '' ? 0 : Math.round(Number(text.trim().replace(',', '.')) * 100));
 const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
 const skillList = (text: string) => text.split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -45,6 +55,7 @@ function toValues(course: CourseDetail): FormValues {
     language: s.language,
     categoryId: s.category ? String(s.category.id) : '',
     estimatedDurationMinutes: s.estimatedDurationMinutes ? String(s.estimatedDurationMinutes) : '',
+    price: s.priceCents ? (s.priceCents / 100).toFixed(2).replace('.', ',') : '',
     objectives: course.objectives.join('\n'),
     skills: course.skills.join(', '),
   };
@@ -66,6 +77,7 @@ export function CourseInfoForm({
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  const config = usePaymentConfig();
   const {
     register,
     control,
@@ -88,6 +100,7 @@ export function CourseInfoForm({
         categoryId: values.categoryId ? Number(values.categoryId) : null,
         estimatedDurationMinutes: values.estimatedDurationMinutes ? Number(values.estimatedDurationMinutes) : null,
         thumbnailId: thumbnail.id,
+        priceCents: toCents(values.price),
         objectives: lines(values.objectives),
         skills: skillList(values.skills),
       });
@@ -187,6 +200,13 @@ export function CourseInfoForm({
               error={Boolean(errors.estimatedDurationMinutes)}
               helperText={errors.estimatedDurationMinutes?.message ?? 'Si les leçons n’ont pas de durée'}
               slotProps={{ htmlInput: { inputMode: 'numeric' } }}
+            />
+            <TextField
+              label={`Prix${config.data ? ` (${config.data.currency.toUpperCase()})` : ''}`}
+              {...register('price')}
+              error={Boolean(errors.price)}
+              helperText={errors.price?.message ?? 'Vide ou 0 : cours gratuit. Un cours payant est aussi inclus dans Premium.'}
+              slotProps={{ htmlInput: { inputMode: 'decimal', 'data-testid': 'course-price-input' } }}
             />
           </Box>
         </Stack>

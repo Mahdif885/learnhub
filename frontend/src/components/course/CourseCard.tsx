@@ -1,6 +1,7 @@
 import { Box, CardActionArea, Paper, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import { courseDuration, plural } from '../../lib/format';
+import { courseDuration, formatPrice, plural } from '../../lib/format';
+import { usePaymentConfig } from '../../lib/usePaymentConfig';
 import type { CourseSummary } from '../../types/course';
 import { LevelChip } from './CourseChips';
 import { CourseCover } from './CourseCover';
@@ -9,6 +10,7 @@ import { RatingSummary } from './RatingSummary';
 /** Catalog tile: cover, title, trainer and the facts that help choose a course. */
 export function CourseCard({ course }: { course: CourseSummary }) {
   const duration = courseDuration(course.totalDurationSeconds, course.estimatedDurationMinutes);
+  const config = usePaymentConfig();
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden', height: '100%' }}>
       <CardActionArea
@@ -46,6 +48,12 @@ export function CourseCard({ course }: { course: CourseSummary }) {
             <Typography variant="body2" color="text.secondary">
               {plural(course.lessonCount, 'leçon')}
               {duration && `, ${duration}`}
+            </Typography>
+            <Typography
+              sx={{ ml: 'auto !important', fontWeight: 700, color: course.priceCents ? 'text.primary' : 'primary.main' }}
+              data-testid="course-price"
+            >
+              {course.priceCents ? formatPrice(course.priceCents, config.data?.currency) : 'Gratuit'}
             </Typography>
           </Stack>
         </Box>

@@ -719,7 +719,8 @@
     "Analyse de données",
     "Nettoyage de données",
     "CSV"
-   ]
+   ],
+   "priceCents": 2400
   },
   {
    "slug": "introduction-intelligence-artificielle",
@@ -1179,7 +1180,8 @@
     "Bases de données",
     "Jointures",
     "Agrégats"
-   ]
+   ],
+   "priceCents": 1900
   },
   {
    "slug": "interfaces-accessibles",
@@ -1640,7 +1642,8 @@
     "Conteneurs",
     "DevOps",
     "Déploiement"
-   ]
+   ],
+   "priceCents": 2900
   }
  ]
 }

@@ -15,5 +15,7 @@ public record AdminStatsDto(
         long certificates,
         long quizAttempts,
         List<WeekCount> signupsPerWeek,
-        List<WeekCount> enrollmentsPerWeek
+        List<WeekCount> enrollmentsPerWeek,
+        long revenueCents,
+        long premiumSubscribers
 ) {}

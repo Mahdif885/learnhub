@@ -88,7 +88,7 @@ La page se met à jour toute seule quand un apprenant envoie ses réponses.
 
 La page **Accueil** montre comment se portent vos cours, mise à jour en direct :
 
-- les totaux : cours publiés, apprenants, progression moyenne, cours terminés, taux de réussite aux quiz ;
+- les totaux : cours publiés, apprenants, progression moyenne, cours terminés, taux de réussite aux quiz, **ventes** et chiffre d'affaires de vos cours. Une notification vous prévient à chaque vente ;
 - le graphique des **inscriptions par semaine** sur les 8 dernières semaines (le tableau des valeurs est lisible par les lecteurs d'écran) ;
 - l'**activité récente** : inscriptions, quiz envoyés, cours terminés ;
 - un tableau par cours : inscrits, apprenants actifs sur 7 jours, progression moyenne, part qui a terminé, réussite aux quiz. Cliquez sur un titre pour ouvrir ses apprenants ;
@@ -124,6 +124,7 @@ Dans l'onglet **Informations** :
 - **Ce que les apprenants vont apprendre** : un objectif par ligne, 8 au maximum. Ils s'affichent avec des coches en haut de la page du cours : formulez-les comme des actions (« Écrire une requête avec jointure »).
 - **Compétences acquises** : séparées par des virgules, 12 au maximum. Elles apparaissent en étiquettes cliquables et la recherche du catalogue les prend en compte.
 - **Niveau, catégorie, langue** : servent de filtres dans le catalogue.
+- **Prix** : laissez vide pour un cours gratuit, ou indiquez un prix en euros (0,50 € au minimum). Un apprenant déjà inscrit quand le cours devient payant garde son accès. Les abonnés Premium ont accès à tous les cours payants.
 - **Image de couverture** : PNG, JPEG ou WebP, idéalement 1200 × 675. Sans image, une couverture est générée à partir du titre.
 
 Cliquez sur **Enregistrer les modifications**.

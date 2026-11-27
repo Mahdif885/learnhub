@@ -17,6 +17,11 @@ import { QuizPage } from './pages/QuizPage';
 import { QuizResultsPage } from './pages/QuizResultsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { StudioPage } from './pages/StudioPage';
+import { PaymentCancelPage } from './pages/payment/PaymentCancelPage';
+import { PaymentReturnPage } from './pages/payment/PaymentReturnPage';
+import { PremiumPage } from './pages/payment/PremiumPage';
+import { PurchasesPage } from './pages/payment/PurchasesPage';
+import { SimulatedCheckoutPage } from './pages/payment/SimulatedCheckoutPage';
 import { VerifyCertificatePage } from './pages/VerifyCertificatePage';
 
 /**
@@ -44,6 +49,11 @@ export default function App() {
           <Route path="learn/:slug/:lessonId" element={<LessonPage />} />
           <Route path="learn/:slug/quiz/:quizId" element={<QuizPage />} />
           <Route path="forbidden" element={<ForbiddenPage />} />
+          <Route path="premium" element={<PremiumPage />} />
+          <Route path="purchases" element={<PurchasesPage />} />
+          <Route path="checkout/simulated/:purchaseId" element={<SimulatedCheckoutPage />} />
+          <Route path="payment/return" element={<PaymentReturnPage />} />
+          <Route path="payment/cancel" element={<PaymentCancelPage />} />
 
           <Route element={<RequireAuth roles={['APPRENANT']} />}>
             <Route path="my-courses" element={<MyCoursesPage />} />

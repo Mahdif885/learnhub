@@ -31,7 +31,22 @@ Le catalogue et les pages de cours sont consultables **sans compte**. Une page d
 - le **programme** complet : les leçons marquées **Aperçu gratuit** sont accessibles sans inscription, les autres portent un cadenas ;
 - le formateur et les **avis des apprenants**.
 
-Cliquez sur **S'inscrire gratuitement** : la première leçon s'ouvre aussitôt.
+Pour un cours gratuit, cliquez sur **S'inscrire gratuitement** : la première leçon s'ouvre aussitôt.
+
+## Les cours payants et Premium
+
+Certains cours sont payants : leur prix s'affiche dans le catalogue et sur leur page. Les leçons en **Aperçu gratuit** restent ouvertes à tous. Pour suivre le reste, deux possibilités :
+
+- **Acheter ce cours** : un paiement unique, et le cours est à vous pour toujours.
+- **Premium** (menu **Premium**) : un abonnement mensuel qui ouvre tous les cours payants. Sur la page d'un cours payant, cliquez alors sur **S'inscrire avec Premium**.
+
+Le paiement se fait sur une page sécurisée (Stripe). Au retour, une page confirme le paiement et ouvre le cours ; une notification vous le confirme aussi. Si vous annulez, rien n'est débité et vous pouvez recommencer plus tard.
+
+En démonstration, la plateforme utilise un paiement de test : aucune carte réelle n'est débitée. Utilisez la carte **4242 4242 4242 4242**, une date future et n'importe quel code.
+
+**Premium** : la page Premium indique la date du prochain renouvellement. **Arrêter le renouvellement** garde Premium actif jusqu'à la fin du mois payé ; vous pouvez le **reprendre** avant cette date. Une fois Premium terminé, les cours suivis grâce à lui se verrouillent : votre progression est conservée et revient si vous achetez le cours ou reprenez Premium. Les cours achetés restent à vous.
+
+**Mes achats** liste vos paiements : cours achetés et mois de Premium, avec leur date et leur montant.
 
 ## Donner votre avis
 
@@ -98,7 +113,7 @@ La page **Accueil** rassemble votre activité :
 
 ## Les notifications
 
-La cloche en haut à droite indique le nombre de notifications non lues : note d'un quiz, cours terminé, certificat disponible. Elles arrivent en direct, et celles reçues pendant votre absence vous attendent à la prochaine connexion. Ouvrez la cloche pour les lire ; **Tout marquer comme lu** remet le compteur à zéro.
+La cloche en haut à droite indique le nombre de notifications non lues : note d'un quiz, cours terminé, certificat disponible, achat confirmé. Elles arrivent en direct, et celles reçues pendant votre absence vous attendent à la prochaine connexion. Ouvrez la cloche pour les lire ; **Tout marquer comme lu** remet le compteur à zéro.
 
 ## Mes cours
 

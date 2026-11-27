@@ -20,6 +20,8 @@ feature/courses        ●
 | `feature/certificates` | génération PDFBox, téléchargement, vérification publique |
 | `feature/dashboards` | statistiques apprenant, formateur, admin |
 | `feature/ai-tutor` | tuteur IA des cours (modèle local Ollama ou API Claude), réponses en direct |
+| `feature/course-page` | page de cours enrichie, avis et notes, partage du certificat sur LinkedIn |
+| `feature/payments` | vente de cours et abonnement Premium (Stripe en mode test, ou paiement simulé) |
 | `test/e2e` | scénarios Selenium |
 | `docs/guides` | guides utilisateurs, rapport d'utilisabilité, corrections d'accessibilité issues de l'audit |
 | `devops/docker` | Docker Compose, CI |

@@ -3,6 +3,7 @@ package com.learnhub.service;
 import com.learnhub.domain.Course;
 import com.learnhub.domain.CourseStatus;
 import com.learnhub.domain.Enrollment;
+import com.learnhub.domain.EnrollmentAccess;
 import com.learnhub.domain.Lesson;
 import com.learnhub.dto.NotificationMessage;
 import com.learnhub.dto.course.EnrollmentDto;
@@ -13,6 +14,7 @@ import com.learnhub.repository.EnrollmentRepository;
 import com.learnhub.repository.LessonRepository;
 import com.learnhub.repository.UserRepository;
 import com.learnhub.security.AppUserPrincipal;
+import jakarta.ws.rs.core.Response;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,7 +61,20 @@ public class LearningService {
         if (existing.isPresent()) {
             return new EnrollResult(mapper.enrollment(existing.get(), progress.resumeLessonId(existing.get())), false);
         }
-        Enrollment enrollment = enrollments.save(new Enrollment(users.getReferenceById(learner.id()), course));
+        EnrollmentAccess grant = EnrollmentAccess.FREE;
+        if (course.isPaid()) {
+            if (access.purchased(course, learner)) {
+                grant = EnrollmentAccess.PURCHASE;
+            } else if (access.premium(learner)) {
+                grant = EnrollmentAccess.PREMIUM;
+            } else {
+                throw new ApiException(Response.Status.PAYMENT_REQUIRED,
+                        "Ce cours est payant : achetez-le ou passez à Premium pour vous inscrire");
+            }
+        }
+        Enrollment newEnrollment = new Enrollment(users.getReferenceById(learner.id()), course);
+        newEnrollment.setAccess(grant);
+        Enrollment enrollment = enrollments.save(newEnrollment);
 
         String learnerName = enrollment.getUser().getFullName();
         String trainerEmail = course.getTrainer().getEmail();

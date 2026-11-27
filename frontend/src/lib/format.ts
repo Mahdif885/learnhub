@@ -84,3 +84,8 @@ export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '';
   return new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
+
+/** "19,00 €" from cents and an ISO currency code. */
+export function formatPrice(cents: number, currency = 'eur'): string {
+  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
+}
