@@ -12,6 +12,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { catalogApi, publicApi } from '../api/courses';
 import { CourseCard } from '../components/course/CourseCard';
 import { LearningPath } from '../components/LearningPath';
+import { FaqSection } from '../components/FaqSection';
 import { Logo } from '../components/Logo';
 import { formatPrice } from '../lib/format';
 import { usePaymentConfig } from '../lib/usePaymentConfig';
@@ -308,6 +309,8 @@ export function LandingPage() {
           </Paper>
         </Box>
       </Box>
+
+      <FaqSection />
 
       <Box component="footer" sx={{ borderTop: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
         <Stack

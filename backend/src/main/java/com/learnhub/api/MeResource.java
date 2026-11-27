@@ -1,5 +1,7 @@
 package com.learnhub.api;
 
+import com.learnhub.dto.note.NoteDto;
+import com.learnhub.service.NoteService;
 import com.learnhub.dto.AuthResponse;
 import com.learnhub.dto.UserDto;
 import com.learnhub.dto.account.ChangePasswordRequest;
@@ -43,6 +45,7 @@ import java.util.List;
  * PUT  /api/me/profile                      {firstName, lastName, bio} -> UserDto
  * PUT  /api/me/password                     {currentPassword, newPassword} -> AuthResponse (new token; other sessions end)
  * POST /api/me/verification-email           send the address verification link again -> 204
+ * GET  /api/me/notes?courseId=              my lesson notes in a course, in programme order
  * </pre>
  */
 @Component
@@ -55,10 +58,12 @@ public class MeResource {
     private final RealtimeNotifier notifier;
     private final DashboardService dashboards;
     private final AccountService accounts;
+    private final NoteService notes;
     private final CurrentUser currentUser;
 
     public MeResource(LearningService learning, CertificateService certificates, RealtimeNotifier notifier,
-                      DashboardService dashboards, AccountService accounts, CurrentUser currentUser) {
+                      DashboardService dashboards, AccountService accounts, NoteService notes, CurrentUser currentUser) {
+        this.notes = notes;
         this.accounts = accounts;
         this.learning = learning;
         this.certificates = certificates;
@@ -111,6 +116,15 @@ public class MeResource {
     public Response resendVerification() {
         accounts.resendVerification(currentUser.get());
         return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/notes")
+    public List<NoteDto> notes(@QueryParam("courseId") Long courseId) {
+        if (courseId == null) {
+            throw com.learnhub.exception.ApiException.badRequest("courseId est obligatoire");
+        }
+        return notes.forCourse(courseId, currentUser.get());
     }
 
     @GET

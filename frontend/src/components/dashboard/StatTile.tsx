@@ -1,10 +1,30 @@
-import { Paper, Typography } from '@mui/material';
+import { Box, Paper, Typography } from '@mui/material';
 import type { ReactNode } from 'react';
 
 /** One headline number with its label (and an optional detail line). Rendered as a dt/dd pair. */
-export function StatTile({ label, value, detail }: { label: string; value: ReactNode; detail?: ReactNode }) {
+export function StatTile({ label, value, detail, icon }: { label: string; value: ReactNode; detail?: ReactNode; icon?: ReactNode }) {
   return (
-    <Paper variant="outlined" sx={{ p: 2 }}>
+    <Paper variant="outlined" sx={{ p: 2, position: 'relative' }}>
+      {icon && (
+        <Box
+          aria-hidden
+          sx={{
+            position: 'absolute',
+            top: 14,
+            right: 14,
+            width: 36,
+            height: 36,
+            borderRadius: '10px',
+            display: 'grid',
+            placeItems: 'center',
+            bgcolor: 'action.hover',
+            color: 'primary.main',
+            '& svg': { fontSize: 20 },
+          }}
+        >
+          {icon}
+        </Box>
+      )}
       <Typography component="dt" variant="body2" color="text.secondary">
         {label}
       </Typography>

@@ -1,5 +1,8 @@
 package com.learnhub.api;
 
+import com.learnhub.dto.note.NoteDto;
+import com.learnhub.dto.note.NoteRequest;
+import com.learnhub.service.NoteService;
 import com.learnhub.dto.course.LessonDto;
 import com.learnhub.dto.course.ProgressUpdateDto;
 import com.learnhub.dto.course.ProgressUpdateRequest;
@@ -21,6 +24,8 @@ import org.springframework.stereotype.Component;
  * <pre>
  * GET /api/lessons/{id}            open a lesson (enrolled learners, free previews, course editors)
  * PUT /api/lessons/{id}/progress   {positionSeconds, secondsSpent, completed} -> lesson and course progress
+ * GET /api/lessons/{id}/note       my private note on the lesson (empty when none)
+ * PUT /api/lessons/{id}/note       {content}: save it; blank content deletes it
  * </pre>
  */
 @Component
@@ -30,9 +35,11 @@ public class LessonResource {
 
     private final LearningService learning;
     private final ProgressService progress;
+    private final NoteService notes;
     private final CurrentUser currentUser;
 
-    public LessonResource(LearningService learning, ProgressService progress, CurrentUser currentUser) {
+    public LessonResource(LearningService learning, ProgressService progress, NoteService notes, CurrentUser currentUser) {
+        this.notes = notes;
         this.learning = learning;
         this.progress = progress;
         this.currentUser = currentUser;
@@ -49,5 +56,18 @@ public class LessonResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public ProgressUpdateDto updateProgress(@PathParam("id") Long id, @Valid @NotNull ProgressUpdateRequest request) {
         return progress.update(id, request, currentUser.get());
+    }
+
+    @GET
+    @Path("/{id}/note")
+    public NoteDto note(@PathParam("id") Long id) {
+        return notes.get(id, currentUser.get());
+    }
+
+    @PUT
+    @Path("/{id}/note")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public NoteDto saveNote(@PathParam("id") Long id, @Valid @NotNull NoteRequest request) {
+        return notes.save(id, request, currentUser.get());
     }
 }

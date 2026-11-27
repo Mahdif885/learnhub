@@ -158,6 +158,31 @@ public class CatalogService {
         }
     }
 
+    /**
+     * Courses like this one, for the bottom of its page: shared skills count double, the same category once, then
+     * the most followed. Published courses only, never the course itself.
+     */
+    public List<CourseSummaryDto> related(String slug, int limit) {
+        Course course = courses.findBySlug(slug).orElseThrow(() -> ApiException.notFound("Cours introuvable"));
+        java.util.Set<String> skills = CourseTexts.skills(course.getSkills()).stream()
+                .map(s -> s.toLowerCase(Locale.ROOT)).collect(java.util.stream.Collectors.toSet());
+        Long categoryId = course.getCategory() == null ? null : course.getCategory().getId();
+        record Scored(Course course, int score, long learners) {}
+        return courses.findByStatus(CourseStatus.PUBLISHED, org.springframework.data.domain.Pageable.unpaged()).stream()
+                .filter(c -> !c.getId().equals(course.getId()))
+                .map(c -> {
+                    int shared = (int) CourseTexts.skills(c.getSkills()).stream()
+                            .filter(s -> skills.contains(s.toLowerCase(Locale.ROOT))).count();
+                    boolean sameCategory = categoryId != null && c.getCategory() != null && categoryId.equals(c.getCategory().getId());
+                    return new Scored(c, shared * 2 + (sameCategory ? 1 : 0), enrollments.countByCourseId(c.getId()));
+                })
+                .filter(s -> s.score() > 0)
+                .sorted(java.util.Comparator.comparingInt(Scored::score).reversed().thenComparing(Scored::learners, java.util.Comparator.reverseOrder()))
+                .limit(limit)
+                .map(s -> mapper.summary(s.course()))
+                .toList();
+    }
+
     /** Course page. Drafts are only visible to their trainer and admins (404 for everyone else). */
     public CourseDetailDto bySlug(String slug, AppUserPrincipal viewer) {
         Course course = courses.findBySlug(slug)

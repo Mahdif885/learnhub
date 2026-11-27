@@ -6,7 +6,7 @@ import RadioButtonUnchecked from '@mui/icons-material/RadioButtonUnchecked';
 import { Alert, Box, Button, Drawer, LinearProgress, Link, Paper, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
-import { useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 import { mediaUrl } from '../api/client';
 import { catalogApi } from '../api/courses';
@@ -19,7 +19,8 @@ import { useLessonTracking } from '../lib/useLessonTracking';
 import { tokens } from '../theme/theme';
 import { RichText } from '../components/content/RichText';
 import { TutorLauncher } from '../components/tutor/TutorPanel';
-import { LessonQuestions } from '../components/qa/LessonQuestions';
+import { LessonTabs } from '../components/lesson/LessonTabs';
+import { SEEK_EVENT } from '../components/lesson/LessonNotes';
 import type { CourseDetail, Lesson } from '../types/course';
 
 /** Lesson player: outline on the side, the video, document or text in the main area. */
@@ -145,7 +146,15 @@ export function LessonPage() {
           current={{ kind: 'lesson', id }}
           emphasizeNext={!tracking.tracked || tracking.completed}
         />
-        {lesson.data && <LessonQuestions key={lesson.data.id} lessonId={lesson.data.id} />}
+        {lesson.data && (
+          <LessonTabs
+            key={lesson.data.id}
+            lessonId={lesson.data.id}
+            courseId={detail.summary.id}
+            slug={slug}
+            video={lesson.data.type === 'VIDEO'}
+          />
+        )}
         {/* Room so the tutor button never hides the last controls */}
         <Box sx={{ height: 72 }} />
       </Box>
@@ -171,6 +180,20 @@ function LessonContent({
   resumeAt: number;
   onVideoTime: (current: number, duration: number) => void;
 }) {
+  // Notes can ask to replay a moment: "[02:15]"
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const seek = (event: Event) => {
+      const video = videoRef.current;
+      const seconds = (event as CustomEvent<number>).detail;
+      if (!video || !Number.isFinite(seconds)) return;
+      video.currentTime = seconds;
+      video.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      void video.play().catch(() => undefined);
+    };
+    window.addEventListener(SEEK_EVENT, seek);
+    return () => window.removeEventListener(SEEK_EVENT, seek);
+  }, []);
   // Resume where the learner stopped, unless that was the very beginning or the very end.
   const onLoaded = (event: SyntheticEvent<HTMLVideoElement>) => {
     const video = event.currentTarget;
@@ -190,6 +213,7 @@ function LessonContent({
       {lesson.type === 'VIDEO' && lesson.media && (
         <Box
           component="video"
+          ref={videoRef}
           key={lesson.media.id}
           controls
           preload="metadata"
