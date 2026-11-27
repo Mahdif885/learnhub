@@ -56,5 +56,9 @@ class CourseFlowE2ETest extends BaseE2ETest {
         CertificatesPage certificates = new CertificatesPage(driver).open(BASE_URL);
         assertThat(certificates.certificateFor(title).getText()).contains("LH-");
         assertThat(certificates.verify(title)).isEqualTo("Amira Trabelsi");
+
+        // Back on the dashboard, the bell announces the completion and the certificate
+        DashboardPage dashboard = new DashboardPage(driver).open(BASE_URL);
+        assertThat(dashboard.waitForUnreadNotifications()).startsWith("Notifications,");
     }
 }

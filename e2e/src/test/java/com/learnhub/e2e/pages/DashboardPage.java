@@ -13,6 +13,11 @@ public class DashboardPage extends BasePage {
         super(driver);
     }
 
+    public DashboardPage open(String baseUrl) {
+        driver.get(baseUrl + "/");
+        return waitUntilLoaded();
+    }
+
     public DashboardPage waitUntilLoaded() {
         visible("dashboard-title");
         return this;
@@ -31,6 +36,12 @@ public class DashboardPage extends BasePage {
     /** Waits for the WebSocket indicator to report a live connection. */
     public boolean waitForRealtimeConnection() {
         return wait.until(ExpectedConditions.attributeToBe(testId("realtime-status"), "data-state", "connected"));
+    }
+
+    /** Waits until the bell reports unread notifications and returns its accessible label. */
+    public String waitForUnreadNotifications() {
+        wait.until(ExpectedConditions.attributeContains(testId("notification-bell"), "aria-label", "non lue"));
+        return driver.findElement(testId("notification-bell")).getAttribute("aria-label");
     }
 
     public LoginPage logout() {

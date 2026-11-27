@@ -68,6 +68,22 @@ L'icône de graphique à côté d'un quiz, dans le programme, ouvre ses **résul
 
 La page se met à jour toute seule quand un apprenant envoie ses réponses.
 
+## Votre tableau de bord
+
+La page **Accueil** montre comment se portent vos cours, mise à jour en direct :
+
+- les totaux : cours publiés, apprenants, progression moyenne, cours terminés, taux de réussite aux quiz ;
+- le graphique des **inscriptions par semaine** sur les 8 dernières semaines (le tableau des valeurs est lisible par les lecteurs d'écran) ;
+- l'**activité récente** : inscriptions, quiz envoyés, cours terminés ;
+- un tableau par cours : inscrits, apprenants actifs sur 7 jours, progression moyenne, part qui a terminé, réussite aux quiz. Cliquez sur un titre pour ouvrir ses apprenants ;
+- les **apprenants à relancer** : inscrits à un cours non terminé et sans activité depuis plus de 7 jours. **Écrire** ouvre un e-mail prérempli.
+
+La cloche en haut à droite garde toutes vos notifications, y compris celles reçues hors ligne.
+
+## Suivre vos apprenants
+
+L'onglet **Apprenants** d'un cours liste chaque inscrit avec sa progression, ses leçons terminées et quiz réussis, le temps passé, son score moyen, sa dernière visite et, s'il a terminé, le code de son certificat. La liste se met à jour en direct quand un apprenant avance.
+
 ## Informations du cours
 
 Dans l'onglet **Informations** :

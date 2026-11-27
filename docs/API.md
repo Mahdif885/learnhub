@@ -136,8 +136,35 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 
 Accès au contenu d'un fichier : public pour l'image de couverture d'un cours publié ; sinon l'auteur de l'upload, les admins, et les utilisateurs autorisés à ouvrir une leçon qui l'utilise.
 
-## Prévues (par branche)
+### Tableaux de bord
 
-| Branche | Endpoints |
-|---|---|
-| `feature/dashboards` | `GET /trainer/stats`, `GET /admin/stats`, `GET/PATCH /admin/users` |
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/me/dashboard` | connecté | apprenant : cours à reprendre, statistiques (cours en cours/terminés, leçons, temps, score moyen), cours en cours, 5 derniers quiz, certificats |
+| GET | `/trainer/dashboard` | formateur, admin | totaux, statistiques par cours (inscrits, actifs sur 7 jours, progression moyenne, taux de réussite), apprenants inactifs, inscriptions par semaine (8 semaines). Un admin voit tous les cours |
+| GET | `/trainer/courses/{id}/learners` | formateur du cours, admin | progression détaillée de chaque inscrit : étapes faites, temps passé, score moyen, code de certificat |
+
+Un apprenant est « à relancer » s'il est inscrit à un cours non terminé sans activité depuis plus de 7 jours.
+
+### Notifications
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/me/notifications?limit=20` | connecté | `{items, unreadCount}`, la plus récente d'abord |
+| POST | `/me/notifications/read-all` | connecté | marque tout comme lu → 204 |
+
+Chaque notification envoyée en temps réel (voir ci-dessous) est d'abord enregistrée : un utilisateur hors ligne la retrouve à sa prochaine connexion.
+
+### Administration (admin)
+
+| Méthode | Chemin | Description |
+|---|---|---|
+| GET | `/admin/stats` | comptes par rôle, cours publiés/brouillons, inscriptions, cours terminés, certificats, tentatives de quiz, nouveaux comptes et inscriptions par semaine |
+| GET | `/admin/users?q=&role=&page=0&size=20` | recherche par nom ou e-mail, filtre par rôle, paginé |
+| PATCH | `/admin/users/{id}` | `{role?, enabled?}` ; un compte désactivé ne peut plus se connecter (403) |
+| POST | `/admin/categories` | `{name}` → 201 ; 409 si le nom existe déjà (casse ignorée) |
+| PUT | `/admin/categories/{id}` | renommer |
+| DELETE | `/admin/categories/{id}` | 204 ; 409 si des cours l'utilisent |
+
+- Un admin ne peut pas modifier son propre compte (400) : il ne peut donc pas se retirer ses droits par erreur.
+- La plateforme garde toujours au moins un administrateur actif (409).
