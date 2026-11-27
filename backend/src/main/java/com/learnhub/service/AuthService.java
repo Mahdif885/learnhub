@@ -1,5 +1,6 @@
 package com.learnhub.service;
 
+import com.learnhub.security.LoginThrottle;
 import com.learnhub.domain.Role;
 import com.learnhub.domain.User;
 import com.learnhub.dto.AuthResponse;
@@ -16,18 +17,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 
-/** Registration, login and profile lookup. */
+/**
+ * Registration, login and profile lookup. New accounts get an e-mail verification link; failed logins are
+ * counted by {@link LoginThrottle}.
+ */
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginThrottle throttle;
+    private final AccountService accounts;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+                       LoginThrottle throttle, AccountService accounts) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.throttle = throttle;
+        this.accounts = accounts;
     }
 
     @Transactional
@@ -41,19 +50,29 @@ public class AuthService {
         }
         User user = new User(email, passwordEncoder.encode(request.password()),
                 request.firstName().trim(), request.lastName().trim(), request.role());
+        user.setEmailVerified(false);
         userRepository.save(user);
+        accounts.sendVerification(user);
         return buildResponse(user);
     }
 
+    /** @param address the caller's IP address, for the per-address limit (may be null) */
     @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByEmailIgnoreCase(normalize(request.email()))
+    public AuthResponse login(LoginRequest request, String address) {
+        String email = normalize(request.email());
+        throttle.check(email, address);
+        User user = userRepository.findByEmailIgnoreCase(email)
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
-                // Same message for unknown email and wrong password: do not reveal which accounts exist.
-                .orElseThrow(() -> ApiException.unauthorized("Adresse e-mail ou mot de passe incorrect"));
+                .orElse(null);
+        if (user == null) {
+            throttle.failed(email, address);
+            // Same message for unknown email and wrong password: do not reveal which accounts exist.
+            throw ApiException.unauthorized("Adresse e-mail ou mot de passe incorrect");
+        }
         if (!user.isEnabled()) {
             throw ApiException.forbidden("Ce compte est désactivé");
         }
+        throttle.succeeded(email);
         return buildResponse(user);
     }
 

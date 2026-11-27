@@ -15,7 +15,8 @@ public record AppProperties(
         Certificates certificates,
         Seed seed,
         Tutor tutor,
-        Payments payments
+        Payments payments,
+        Mail mail
 ) {
     public record Jwt(String secret, long expirationMinutes) {}
 
@@ -102,6 +103,25 @@ public record AppProperties(
 
         public boolean stripe() {
             return provider.equals("stripe");
+        }
+    }
+
+    /**
+     * Account e-mails.
+     *
+     * @param from      sender address
+     * @param publicUrl frontend address, for the links in the e-mails
+     */
+    public record Mail(String from, String publicUrl) {
+
+        public Mail {
+            if (from == null || from.isBlank()) {
+                from = "LearnHub <no-reply@learnhub.local>";
+            }
+            if (publicUrl == null || publicUrl.isBlank()) {
+                publicUrl = "http://localhost:3000";
+            }
+            publicUrl = publicUrl.replaceAll("/+$", "");
         }
     }
 }

@@ -70,8 +70,24 @@ services:
       PAYMENT_CURRENCY: ${PAYMENT_CURRENCY:-eur}
       PREMIUM_MONTHLY_CENTS: ${PREMIUM_MONTHLY_CENTS:-990}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      # Account e-mails (verification, password reset): caught by Mailpit, read them at http://localhost:8025
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-LearnHub <no-reply@learnhub.local>}
     ports:
       - "8080:8080"
+
+  # Development mail server: catches every e-mail the backend sends and shows them in a web inbox.
+  # Nothing leaves the machine.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # web inbox
 
   frontend:
     build: ./frontend
