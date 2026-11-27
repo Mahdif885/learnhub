@@ -1,8 +1,11 @@
 import ContentCopy from '@mui/icons-material/ContentCopy';
+import LinkedIn from '@mui/icons-material/LinkedIn';
+import ShareOutlined from '@mui/icons-material/ShareOutlined';
 import { Box, Button, Link, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { formatDate, formatPercent } from '../../lib/format';
+import { linkedInAddToProfileUrl, linkedInShareUrl } from '../../lib/linkedin';
 import { tokens } from '../../theme/theme';
 import type { Certificate } from '../../types/certificate';
 import { DownloadCertificateButton } from './DownloadCertificateButton';
@@ -71,6 +74,25 @@ export function CertificateCard({ certificate }: { certificate: Certificate }) {
       </Box>
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', rowGap: 1, alignItems: 'center' }}>
         <DownloadCertificateButton certificate={certificate} variant="contained" />
+        <Button
+          variant="outlined"
+          startIcon={<LinkedIn />}
+          href={linkedInAddToProfileUrl(certificate)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="linkedin-add"
+        >
+          Ajouter à LinkedIn
+        </Button>
+        <Button
+          startIcon={<ShareOutlined />}
+          href={linkedInShareUrl(certificate)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Partager sur LinkedIn (nouvel onglet)"
+        >
+          Partager
+        </Button>
         <Tooltip title={copied ? 'Lien copié' : 'Copier le lien public de vérification'}>
           <Button startIcon={<ContentCopy />} onClick={copy}>
             {copied ? 'Lien copié' : 'Copier le lien de vérification'}

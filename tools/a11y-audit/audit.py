@@ -17,6 +17,7 @@ def routes(role, det):
         ('/api/me/notifications', M.notifs), ('/api/me/dashboard', M.learner), ('/api/me/certificates', M.certs),
         ('/api/me/enrollments', [M.enr(1, "Introduction à React", "introduction-a-react", 60.0)]),
         ('/api/trainer/dashboard', M.trainer), ('/api/admin/stats', M.admin), ('/api/admin/users', M.users),
+        ('/reviews', {"average": 4.5, "count": 2, "distribution": [0, 0, 0, 1, 1], "mine": None, "canReview": True, "reason": None, "items": [{"id": 1, "authorName": "Amira T.", "rating": 5, "comment": "Très clair.", "createdAt": "2026-11-20T10:00:00Z", "updatedAt": "2026-11-20T10:00:00Z", "mine": False}]}),
         ('/learners', M.learners), ('/api/categories', [{"id": 1, "name": "Développement Web", "slug": "developpement-web"}]),
         ('verify/LH-2026-7KQ2MX9A', M.ver),
         ('/quizzes/5/results', M.results), ('/api/quizzes/5', M.info), ('/api/attempts/41', M.running), ('/api/attempts/40', M.finished),

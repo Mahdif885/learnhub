@@ -36,19 +36,31 @@ Toutes les erreurs ont la même forme :
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
 | GET | `/categories` | public | catégories, triées par nom |
-| GET | `/courses?q=&category=&level=&page=0&size=12` | public | cours publiés, les plus récents d'abord → `{content, page, size, totalElements, totalPages}` |
-| GET | `/courses/{slug}` | public | page du cours : résumé, description, programme, `enrolled`, `canEdit`, `progress` (si inscrit). Un brouillon renvoie 404 sauf à son formateur et aux admins |
+| GET | `/courses?q=&category=&level=&page=0&size=12` | public | cours publiés, les plus récents d'abord → `{content, page, size, totalElements, totalPages}` ; `q` cherche dans le titre, le résumé et les compétences ; chaque cours porte `ratingAverage` et `ratingCount` |
+| GET | `/courses/{slug}` | public | page du cours : résumé, description, `objectives`, `skills`, programme, `trainerStats` (cours publiés et apprenants du formateur), `enrolled`, `canEdit`, `progress` (si inscrit). Un brouillon renvoie 404 sauf à son formateur et aux admins |
 | POST | `/courses/{id}/enroll` | apprenant | inscription → 201, ou 200 si déjà inscrit |
 | GET | `/lessons/{id}` | connecté | contenu d'une leçon : 403 si la leçon n'est ni un aperçu gratuit, ni d'un cours suivi |
 | PUT | `/lessons/{id}/progress` | apprenant inscrit | `{positionSeconds, secondsSpent, completed}` (tous facultatifs) → progression de la leçon et du cours |
 | GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord, avec `progressPercent`, `status` et `resumeLessonId` |
+
+### Avis
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/courses/{id}/reviews` | public | `{average, count, distribution, items, mine, canReview, reason}` ; `distribution` : nombre d'avis par note, de 1 à 5 étoiles |
+| PUT | `/courses/{id}/reviews/mine` | apprenant inscrit | `{rating: 1 à 5, comment?}` : écrire ou modifier mon avis |
+| DELETE | `/courses/{id}/reviews/mine` | connecté | supprimer mon avis → 204 |
+
+- Seuls les apprenants inscrits **qui ont commencé le cours** (progression supérieure à 0 %) peuvent le noter : chaque avis vient de quelqu'un qui l'a réellement suivi. Un formateur ne peut pas noter son propre cours (403, avec la raison dans `reason`).
+- Un avis par apprenant et par cours ; l'auteur est affiché par son prénom et l'initiale de son nom.
+- Le formateur reçoit une notification `REVIEW_CREATED` à chaque nouvel avis.
 
 ### Création de cours (formateur, admin)
 
 | Méthode | Chemin | Description |
 |---|---|---|
 | GET | `/trainer/courses` | mes cours (admin : tous) |
-| POST | `/trainer/courses` | créer un brouillon `{title, level, shortDescription, description, language, categoryId, estimatedDurationMinutes, thumbnailId}` → 201 |
+| POST | `/trainer/courses` | créer un brouillon `{title, level, shortDescription, description, language, categoryId, estimatedDurationMinutes, thumbnailId, objectives?, skills?}` → 201 ; `objectives` : 8 au plus, `skills` : 12 au plus (absents : inchangés) |
 | GET / PUT / DELETE | `/trainer/courses/{id}` | lire, modifier, supprimer (409 si des apprenants sont inscrits) |
 | POST | `/trainer/courses/{id}/publish` | publier (400 si aucune leçon) |
 | POST | `/trainer/courses/{id}/unpublish` | repasser en brouillon |

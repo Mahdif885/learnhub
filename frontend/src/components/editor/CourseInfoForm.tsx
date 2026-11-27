@@ -21,8 +21,19 @@ const schema = z.object({
   estimatedDurationMinutes: z
     .string()
     .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 10000), 'Entre 1 et 10 000 minutes'),
+  objectives: z
+    .string()
+    .refine((v) => lines(v).length <= 8, '8 objectifs au maximum')
+    .refine((v) => lines(v).every((l) => l.length <= 200), '200 caractères au maximum par objectif'),
+  skills: z
+    .string()
+    .refine((v) => skillList(v).length <= 12, '12 compétences au maximum')
+    .refine((v) => skillList(v).every((s) => s.length <= 40), '40 caractères au maximum par compétence'),
 });
 type FormValues = z.infer<typeof schema>;
+
+const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
+const skillList = (text: string) => text.split(',').map((s) => s.trim()).filter(Boolean);
 
 function toValues(course: CourseDetail): FormValues {
   const s = course.summary;
@@ -34,6 +45,8 @@ function toValues(course: CourseDetail): FormValues {
     language: s.language,
     categoryId: s.category ? String(s.category.id) : '',
     estimatedDurationMinutes: s.estimatedDurationMinutes ? String(s.estimatedDurationMinutes) : '',
+    objectives: course.objectives.join('\n'),
+    skills: course.skills.join(', '),
   };
 }
 
@@ -75,6 +88,8 @@ export function CourseInfoForm({
         categoryId: values.categoryId ? Number(values.categoryId) : null,
         estimatedDurationMinutes: values.estimatedDurationMinutes ? Number(values.estimatedDurationMinutes) : null,
         thumbnailId: thumbnail.id,
+        objectives: lines(values.objectives),
+        skills: skillList(values.skills),
       });
       reset(values);
       setMessage({ type: 'success', text: 'Modifications enregistrées.' });
@@ -107,7 +122,23 @@ export function CourseInfoForm({
             multiline
             minRows={6}
             {...register('description')}
-            helperText="Objectifs, prérequis, public visé. Affichée sur la page du cours."
+            helperText="Prérequis, public visé, déroulé. Affichée sur la page du cours ; la mise en forme Markdown est acceptée."
+          />
+          <TextField
+            label="Ce que les apprenants vont apprendre"
+            multiline
+            minRows={4}
+            {...register('objectives')}
+            error={Boolean(errors.objectives)}
+            helperText={errors.objectives?.message ?? 'Un objectif par ligne, 8 au maximum. Ex. : Écrire une requête SQL avec jointure'}
+            slotProps={{ htmlInput: { 'data-testid': 'course-objectives-input' } }}
+          />
+          <TextField
+            label="Compétences acquises"
+            {...register('skills')}
+            error={Boolean(errors.skills)}
+            helperText={errors.skills?.message ?? 'Séparées par des virgules, 12 au maximum. Ex. : SQL, PostgreSQL, Jointures'}
+            slotProps={{ htmlInput: { 'data-testid': 'course-skills-input' } }}
           />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <Controller

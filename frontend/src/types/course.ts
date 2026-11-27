@@ -37,6 +37,9 @@ export interface CourseSummary {
   enrollmentCount: number;
   publishedAt: string | null;
   updatedAt: string;
+  /** Average rating out of 5, null before the first review */
+  ratingAverage: number | null;
+  ratingCount: number;
 }
 
 export interface LessonSummary {
@@ -93,6 +96,11 @@ export interface CourseDetail {
   canEdit: boolean;
   /** Present when the viewer is enrolled. */
   progress: CourseProgress | null;
+  /** What the learner will be able to do */
+  objectives: string[];
+  skills: string[];
+  /** Published courses of the trainer and distinct learners enrolled in them */
+  trainerStats: { courses: number; learners: number };
 }
 
 export interface MediaFile {
@@ -148,6 +156,8 @@ export interface CoursePayload {
   categoryId: number | null;
   estimatedDurationMinutes: number | null;
   thumbnailId: number | null;
+  objectives?: string[];
+  skills?: string[];
 }
 
 export interface LessonPayload {
@@ -164,4 +174,27 @@ export interface PublicStats {
   learners: number;
   trainers: number;
   certificates: number;
+}
+
+export interface Review {
+  id: number;
+  /** First name and initial */
+  authorName: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  updatedAt: string;
+  mine: boolean;
+}
+
+export interface ReviewList {
+  average: number | null;
+  count: number;
+  /** Reviews per rating: index 0 for 1 star, index 4 for 5 stars */
+  distribution: number[];
+  items: Review[];
+  mine: Review | null;
+  canReview: boolean;
+  /** Why the signed-in user cannot review yet */
+  reason: string | null;
 }

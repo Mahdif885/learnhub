@@ -19,6 +19,7 @@ import com.learnhub.repository.CourseRepository;
 import com.learnhub.repository.LessonRepository;
 import com.learnhub.repository.MediaFileRepository;
 import com.learnhub.repository.UserRepository;
+import com.learnhub.service.CourseTexts;
 import com.learnhub.service.MediaService;
 import com.learnhub.service.StorageService;
 import org.slf4j.Logger;
@@ -126,7 +127,8 @@ public class DataSeeder implements ApplicationRunner {
     record CategorySeed(String name, String slug) {}
 
     record CourseSeed(String slug, String title, String category, String trainer, String level, Integer estimatedMinutes,
-                      String shortDescription, String description, List<ModuleSeed> modules) {}
+                      String shortDescription, String description, List<String> objectives, List<String> skills,
+                      List<ModuleSeed> modules) {}
 
     record ModuleSeed(String title, String description, List<LessonSeed> lessons, List<QuizSeed> quizzes) {}
 
@@ -173,6 +175,13 @@ public class DataSeeder implements ApplicationRunner {
      */
     private void upgradeLessons(CourseSeed seed) {
         courses.findBySlug(seed.slug()).ifPresent(course -> {
+            // Objectives and skills arrived after the first demo courses: fill them where still empty
+            if (course.getObjectives() == null && seed.objectives() != null) {
+                course.setObjectives(CourseTexts.joinLines(seed.objectives()));
+            }
+            if (course.getSkills() == null && seed.skills() != null) {
+                course.setSkills(CourseTexts.joinSkills(seed.skills()));
+            }
             Map<String, LessonSeed> byTitle = new HashMap<>();
             seed.modules().forEach(m -> m.lessons().forEach(l -> byTitle.put(l.title(), l)));
             int upgraded = 0;
@@ -236,6 +245,12 @@ public class DataSeeder implements ApplicationRunner {
         course.setSlug(seed.slug());
         course.setShortDescription(seed.shortDescription());
         course.setDescription(seed.description());
+        if (seed.objectives() != null) {
+            course.setObjectives(CourseTexts.joinLines(seed.objectives()));
+        }
+        if (seed.skills() != null) {
+            course.setSkills(CourseTexts.joinSkills(seed.skills()));
+        }
         course.setLevel(CourseLevel.valueOf(seed.level()));
         course.setStatus(CourseStatus.PUBLISHED);
         course.setPublishedAt(Instant.now());

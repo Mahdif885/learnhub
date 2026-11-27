@@ -17,5 +17,11 @@ public record CourseDetailDto(
         List<ModuleDto> modules,
         boolean enrolled,
         boolean canEdit,
-        CourseProgressDto progress
-) {}
+        CourseProgressDto progress,
+        List<String> objectives,
+        List<String> skills,
+        TrainerStats trainerStats
+) {
+    /** Published courses of the trainer and distinct learners enrolled in them. */
+    public record TrainerStats(long courses, long learners) {}
+}

@@ -111,12 +111,18 @@ Vos apprenants peuvent poser des questions à un tuteur IA depuis les leçons (b
 
 Les questions et réponses de vos quiz ne lui sont jamais transmises, et il refuse de donner les réponses. Vous pouvez l'essayer vous-même sur vos cours, même en brouillon.
 
+## Les avis sur vos cours
+
+Les apprenants qui ont commencé un de vos cours peuvent le noter (1 à 5 étoiles) et le commenter. Vous recevez une notification à chaque nouvel avis. La note moyenne s'affiche sur la page du cours et dans le catalogue. Vous ne pouvez pas noter vos propres cours.
+
 ## Informations du cours
 
 Dans l'onglet **Informations** :
 
 - **Résumé** : une ou deux phrases affichées dans le catalogue.
-- **Description détaillée** : objectifs, prérequis, public visé.
+- **Description détaillée** : prérequis, public visé, déroulé (mise en forme Markdown acceptée).
+- **Ce que les apprenants vont apprendre** : un objectif par ligne, 8 au maximum. Ils s'affichent avec des coches en haut de la page du cours : formulez-les comme des actions (« Écrire une requête avec jointure »).
+- **Compétences acquises** : séparées par des virgules, 12 au maximum. Elles apparaissent en étiquettes cliquables et la recherche du catalogue les prend en compte.
 - **Niveau, catégorie, langue** : servent de filtres dans le catalogue.
 - **Image de couverture** : PNG, JPEG ou WebP, idéalement 1200 × 675. Sans image, une couverture est générée à partir du titre.
 

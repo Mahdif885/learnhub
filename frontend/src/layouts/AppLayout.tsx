@@ -13,6 +13,7 @@ import {
   Box,
   Divider,
   Drawer,
+  Button,
   IconButton,
   List,
   ListItemButton,
@@ -26,7 +27,7 @@ import {
   useColorScheme,
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link as RouterLink, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
 import { NotificationBell } from '../components/dashboard/NotificationBell';
@@ -58,8 +59,10 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
-  if (!user) return null;
-  const items = NAV.filter((item) => !item.roles || item.roles.includes(user.role));
+  // Visitors can browse the catalog and course pages: a reduced menu and sign-in buttons
+  const items = user
+    ? NAV.filter((item) => !item.roles || item.roles.includes(user.role))
+    : [{ to: '/', label: 'Accueil', icon: <HomeOutlined /> }, NAV[1]!];
   const effectiveMode = mode === 'system' ? systemMode : mode;
 
   const navigation = (
@@ -138,8 +141,8 @@ export function AppLayout() {
             <MenuIcon />
           </IconButton>
           <Box sx={{ flex: 1 }} />
-          <RealtimeStatus />
-          <NotificationBell />
+          {user && <RealtimeStatus />}
+          {user && <NotificationBell />}
           <Tooltip title={effectiveMode === 'dark' ? 'Thème clair' : 'Thème sombre'}>
             <IconButton
               aria-label="Changer de thème"
@@ -148,40 +151,53 @@ export function AppLayout() {
               {effectiveMode === 'dark' ? <LightModeOutlined /> : <DarkModeOutlined />}
             </IconButton>
           </Tooltip>
-          <IconButton
-            data-testid="user-menu"
-            aria-label="Mon compte"
-            aria-haspopup="menu"
-            onClick={(event) => setMenuAnchor(event.currentTarget)}
-          >
-            <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: '0.9rem' }}>
-              {user.firstName[0]}
-              {user.lastName[0]}
-            </Avatar>
-          </IconButton>
-          <Menu
-            anchorEl={menuAnchor}
-            open={Boolean(menuAnchor)}
-            onClose={() => setMenuAnchor(null)}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-          >
-            <Box sx={{ px: 2, py: 1 }}>
-              <Typography sx={{ fontWeight: 600 }}>
-                {user.firstName} {user.lastName}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {user.email}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {ROLE_LABELS[user.role]}
-              </Typography>
-            </Box>
-            <Divider />
-            <MenuItem data-testid="logout" onClick={logout}>
-              Se déconnecter
-            </MenuItem>
-          </Menu>
+          {user ? (
+            <>
+            <IconButton
+              data-testid="user-menu"
+              aria-label="Mon compte"
+              aria-haspopup="menu"
+              onClick={(event) => setMenuAnchor(event.currentTarget)}
+            >
+              <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: '0.9rem' }}>
+                {user.firstName[0]}
+                {user.lastName[0]}
+              </Avatar>
+            </IconButton>
+            <Menu
+              anchorEl={menuAnchor}
+              open={Boolean(menuAnchor)}
+              onClose={() => setMenuAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              <Box sx={{ px: 2, py: 1 }}>
+                <Typography sx={{ fontWeight: 600 }}>
+                  {user.firstName} {user.lastName}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {user.email}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {ROLE_LABELS[user.role]}
+                </Typography>
+              </Box>
+              <Divider />
+              <MenuItem data-testid="logout" onClick={logout}>
+                Se déconnecter
+              </MenuItem>
+            </Menu>
+            </>
+          ) : (
+            <>
+              <Button component={RouterLink} to="/login" state={{ from: location.pathname }} data-testid="guest-login">
+                Se connecter
+              </Button>
+              <Button component={RouterLink} to="/register" variant="contained" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+                Créer un compte
+              </Button>
+            </>
+          )}
         </Toolbar>
       </AppBar>
 
