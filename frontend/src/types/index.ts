@@ -8,6 +8,8 @@ export interface User {
   role: Role;
   bio: string | null;
   createdAt: string;
+  /** Confirmed through the link e-mailed at sign-up */
+  emailVerified: boolean;
 }
 
 export interface AuthResponse {
