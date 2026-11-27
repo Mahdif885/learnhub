@@ -23,6 +23,7 @@ def routes(role, det):
         ('/quizzes/5/results', M.results), ('/api/quizzes/5', M.info), ('/api/attempts/41', M.running), ('/api/attempts/40', M.finished),
         ('/api/payments/config', M.pay_config), ('/api/payments/subscription', M.subscription), ('/api/payments/mine', M.purchases),
         ('/api/payments/confirm', M.paid), ('/api/payments/purchases/7', M.purchase),
+        ('/questions/inbox', M.qa_inbox), ('/questions', M.qa_list),
         ('/api/lessons/', M.lesson), ('/api/trainer/courses/', det), ('/api/courses/', det),
     ]
 
@@ -32,6 +33,7 @@ PAGES = [
     ('learner-dashboard', 'APPRENANT', '/'), ('catalog', 'APPRENANT', '/catalog'),
     ('course-detail', 'APPRENANT', '/catalog/introduction-a-react'),
     ('lesson', 'APPRENANT', '/learn/introduction-a-react/103'),
+    ('lesson-qa-open', 'APPRENANT', '/learn/introduction-a-react/103#question-31'),
     ('quiz-intro', 'APPRENANT', '/learn/introduction-a-react/quiz/5'),
     ('quiz-run', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=41'),
     ('quiz-result', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=40'),
@@ -43,6 +45,7 @@ PAGES = [
     ('course-info', 'FORMATEUR', '/studio/courses/1?tab=info'),
     ('quiz-editor', 'FORMATEUR', '/studio/quizzes/new?module=10&course=1'),
     ('quiz-results', 'FORMATEUR', '/studio/quizzes/5/results'),
+    ('questions-inbox', 'FORMATEUR', '/studio/questions'),
     ('admin-dashboard', 'ADMIN', '/'), ('admin-users', 'ADMIN', '/admin'), ('admin-categories', 'ADMIN', '/admin?tab=categories'),
 ]
 
@@ -79,9 +82,10 @@ async def run(width):
         await b.close()
     return out
 
-w = int(sys.argv[1]) if len(sys.argv) > 1 else 1280
-MODE = sys.argv[2] if len(sys.argv) > 2 else 'light'
-r = asyncio.run(run(w))
-json.dump(r, open(f'audit_{w}_{MODE}.json', 'w'), ensure_ascii=False, indent=1)
-for k, v in r.items():
-    print(k, 'HSCROLL' if v['hscroll'] else '', [(x['id'], x['impact'], len(x['nodes'])) for x in v['violations']])
+if __name__ == '__main__':
+    w = int(sys.argv[1]) if len(sys.argv) > 1 else 1280
+    MODE = sys.argv[2] if len(sys.argv) > 2 else 'light'
+    r = asyncio.run(run(w))
+    json.dump(r, open(f'audit_{w}_{MODE}.json', 'w'), ensure_ascii=False, indent=1)
+    for k, v in r.items():
+        print(k, 'HSCROLL' if v['hscroll'] else '', [(x['id'], x['impact'], len(x['nodes'])) for x in v['violations']])

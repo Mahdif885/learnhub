@@ -89,3 +89,15 @@ export function formatDateTime(iso: string | null | undefined): string {
 export function formatPrice(cents: number, currency = 'eur'): string {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
 }
+
+const relative = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
+/** "à l'instant", "il y a 5 minutes", "hier", then the date after a week. */
+export function formatRelative(iso: string, now = Date.now()): string {
+  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+  const abs = Math.abs(seconds);
+  if (abs < 45) return "à l'instant";
+  if (abs < 3600) return relative.format(Math.round(seconds / 60), 'minute');
+  if (abs < 86400) return relative.format(Math.round(seconds / 3600), 'hour');
+  if (abs < 7 * 86400) return relative.format(Math.round(seconds / 86400), 'day');
+  return formatDate(iso);
+}

@@ -1,5 +1,7 @@
 import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
-import { Badge, Box, Divider, IconButton, Menu, Typography } from '@mui/material';
+import { Badge, Box, Divider, IconButton, Menu, MenuItem, Typography } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
+import { notificationLink } from '../../lib/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { notificationApi } from '../../api/dashboard';
@@ -15,6 +17,7 @@ const REFRESHED_BY_NOTIFICATIONS = [
   'admin-stats',
   'enrollments',
   'certificates',
+  'questions-inbox',
 ];
 
 /**
@@ -24,6 +27,7 @@ const REFRESHED_BY_NOTIFICATIONS = [
 export function NotificationBell() {
   const queryClient = useQueryClient();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const navigate = useNavigate();
   const notifications = useQuery({ queryKey: ['notifications'], queryFn: () => notificationApi.list(30) });
 
   useSubscription<NotificationMessage>('/user/queue/notifications', () => {
@@ -68,17 +72,37 @@ export function NotificationBell() {
             Aucune notification pour le moment.
           </Typography>
         ) : (
-          items.map((item) => (
-            <Box key={item.id ?? item.timestamp} sx={{ px: 2, py: 1.25, '&:not(:last-of-type)': { borderBottom: 1, borderColor: 'divider' } }}>
-              <Typography sx={{ fontWeight: item.read ? 400 : 600 }}>{item.title}</Typography>
-              <Typography variant="body2" color="text.secondary">
-                {item.message}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {formatDateTime(item.timestamp)}
-              </Typography>
-            </Box>
-          ))
+          items.map((item) => {
+            const link = notificationLink(item);
+            const content = (
+              <Box sx={{ minWidth: 0, whiteSpace: 'normal' }}>
+                <Typography sx={{ fontWeight: item.read ? 400 : 600 }}>{item.title}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {item.message}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {formatDateTime(item.timestamp)}
+                </Typography>
+              </Box>
+            );
+            const sx = { px: 2, py: 1.25, '&:not(:last-of-type)': { borderBottom: 1, borderColor: 'divider' } };
+            return link ? (
+              <MenuItem
+                key={item.id ?? item.timestamp}
+                sx={sx}
+                onClick={() => {
+                  setAnchor(null);
+                  navigate(link);
+                }}
+              >
+                {content}
+              </MenuItem>
+            ) : (
+              <Box key={item.id ?? item.timestamp} sx={sx}>
+                {content}
+              </Box>
+            );
+          })
         )}
       </Menu>
     </>

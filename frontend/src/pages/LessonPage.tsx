@@ -19,6 +19,7 @@ import { useLessonTracking } from '../lib/useLessonTracking';
 import { tokens } from '../theme/theme';
 import { RichText } from '../components/content/RichText';
 import { TutorLauncher } from '../components/tutor/TutorPanel';
+import { LessonQuestions } from '../components/qa/LessonQuestions';
 import type { CourseDetail, Lesson } from '../types/course';
 
 /** Lesson player: outline on the side, the video, document or text in the main area. */
@@ -144,6 +145,7 @@ export function LessonPage() {
           current={{ kind: 'lesson', id }}
           emphasizeNext={!tracking.tracked || tracking.completed}
         />
+        {lesson.data && <LessonQuestions key={lesson.data.id} lessonId={lesson.data.id} />}
         {/* Room so the tutor button never hides the last controls */}
         <Box sx={{ height: 72 }} />
       </Box>
