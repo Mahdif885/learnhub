@@ -23,24 +23,39 @@ Toutes les erreurs ont la même forme :
 | GET | `/health` | public | état de l'API |
 | POST | `/auth/register` | public | inscription (`role` : `APPRENANT` ou `FORMATEUR`) → 201 `{token, expiresAt, user}` |
 | POST | `/auth/login` | public | connexion → `{token, expiresAt, user}` |
-| GET | `/auth/me` | connecté | profil de l'utilisateur courant |
+| GET | `/auth/me` | connecté | profil de l'utilisateur courant, avec `emailVerified` |
+| POST | `/auth/forgot-password` | public | `{email}` → 204, que le compte existe ou non ; e-mail avec un lien d'une heure (3 par heure et par compte) |
+| POST | `/auth/reset-password` | public | `{token, password}` → 204 ; lien à usage unique ; déconnecte les autres sessions |
+| POST | `/auth/verify-email` | public | `{token}` → l'utilisateur, adresse confirmée (lien valable 24 h, envoyé à l'inscription) |
+| PUT | `/me/profile` | connecté | `{firstName, lastName, bio}` → l'utilisateur |
+| PUT | `/me/password` | connecté | `{currentPassword, newPassword}` → `{token, expiresAt, user}` : nouveau jeton, les autres sessions sont déconnectées |
+| POST | `/me/verification-email` | connecté | renvoie le lien de confirmation → 204 (un par minute) |
+
+- **Connexion limitée** : 5 échecs sur un compte, ou 20 depuis une même adresse IP, en 15 minutes bloquent la connexion 15 minutes (429).
+- Les jetons JWT portent une empreinte du mot de passe : en changer invalide tous les jetons émis avant.
+- Les liens envoyés par e-mail contiennent un jeton aléatoire dont seule l'empreinte SHA-256 est stockée.
 
 ### Public
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
 | GET | `/public/stats` | **public** | `{publishedCourses, learners, trainers, certificates}` pour la page d'accueil |
+| GET | `/public/trainers/{id}` | **public** | page d'un formateur : présentation, `courseCount`, `learners`, `ratingAverage`, `ratingCount`, `skills`, `courses`, `reviews` (6 derniers avis commentés). 404 pour un apprenant ou un compte désactivé |
 
 ### Catalogue et apprentissage
 
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
 | GET | `/categories` | public | catégories, triées par nom |
-| GET | `/courses?q=&category=&level=&page=0&size=12` | public | cours publiés, les plus récents d'abord → `{content, page, size, totalElements, totalPages}` ; `q` cherche dans le titre, le résumé et les compétences ; chaque cours porte `ratingAverage`, `ratingCount` et `priceCents` (`null` : gratuit) |
+| GET | `/courses?q=&category=&level=&price=&sort=&page=0&size=12` | public | cours publiés ; `price` : `free` ou `paid` ; `sort` : `newest` (défaut), `popular` (le plus d'inscrits), `rating` (mieux notés, les cours sans avis en dernier), `price` (prix croissant) → `{content, page, size, totalElements, totalPages}` ; `q` cherche dans le titre, le résumé et les compétences ; chaque cours porte `ratingAverage`, `ratingCount` et `priceCents` (`null` : gratuit) |
 | GET | `/courses/{slug}` | public | page du cours : résumé, description, `objectives`, `skills`, programme, `trainerStats` (cours publiés et apprenants du formateur), `enrolled`, `canEdit`, `progress` (si inscrit), `offer` (`{paid, priceCents, purchased, premium, canLearn}`, voir Paiements). Un brouillon renvoie 404 sauf à son formateur et aux admins |
+| GET | `/courses/{slug}/related` | public | jusqu'à 3 cours publiés similaires : compétences communes (×2), même catégorie, puis les plus suivis |
 | POST | `/courses/{id}/enroll` | apprenant | inscription → 201, ou 200 si déjà inscrit ; **402** pour un cours payant ni acheté ni couvert par Premium |
 | GET | `/lessons/{id}` | connecté | contenu d'une leçon : 403 si la leçon n'est ni un aperçu gratuit, ni d'un cours suivi |
 | PUT | `/lessons/{id}/progress` | apprenant inscrit | `{positionSeconds, secondsSpent, completed}` (tous facultatifs) → progression de la leçon et du cours |
+| GET | `/lessons/{id}/note` | qui peut ouvrir la leçon | ma note privée sur la leçon (`content` vide s'il n'y en a pas) |
+| PUT | `/lessons/{id}/note` | idem | `{content}` (10 000 caractères au plus) ; un contenu vide supprime la note |
+| GET | `/me/notes?courseId=` | connecté | mes notes d'un cours, dans l'ordre du programme |
 | GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord, avec `progressPercent`, `status` et `resumeLessonId` |
 
 ### Avis
@@ -54,6 +69,32 @@ Toutes les erreurs ont la même forme :
 - Seuls les apprenants inscrits **qui ont commencé le cours** (progression supérieure à 0 %) peuvent le noter : chaque avis vient de quelqu'un qui l'a réellement suivi. Un formateur ne peut pas noter son propre cours (403, avec la raison dans `reason`).
 - Un avis par apprenant et par cours ; l'auteur est affiché par son prénom et l'initiale de son nom.
 - Le formateur reçoit une notification `REVIEW_CREATED` à chaque nouvel avis.
+
+### Questions et réponses sous les leçons
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/lessons/{id}/questions?sort=recent\|votes` | qui peut ouvrir la leçon | `{items, canAsk, canModerate}` ; chaque question porte ses réponses, `votes`, `voted`, `resolved`, `answeredByTrainer` |
+| POST | `/lessons/{id}/questions` | inscrit avec accès, formateur, admin | `{title, body}` → 201 |
+| POST | `/questions/{id}/answers` | idem | `{body}` → 201 |
+| POST | `/questions/{id}/vote` | idem, pas sur sa propre question | « J'ai la même question », bascule → `{votes, voted}` |
+| POST | `/questions/{id}/answers/{answerId}/accept` | auteur de la question, formateur, admin | marque (ou retire) la solution |
+| DELETE | `/questions/{id}` | auteur, formateur du cours, admin | → 204 |
+| DELETE | `/questions/{id}/answers/{answerId}` | idem | → 204 |
+| GET | `/questions/inbox?unanswered=true` | formateur, admin | questions de mes cours (de tous les cours pour un admin), les plus récentes d'abord ; `answered` si le formateur ou un admin a répondu ou si une solution est choisie |
+
+- Auteurs affichés par leur prénom et l'initiale du nom ; le formateur du cours par son nom complet avec le badge `TRAINER`, les admins avec `ADMIN`.
+- Notifications : `QUESTION_ASKED` au formateur, `QUESTION_ANSWERED` à l'auteur de la question.
+- Temps réel : chaque changement est annoncé sur `/topic/lessons/{id}/questions` (voir plus bas).
+- 30 messages (questions et réponses) par heure et par utilisateur.
+
+### Annonces de cours
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/courses/{courseId}/announcements` | inscrits, formateur, admin | `{items, canPost}`, la plus récente d'abord ; `recipients` n'est donné qu'au formateur |
+| POST | `/courses/{courseId}/announcements` | formateur du cours, admin | `{title, body, email}` → 201 ; notification `COURSE_ANNOUNCEMENT` à chaque inscrit, et e-mail si `email` ; 10 par cours et par jour |
+| DELETE | `/courses/{courseId}/announcements/{id}` | formateur du cours, admin | → 204 |
 
 ### Création de cours (formateur, admin)
 
@@ -117,6 +158,16 @@ Règles :
 - Chaque tentative compte dans la limite, y compris celles expirées.
 - Une fois le quiz passé par un apprenant, seuls les textes, les explications et l'ordre restent modifiables (`409` sinon), pour que les notes déjà données restent justes.
 
+### Génération de questions par IA (formateur, admin)
+
+| Méthode | Chemin | Description |
+|---|---|---|
+| POST | `/trainer/modules/{id}/quiz-drafts` | `{count: 1..10, types?, avoid?, focus?}` → `{questions, rejected, model}` : questions proposées à partir du texte des leçons et des PDF du module, au format de l'éditeur de quiz. Rien n'est enregistré |
+
+- Même modèle que le tuteur (Ollama local par défaut), en mode JSON. 503 si le modèle ne répond pas, 400 si le module n'a pas assez de texte, 502 si aucune proposition n'est exploitable.
+- Les propositions sont vérifiées : nombre de bonnes réponses selon le type, doublons et questions déjà présentes (`avoid`) écartés ; le vrai/faux est normalisé en « Vrai » / « Faux ».
+- Une génération à la fois par formateur, 20 par heure.
+
 ### Progression
 
 Un cours est fait d'**étapes** : ses leçons (terminées) et ses quiz (réussis au moins une fois). La progression est la part d'étapes faites. À 100 %, l'inscription passe à `COMPLETED`, définitivement : un cours terminé le reste même si le formateur ajoute une leçon ensuite.
@@ -179,7 +230,8 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 
 | Destination | Événements |
 |---|---|
-| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant), `REVIEW_CREATED` et `COURSE_SOLD` (formateur), `PURCHASE_CONFIRMED` et `PREMIUM_STARTED` (apprenant) |
+| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant), `REVIEW_CREATED` et `COURSE_SOLD` (formateur), `PURCHASE_CONFIRMED` et `PREMIUM_STARTED` (apprenant), `QUESTION_ASKED` (formateur), `QUESTION_ANSWERED`, `COURSE_ANNOUNCEMENT` et `REVIEW_REMOVED` (apprenant) |
+| `/topic/lessons/{id}/questions` | questions et réponses d'une leçon : `{type, lessonId, questionId}` avec `type` parmi `QUESTION_CREATED`, `QUESTION_DELETED`, `ANSWER_CREATED`, `ANSWER_DELETED`, `ACCEPTED`, `VOTED`. L'événement ne contient pas le texte : le client recharge la liste par l'API. Abonnement refusé si l'utilisateur ne peut pas ouvrir la leçon |
 | `/user/queue/tutor` | réponse du tuteur IA en cours d'écriture : `DELTA` (morceau de texte), `DONE` (message complet enregistré), `ERROR` (message lisible, rien n'est enregistré) ; chaque événement porte `replyId` et `courseId` |
 | `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
 
@@ -218,6 +270,8 @@ Chaque notification envoyée en temps réel (voir ci-dessous) est d'abord enregi
 |---|---|---|
 | GET | `/admin/stats` | chiffre d'affaires (`revenueCents`), abonnés Premium (`premiumSubscribers`), comptes par rôle, cours publiés/brouillons, inscriptions, cours terminés, certificats, tentatives de quiz, nouveaux comptes et inscriptions par semaine |
 | GET | `/admin/users?q=&role=&page=0&size=20` | recherche par nom ou e-mail, filtre par rôle, paginé |
+| GET | `/admin/reviews?q=&page=0&size=20` | tous les avis, du plus récent au plus ancien ; `q` cherche dans le commentaire, le titre du cours et le nom de l'auteur |
+| DELETE | `/admin/reviews/{id}?reason=` | retire un avis ; son auteur reçoit `REVIEW_REMOVED` avec le motif |
 | PATCH | `/admin/users/{id}` | `{role?, enabled?}` ; un compte désactivé ne peut plus se connecter (403) |
 | POST | `/admin/categories` | `{name}` → 201 ; 409 si le nom existe déjà (casse ignorée) |
 | PUT | `/admin/categories/{id}` | renommer |
