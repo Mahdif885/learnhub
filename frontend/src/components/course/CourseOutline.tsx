@@ -118,7 +118,7 @@ export function CourseOutline({
                         {lesson.title}
                       </Typography>
                       {lesson.preview && !dense && (
-                        <Typography variant="body2" sx={{ color: tokens.green, fontWeight: 600 }}>
+                        <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600 }}>
                           Aperçu gratuit
                         </Typography>
                       )}

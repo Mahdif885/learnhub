@@ -59,6 +59,16 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600, letterSpacing: 0 },
   },
   components: {
+    // A clearly visible focus ring for keyboard users, on every focusable element
+    MuiCssBaseline: {
+      styleOverrides: {
+        // !important: MUI components reset their own outline, which would otherwise win
+        '*:focus-visible:not(main)': {
+          outline: '3px solid var(--mui-palette-primary-main) !important',
+          outlineOffset: '2px',
+        },
+      },
+    },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { borderRadius: 8, paddingInline: 18 } },

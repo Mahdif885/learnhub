@@ -29,7 +29,7 @@ export function AuthLayout() {
           </Typography>
           <LearningPath />
         </Box>
-        <Typography sx={{ color: 'rgba(244,247,246,0.45)', fontSize: '0.85rem' }}>
+        <Typography sx={{ color: 'rgba(244,247,246,0.7)', fontSize: '0.85rem' }}>
           Plateforme d'apprentissage en ligne
         </Typography>
       </Box>

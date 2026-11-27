@@ -23,7 +23,7 @@ export function CourseCard({ course }: { course: CourseSummary }) {
               {course.category.name}
             </Typography>
           )}
-          <Typography variant="h5" component="h3" sx={{ lineHeight: 1.25 }}>
+          <Typography variant="h5" component="h2" sx={{ lineHeight: 1.25 }}>
             {course.title}
           </Typography>
           {course.shortDescription && (

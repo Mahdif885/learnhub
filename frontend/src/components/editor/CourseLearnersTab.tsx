@@ -41,7 +41,7 @@ export function CourseLearnersTab({ courseId }: { courseId: number }) {
   }
 
   return (
-    <TableContainer component={Paper} variant="outlined">
+    <TableContainer component={Paper} variant="outlined" tabIndex={0} role="region" aria-label="Apprenants du cours, défilement horizontal">
       <Table size="small" aria-label="Apprenants du cours">
         <TableHead>
           <TableRow>
