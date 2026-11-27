@@ -21,6 +21,7 @@ import { LevelChip, StatusChip } from '../components/course/CourseChips';
 import { CourseCover } from '../components/course/CourseCover';
 import { CourseOutline } from '../components/course/CourseOutline';
 import { CourseAnnouncements } from '../components/announcement/CourseAnnouncements';
+import { RelatedCourses } from '../components/course/RelatedCourses';
 import { CourseReviews } from '../components/course/CourseReviews';
 import { RatingSummary } from '../components/course/RatingSummary';
 import { RichText } from '../components/content/RichText';
@@ -423,6 +424,8 @@ export function CourseDetailPage() {
           <CourseReviews courseId={summary.id} slug={slug} />
         </Box>
       </Box>
+
+      <RelatedCourses slug={slug} />
 
       {!detail.enrolled && !detail.canEdit && (isLearner || !user) && !detail.offer?.paid && (
         <Paper sx={{ p: { xs: 3, md: 4 }, borderRadius: '16px', bgcolor: tokens.ink, maxWidth: 820 }}>

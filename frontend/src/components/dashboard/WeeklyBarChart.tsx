@@ -9,7 +9,7 @@ const weekLabel = (iso: string) =>
  * Counts per week, one series: thin bars rounded at the top, recessive grid, a tooltip on hover.
  * The title names the series, so there is no legend; the table below the chart gives the exact values.
  */
-export function WeeklyBarChart({ title, unit, data }: { title: string; unit: string; data: WeekCount[] }) {
+export function WeeklyBarChart({ title, unit, data, color }: { title: string; unit: string; data: WeekCount[]; color?: string }) {
   const theme = useTheme();
   const rows = data.map((d) => ({ week: weekLabel(d.weekStart), count: d.count }));
   const total = data.reduce((sum, d) => sum + d.count, 0);
@@ -48,7 +48,7 @@ export function WeeklyBarChart({ title, unit, data }: { title: string; unit: str
               formatter={(value) => [`${value} ${unit}`, '']}
               separator=""
             />
-            <Bar dataKey="count" fill={theme.palette.primary.main} radius={[4, 4, 0, 0]} maxBarSize={28} />
+            <Bar dataKey="count" fill={color ?? theme.palette.primary.main} radius={[4, 4, 0, 0]} maxBarSize={28} />
           </BarChart>
         </ResponsiveContainer>
       </Box>

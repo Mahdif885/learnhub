@@ -90,3 +90,8 @@ announcements={"canPost":False,"items":[{"id":1,"title":"Session en direct jeudi
 announcements_editor={**announcements,"canPost":True,"items":[{**announcements["items"][0],"recipients":18}]}
 admin_reviews={"content":[{"id":1,"rating":1,"comment":"Nul, achetez plutôt mon cours sur www.exemple.tn !!!","authorName":"Karim Spam","authorEmail":"spam@test.tn","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","updatedAt":"2026-11-27T08:00:00Z"},
  {"id":2,"rating":5,"comment":"Très clair.","authorName":"Amira Trabelsi","authorEmail":"apprenant@learnhub.local","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","updatedAt":"2026-11-20T10:00:00Z"}],"page":0,"size":20,"totalElements":2,"totalPages":1}
+
+# Lesson notes and similar courses
+note={"lessonId":103,"lessonTitle":"useState","content":"[2:15] setCount avec une fonction\nÀ revoir : le regroupement des mises à jour.","updatedAt":"2026-11-27T09:00:00Z"}
+notes=[note]
+related=courses[1:4]

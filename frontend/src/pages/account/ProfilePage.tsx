@@ -1,7 +1,8 @@
 import CheckCircle from '@mui/icons-material/CheckCircle';
 import ErrorOutline from '@mui/icons-material/ErrorOutlineOutlined';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Alert, Avatar, Box, Button, Chip, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Avatar, Box, Button, Chip, Link, Paper, Stack, TextField, Typography } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
@@ -32,6 +33,11 @@ export function ProfilePage() {
           <Typography color="text.secondary">
             {ROLE_LABELS[user.role]} · membre depuis le {formatDate(user.createdAt)}
           </Typography>
+          {user.role !== 'APPRENANT' && (
+            <Link component={RouterLink} to={`/trainers/${user.id}`} sx={{ fontWeight: 600 }} data-testid="public-profile-link">
+              Voir ma page publique de formateur
+            </Link>
+          )}
         </Box>
       </Stack>
       <Stack spacing={3}>

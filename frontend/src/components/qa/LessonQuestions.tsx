@@ -41,7 +41,7 @@ const solvedChipSx = { bgcolor: tokens.saffron, color: '#1f1a00', '& .MuiChip-ic
  * Questions and answers under a lesson. Updated live: the server announces each change on the lesson's
  * topic and the list is reloaded through the API.
  */
-export function LessonQuestions({ lessonId }: { lessonId: number }) {
+export function LessonQuestions({ lessonId, embedded = false }: { lessonId: number; embedded?: boolean }) {
   const queryClient = useQueryClient();
   const location = useLocation();
   const [sort, setSort] = useState<Sort>('recent');
@@ -90,9 +90,9 @@ export function LessonQuestions({ lessonId }: { lessonId: number }) {
     });
 
   return (
-    <Box component="section" aria-labelledby="qa-title" sx={{ mt: 5 }} data-testid="lesson-qa">
+    <Box component="section" aria-labelledby="qa-title" sx={{ mt: embedded ? 0 : 5 }} data-testid="lesson-qa">
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5, mb: 2 }}>
-        <Typography variant="h4" component="h2" id="qa-title">
+        <Typography variant={embedded ? 'h5' : 'h4'} component="h2" id="qa-title">
           Questions et réponses
           {questions.data && (
             <Typography component="span" color="text.secondary" sx={{ ml: 1, fontSize: '0.7em', fontWeight: 500 }}>
