@@ -64,6 +64,7 @@ public class JerseyConfig extends ResourceConfig {
         register(PaymentResource.class);
         register(LessonQuestionResource.class);
         register(QuestionResource.class);
+        register(CourseAnnouncementResource.class);
 
         // Features
         register(MultiPartFeature.class);          // multipart/form-data uploads

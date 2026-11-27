@@ -31,4 +31,6 @@ public interface CourseRepository extends JpaRepository<Course, Long>, JpaSpecif
     long countByTrainerIdAndStatus(Long trainerId, CourseStatus status);
 
     boolean existsByCategoryId(Long categoryId);
+
+    List<Course> findByTrainerIdAndStatusOrderByPublishedAtDesc(Long trainerId, CourseStatus status);
 }

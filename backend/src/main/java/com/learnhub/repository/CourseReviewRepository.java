@@ -30,4 +30,26 @@ public interface CourseReviewRepository extends JpaRepository<CourseReview, Long
     @Modifying
     @Query("delete from CourseReview r where r.course.id = :courseId")
     int deleteByCourseId(@Param("courseId") Long courseId);
+
+    /** [average, count] of all ratings on a trainer's published courses. */
+    @Query("select avg(r.rating), count(r) from CourseReview r where r.course.trainer.id = :trainerId "
+            + "and r.course.status = com.learnhub.domain.CourseStatus.PUBLISHED")
+    List<Object[]> trainerStats(@Param("trainerId") Long trainerId);
+
+    /** Latest reviews with a comment on a trainer's published courses. */
+    @Query("select r from CourseReview r join fetch r.user join fetch r.course c where c.trainer.id = :trainerId "
+            + "and c.status = com.learnhub.domain.CourseStatus.PUBLISHED and r.comment is not null order by r.updatedAt desc")
+    List<CourseReview> latestForTrainer(@Param("trainerId") Long trainerId, Pageable page);
+
+    /** Every review, newest first, with author and course: the admin moderation list. */
+    @Query(value = "select r from CourseReview r join fetch r.user join fetch r.course order by r.updatedAt desc",
+            countQuery = "select count(r) from CourseReview r")
+    org.springframework.data.domain.Page<CourseReview> moderation(Pageable page);
+
+    /** Same, filtered: {@code like} is matched against the comment, the course title and the author's name. */
+    @Query(value = "select r from CourseReview r join fetch r.user u join fetch r.course c where lower(r.comment) like :q "
+            + "or lower(c.title) like :q or lower(u.firstName) like :q or lower(u.lastName) like :q order by r.updatedAt desc",
+            countQuery = "select count(r) from CourseReview r where lower(r.comment) like :q or lower(r.course.title) like :q "
+                    + "or lower(r.user.firstName) like :q or lower(r.user.lastName) like :q")
+    org.springframework.data.domain.Page<CourseReview> moderation(@Param("q") String like, Pageable page);
 }

@@ -14,10 +14,14 @@ public interface LessonQuestionRepository extends JpaRepository<LessonQuestion, 
     @Query("select q from LessonQuestion q join fetch q.author where q.lesson.id = :lessonId order by q.createdAt desc")
     List<LessonQuestion> forLesson(@Param("lessonId") Long lessonId);
 
-    /** The trainer's inbox: questions of their courses (all courses when trainerId is null), newest first. */
+    /** The trainer's inbox: questions of their courses, newest first. */
     @Query("select q from LessonQuestion q join fetch q.author join fetch q.lesson join fetch q.course c "
-            + "where (:trainerId is null or c.trainer.id = :trainerId) order by q.createdAt desc")
+            + "where c.trainer.id = :trainerId order by q.createdAt desc")
     List<LessonQuestion> inbox(@Param("trainerId") Long trainerId, Pageable page);
+
+    /** Every question, newest first (administrators). */
+    @Query("select q from LessonQuestion q join fetch q.author join fetch q.lesson join fetch q.course order by q.createdAt desc")
+    List<LessonQuestion> inboxAll(Pageable page);
 
     long countByAuthorIdAndCreatedAtAfter(Long authorId, Instant since);
 

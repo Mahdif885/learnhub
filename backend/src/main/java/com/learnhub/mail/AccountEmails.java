@@ -2,7 +2,7 @@ package com.learnhub.mail;
 
 import org.springframework.web.util.HtmlUtils;
 
-/** The account e-mails, in French, with a plain-text and an HTML version. */
+/** The platform's e-mails (account, course announcements), in French, with a plain-text and an HTML version. */
 public final class AccountEmails {
 
     private static final String GREEN = "#1E6B52";
@@ -38,6 +38,14 @@ public final class AccountEmails {
                         + "connexion pour reprendre la main sur votre compte.");
     }
 
+    public static Email announcement(String to, String firstName, String courseTitle, String title, String body, String link) {
+        return build(to, "[" + courseTitle + "] " + title,
+                "Bonjour " + firstName + ",",
+                "Votre formateur a publié une annonce dans « " + courseTitle + " » :\n\n" + title + "\n\n" + body,
+                "Ouvrir le cours", link,
+                "Vous recevez cet e-mail parce que vous suivez ce cours sur LearnHub.");
+    }
+
     private static Email build(String to, String subject, String greeting, String body, String action, String link,
                                String footnote) {
         String text = greeting + "\n\n" + body + "\n\n" + action + " : " + link + "\n\n" + footnote + "\n\n— L'équipe LearnHub";
@@ -61,6 +69,6 @@ public final class AccountEmails {
     }
 
     private static String esc(String value) {
-        return HtmlUtils.htmlEscape(value, "UTF-8");
+        return HtmlUtils.htmlEscape(value, "UTF-8").replace("\n", "<br>");
     }
 }

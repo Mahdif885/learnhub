@@ -1,5 +1,9 @@
 package com.learnhub.service;
 
+import com.learnhub.domain.CourseReview;
+import com.learnhub.domain.Enrollment;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import com.learnhub.domain.Course;
 import com.learnhub.domain.CourseLevel;
 import com.learnhub.domain.CourseStatus;
@@ -50,14 +54,20 @@ public class CatalogService {
         return categories.findAll(Sort.by("name")).stream().map(CategoryDto::from).toList();
     }
 
+    /** Catalog order. */
+    public enum CatalogSort { NEWEST, POPULAR, RATING, PRICE }
+
     /**
-     * Published courses, newest first.
+     * Published courses.
      *
      * @param query     words searched in title, short description and skills (optional)
      * @param category  category slug (optional)
      * @param level     BEGINNER, INTERMEDIATE or ADVANCED (optional)
+     * @param price     {@code free} or {@code paid} (optional)
+     * @param sort      newest (default), popular (most learners), rating (best rated), price (cheapest first)
      */
-    public PageDto<CourseSummaryDto> search(String query, String category, String level, int page, int size) {
+    public PageDto<CourseSummaryDto> search(String query, String category, String level, String price, String sort,
+                                            int page, int size) {
         if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
             throw ApiException.badRequest("page doit être >= 0 et size entre 1 et " + MAX_PAGE_SIZE);
         }
@@ -78,8 +88,74 @@ public class CatalogService {
             spec = spec.and((root, q, cb) -> cb.equal(root.get("level"), parsed));
         }
 
-        var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "publishedAt").and(Sort.by("id")));
+        if (price != null && !price.isBlank()) {
+            boolean free = switch (price.trim().toLowerCase(Locale.ROOT)) {
+                case "free" -> true;
+                case "paid" -> false;
+                default -> throw ApiException.badRequest("Prix inconnu : " + price + " (free ou paid)");
+            };
+            spec = spec.and((root, q, cb) -> free
+                    ? cb.or(cb.isNull(root.get("priceCents")), cb.le(root.get("priceCents"), 0))
+                    : cb.gt(root.get("priceCents"), 0));
+        }
+        CatalogSort order = parseSort(sort);
+        if (order != CatalogSort.NEWEST) {
+            spec = spec.and(orderBy(order));
+        }
+        // Newest first by default; for the other orders the specification sets the ORDER BY itself
+        var pageable = order == CatalogSort.NEWEST
+                ? PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "publishedAt").and(Sort.by("id")))
+                : PageRequest.of(page, size);
         return PageDto.of(courses.findAll(spec, pageable), mapper::summary);
+    }
+
+    /**
+     * Orders by a computed value (learners, average rating, price), which a {@link Sort} cannot express. Adds no
+     * condition; skipped for the count query, which Spring Data runs with the same specification.
+     */
+    private static Specification<Course> orderBy(CatalogSort order) {
+        return (root, q, cb) -> {
+            if (Long.class.equals(q.getResultType()) || long.class.equals(q.getResultType())) {
+                return null;
+            }
+            List<jakarta.persistence.criteria.Order> orders = new java.util.ArrayList<>();
+            switch (order) {
+                case POPULAR -> {
+                    Subquery<Long> learners = q.subquery(Long.class);
+                    Root<Enrollment> e = learners.from(Enrollment.class);
+                    learners.select(cb.count(e)).where(cb.equal(e.get("course"), root));
+                    orders.add(cb.desc(learners));
+                }
+                case RATING -> {
+                    Subquery<Double> average = q.subquery(Double.class);
+                    Root<CourseReview> r = average.from(CourseReview.class);
+                    average.select(cb.avg(r.get("rating"))).where(cb.equal(r.get("course"), root));
+                    Subquery<Long> reviews = q.subquery(Long.class);
+                    Root<CourseReview> r2 = reviews.from(CourseReview.class);
+                    reviews.select(cb.count(r2)).where(cb.equal(r2.get("course"), root));
+                    // Unrated courses last, then the most reviewed first among equal averages
+                    orders.add(cb.desc(cb.coalesce(average, 0.0)));
+                    orders.add(cb.desc(reviews));
+                }
+                case PRICE -> orders.add(cb.asc(cb.coalesce(root.<Integer>get("priceCents"), 0)));
+                case NEWEST -> { }
+            }
+            orders.add(cb.desc(root.get("publishedAt")));
+            orders.add(cb.asc(root.get("id")));
+            q.orderBy(orders);
+            return null;
+        };
+    }
+
+    private static CatalogSort parseSort(String sort) {
+        if (sort == null || sort.isBlank()) {
+            return CatalogSort.NEWEST;
+        }
+        try {
+            return CatalogSort.valueOf(sort.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            throw ApiException.badRequest("Tri inconnu : " + sort + " (newest, popular, rating ou price)");
+        }
     }
 
     /** Course page. Drafts are only visible to their trainer and admins (404 for everyone else). */
