@@ -48,7 +48,9 @@ Comptes de démonstration créés au premier démarrage :
 | Formateur | formateur@learnhub.local | Formateur123! |
 | Apprenant | apprenant@learnhub.local | Apprenant123! |
 
-Un cours d'exemple publié (« Introduction à React », 2 modules, 1 quiz) est aussi inséré.
+Deux autres comptes formateurs, `leila.haddad@learnhub.local` et `karim.mansouri@learnhub.local` (mot de passe `Formateur123!`), portent une partie des cours de démonstration.
+
+Sept cours publiés sont insérés, avec des leçons rédigées et des quiz : Introduction à React, Git et GitHub (avec une leçon vidéo et une leçon PDF), Python pour l'analyse de données, Comprendre l'intelligence artificielle, SQL, Concevoir des interfaces accessibles, et Docker. Leur contenu est dans [`backend/src/main/resources/seed/demo-courses.json`](backend/src/main/resources/seed/demo-courses.json). Au démarrage, les cours de démonstration manquants sont ajoutés même à une base existante ; mettre `SEED_DATA=false` pour ne rien insérer.
 
 ## Tuteur IA (optionnel)
 
