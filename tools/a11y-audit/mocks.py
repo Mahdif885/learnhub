@@ -81,3 +81,12 @@ quiz_drafts={"model":"qwen2.5:3b","rejected":1,"questions":[
    {"id":None,"text":"Une promesse","correct":False},{"id":None,"text":"La valeur seule","correct":False}]},
  {"id":None,"text":"Appeler un hook dans une condition est autorisé.","type":"TRUE_FALSE","points":1,"explanation":"Les hooks doivent être appelés dans le même ordre à chaque rendu.","choices":[
    {"id":None,"text":"Vrai","correct":False},{"id":None,"text":"Faux","correct":True}]}]}
+# Trainer page, announcements, review moderation
+trainer_profile={"id":2,"firstName":"Sami","lastName":"Ben Ali","bio":"Développeur front-end depuis dix ans, formateur à l'ESPRIT.\nJ'aime les interfaces accessibles et le code lisible.","memberSince":"2026-09-01T00:00:00Z",
+ "courseCount":3,"learners":42,"ratingAverage":4.6,"ratingCount":18,"skills":["React","JavaScript","Accessibilité","Hooks","Tests"],
+ "courses":courses[:3],"reviews":[{"review":{"id":1,"authorName":"Amira T.","rating":5,"comment":"Très clair, exemples concrets.","createdAt":"2026-11-20T10:00:00Z","updatedAt":"2026-11-20T10:00:00Z","mine":False},"courseTitle":"Introduction à React","courseSlug":"introduction-a-react"},
+  {"review":{"id":2,"authorName":"Youssef G.","rating":4,"comment":"Le module sur les hooks m'a débloqué.","createdAt":"2026-11-18T10:00:00Z","updatedAt":"2026-11-18T10:00:00Z","mine":False},"courseTitle":"Introduction à React","courseSlug":"introduction-a-react"}]}
+announcements={"canPost":False,"items":[{"id":1,"title":"Session en direct jeudi à 18 h","body":"Je réponds à vos questions sur **useEffect**. Lien envoyé par e-mail.","authorName":"Sami Ben Ali","createdAt":"2026-11-26T09:00:00Z","recipients":None,"emailed":True}]}
+announcements_editor={**announcements,"canPost":True,"items":[{**announcements["items"][0],"recipients":18}]}
+admin_reviews={"content":[{"id":1,"rating":1,"comment":"Nul, achetez plutôt mon cours sur www.exemple.tn !!!","authorName":"Karim Spam","authorEmail":"spam@test.tn","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","updatedAt":"2026-11-27T08:00:00Z"},
+ {"id":2,"rating":5,"comment":"Très clair.","authorName":"Amira Trabelsi","authorEmail":"apprenant@learnhub.local","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","updatedAt":"2026-11-20T10:00:00Z"}],"page":0,"size":20,"totalElements":2,"totalPages":1}

@@ -88,7 +88,7 @@ public class AnnouncementService {
         var message = NotificationMessage.of("COURSE_ANNOUNCEMENT", course.getTitle() + " : " + announcement.getTitle(),
                 excerpt(announcement.getBody()),
                 Map.of("courseId", course.getId(), "courseSlug", course.getSlug(), "announcementId", announcement.getId()));
-        String link = publicUrl + "/catalog/" + course.getSlug() + "?tab=announcements";
+        String link = publicUrl + "/catalog/" + course.getSlug() + "#annonces";
         List<String[]> recipients = learners.stream().map(u -> new String[]{u.getEmail(), u.getFirstName()}).toList();
         String courseTitle = course.getTitle();
         String title = announcement.getTitle();
