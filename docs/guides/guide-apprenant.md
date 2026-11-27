@@ -42,6 +42,18 @@ Les quiz apparaissent dans le programme, à la fin des modules. Ouvrez-en un pou
 
 Vous retrouvez toutes vos tentatives et leurs corrections sur la page du quiz.
 
+## Le tuteur IA
+
+Dans une leçon, le bouton **Tuteur IA**, en bas à droite, ouvre un assistant qui répond à vos questions sur le cours : une notion pas claire, un exemple, une reformulation, ou une question pour vérifier que vous avez compris.
+
+- Il s'appuie sur le contenu du cours, en partant de la leçon ouverte. S'il utilise des connaissances qui ne sont pas dans le cours, il le précise.
+- La réponse s'écrit au fur et à mesure. Votre conversation est conservée pour chaque cours ; l'icône de corbeille l'efface.
+- Il ne donne pas les réponses des quiz, et il est indisponible pendant qu'un quiz est en cours.
+- Ses réponses sont générées par une IA et peuvent contenir des erreurs : en cas de doute, fiez-vous au cours ou demandez au formateur.
+- Le nombre de questions est limité (30 par heure par défaut).
+
+Le bouton n'apparaît que si le tuteur est activé sur la plateforme.
+
 ## Votre progression
 
 Chaque leçon terminée et chaque quiz réussi font avancer votre progression dans le cours.

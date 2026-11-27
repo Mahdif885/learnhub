@@ -119,11 +119,27 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 - Le PDF est généré avec PDFBox au premier téléchargement puis conservé dans MinIO. Si le stockage est indisponible, il est généré à la volée.
 - Le QR code du PDF pointe vers la page publique `/certificates/verify/{code}` de l'application (variable `PUBLIC_URL`).
 
+### Tuteur IA
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/tutor/status` | connecté | `{enabled, provider, model, maxQuestionLength}` ; `enabled` est faux si le tuteur est coupé ou si son modèle ne répond pas |
+| GET | `/tutor/courses/{courseId}/messages` | inscrit au cours, formateur du cours, admin | ma conversation pour ce cours, la plus ancienne d'abord |
+| POST | `/tutor/courses/{courseId}/messages` | idem | `{question, lessonId?}` → 202 `{question, replyId}` ; la réponse arrive sur `/user/queue/tutor` |
+| DELETE | `/tutor/courses/{courseId}/messages` | idem | efface ma conversation → 204 |
+
+- Le modèle reçoit la description et le programme du cours, le texte des leçons et le texte extrait des PDF (PDFBox), la leçon ouverte en premier. Les vidéos n'apparaissent que par leur titre. Les questions et réponses des quiz ne lui sont **jamais** envoyées, et il a pour consigne de ne pas donner de réponse de quiz.
+- Refusé (409) pendant une tentative de quiz en cours dans le même cours, et tant que la réponse précédente n'est pas terminée.
+- 30 questions par heure et par utilisateur par défaut (429 au-delà), questions de 2 000 caractères au plus.
+- 503 si le tuteur est coupé ou si son modèle ne répond pas.
+- Fournisseur (`TUTOR_PROVIDER`) : `ollama` par défaut, un modèle local gratuit (`qwen2.5:3b`) ; ou `claude`, l'API Claude avec une clé (`ANTHROPIC_API_KEY`).
+
 ### Temps réel (STOMP sur `/ws`)
 
 | Destination | Événements |
 |---|---|
 | `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant) |
+| `/user/queue/tutor` | réponse du tuteur IA en cours d'écriture : `DELTA` (morceau de texte), `DONE` (message complet enregistré), `ERROR` (message lisible, rien n'est enregistré) ; chaque événement porte `replyId` et `courseId` |
 | `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
 
 ### Fichiers

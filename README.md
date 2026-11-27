@@ -50,6 +50,22 @@ Comptes de démonstration créés au premier démarrage :
 
 Un cours d'exemple publié (« Introduction à React », 2 modules, 1 quiz) est aussi inséré.
 
+## Tuteur IA (optionnel)
+
+Un assistant répond aux questions des apprenants à partir du contenu du cours, depuis les leçons.
+
+**Gratuit, en local (par défaut)** : un modèle open source (`qwen2.5:3b`) tourne dans Docker avec Ollama, sans clé ni coût, et aucune donnée ne quitte la machine.
+
+```bash
+docker compose --profile ai up -d
+```
+
+Le premier démarrage télécharge le modèle (environ 2 Go) : le bouton **Tuteur IA** apparaît dans les leçons une fois le téléchargement terminé (`docker compose logs -f ollama` pour suivre). Il faut environ 4 Go de mémoire libre pour Docker. Sur un processeur sans carte graphique, une réponse prend de 10 à 40 secondes ; la première est plus lente, le temps de charger le modèle.
+
+**API Claude (payant, meilleures réponses)** : dans `.env`, mettre `TUTOR_PROVIDER=claude` et une clé `ANTHROPIC_API_KEY`, puis `docker compose up -d`. Le service Ollama n'est alors plus nécessaire.
+
+Sans le profil `ai` et sans clé, le tuteur est simplement masqué.
+
 ## Développement local (sans Docker pour le code)
 
 Lancer uniquement les dépendances, puis le backend et le frontend en mode développement :

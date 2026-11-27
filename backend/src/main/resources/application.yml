@@ -52,6 +52,21 @@ app:
     verification-base-url: ${CERT_VERIFY_BASE_URL:http://localhost:3000/certificates/verify}
   seed:
     enabled: ${SEED_DATA:true}
+  tutor:
+    # ollama (local model, free: docker compose --profile ai), claude (Claude API, paid) or none
+    provider: ${TUTOR_PROVIDER:ollama}
+    api-key: ${ANTHROPIC_API_KEY:}
+    # Empty: qwen2.5:3b for Ollama, claude-haiku-5-5 for Claude
+    model: ${TUTOR_MODEL:}
+    # Empty: ollama-url for Ollama, https://api.anthropic.com for Claude
+    base-url: ${TUTOR_BASE_URL:}
+    ollama-url: ${OLLAMA_URL:http://localhost:11434}
+    max-tokens: ${TUTOR_MAX_TOKENS:800}
+    messages-per-hour: ${TUTOR_MESSAGES_PER_HOUR:30}
+    max-question-length: 2000
+    history-messages: 6
+    # 0: 16 000 characters for Ollama, 120 000 for Claude
+    context-chars: ${TUTOR_CONTEXT_CHARS:0}
 
 logging:
   level:

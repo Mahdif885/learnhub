@@ -14,7 +14,7 @@ class JwtServiceTest {
             Base64.getEncoder().encodeToString("a-test-secret-that-is-long-enough-for-hs256!".getBytes());
 
     private JwtService service(String secret, long minutes) {
-        return new JwtService(new AppProperties(new AppProperties.Jwt(secret, minutes), null, null, null, null));
+        return new JwtService(new AppProperties(new AppProperties.Jwt(secret, minutes), null, null, null, null, null));
     }
 
     private final AppUserPrincipal user = new AppUserPrincipal(42L, "learner@test.tn", "hash", Role.APPRENANT, true);
