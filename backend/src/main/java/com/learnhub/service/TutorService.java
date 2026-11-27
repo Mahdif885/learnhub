@@ -175,7 +175,8 @@ public class TutorService {
             String replyId = UUID.randomUUID().toString();
             String email = user.email();
             Long userId = user.id();
-            AfterCommit.run(() -> executor.execute(() -> answer(replyId, userId, email, courseId, lesson, prompt, key)));
+            Long lessonId = saved.getLessonId();
+            AfterCommit.run(() -> executor.execute(() -> answer(replyId, userId, email, courseId, lessonId, prompt, key)));
             releaseOnRollback(key);
             return new TutorQuestionAccepted(TutorMessageDto.from(saved), replyId);
         } catch (RuntimeException e) {
@@ -185,7 +186,7 @@ public class TutorService {
     }
 
     /** Runs on a virtual thread, outside any transaction. */
-    private void answer(String replyId, Long userId, String email, Long courseId, Lesson lesson,
+    private void answer(String replyId, Long userId, String email, Long courseId, Long lessonId,
                         ChatModelClient.Request prompt, String key) {
         StringBuilder text = new StringBuilder();
         try {
@@ -205,7 +206,7 @@ public class TutorService {
                 TutorMessage m = new TutorMessage();
                 m.setUser(users.getReferenceById(userId));
                 m.setCourse(courses.getReferenceById(courseId));
-                m.setLessonId(lesson == null ? null : lesson.getId());
+                m.setLessonId(lessonId);
                 m.setRole(TutorRole.ASSISTANT);
                 m.setContent(text.toString());
                 m.setInputTokens(usage.inputTokens() + usage.cacheReadTokens());
