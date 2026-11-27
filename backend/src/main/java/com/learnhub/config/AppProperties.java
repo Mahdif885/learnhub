@@ -14,7 +14,8 @@ public record AppProperties(
         Minio minio,
         Certificates certificates,
         Seed seed,
-        Tutor tutor
+        Tutor tutor,
+        Payments payments
 ) {
     public record Jwt(String secret, long expirationMinutes) {}
 
@@ -65,6 +66,42 @@ public record AppProperties(
                 case "ollama" -> true;
                 default -> false;
             };
+        }
+    }
+
+    /**
+     * Course sales and the Premium subscription.
+     *
+     * @param provider            "stripe" (Stripe test or live keys) or "simulated" (built-in, no external account);
+     *                            empty: Stripe when a secret key is set, otherwise simulated
+     * @param stripeSecretKey     Stripe secret key (sk_test_... for the demo)
+     * @param stripeWebhookSecret signing secret of the Stripe webhook endpoint (whsec_...), optional
+     * @param stripeBaseUrl       Stripe API address (a fake server in tests)
+     * @param currency            ISO code, lowercase; Stripe does not support the Tunisian dinar
+     * @param premiumMonthlyCents price of one month of Premium, in cents
+     * @param publicUrl           frontend address, for the return pages after payment
+     */
+    public record Payments(String provider, String stripeSecretKey, String stripeWebhookSecret, String stripeBaseUrl,
+                           String currency, int premiumMonthlyCents, String publicUrl) {
+
+        public Payments {
+            boolean hasKey = stripeSecretKey != null && !stripeSecretKey.isBlank();
+            provider = provider == null || provider.isBlank() ? (hasKey ? "stripe" : "simulated") : provider.strip().toLowerCase();
+            if (stripeBaseUrl == null || stripeBaseUrl.isBlank()) {
+                stripeBaseUrl = "https://api.stripe.com";
+            }
+            currency = currency == null || currency.isBlank() ? "eur" : currency.strip().toLowerCase();
+            if (premiumMonthlyCents <= 0) {
+                premiumMonthlyCents = 990;
+            }
+            if (publicUrl == null || publicUrl.isBlank()) {
+                publicUrl = "http://localhost:3000";
+            }
+            publicUrl = publicUrl.replaceAll("/+$", "");
+        }
+
+        public boolean stripe() {
+            return provider.equals("stripe");
         }
     }
 }

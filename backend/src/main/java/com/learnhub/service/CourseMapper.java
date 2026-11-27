@@ -71,7 +71,8 @@ public class CourseMapper {
                 course.getPublishedAt(),
                 course.getUpdatedAt(),
                 rating.average(),
-                rating.count());
+                rating.count(),
+                course.isPaid() ? course.getPriceCents() : null);
     }
 
     public CourseDetailDto detail(Course course, boolean enrolled, boolean canEdit) {
@@ -79,6 +80,12 @@ public class CourseMapper {
     }
 
     public CourseDetailDto detail(Course course, boolean enrolled, boolean canEdit, CourseProgressDto progress) {
+        return detail(course, enrolled, canEdit, progress, null);
+    }
+
+    /** @param offer price and access of the viewer, for the public course page (null in the editor) */
+    public CourseDetailDto detail(Course course, boolean enrolled, boolean canEdit, CourseProgressDto progress,
+                                  com.learnhub.dto.payment.CourseOfferDto offer) {
         var modules = course.getModules().stream().map(this::module).toList();
         Long thumbnailId = course.getThumbnail() == null ? null : course.getThumbnail().getId();
         Long trainerId = course.getTrainer().getId();
@@ -86,7 +93,7 @@ public class CourseMapper {
                 courses.countByTrainerIdAndStatus(trainerId, CourseStatus.PUBLISHED),
                 enrollments.countLearnersOfTrainer(trainerId));
         return new CourseDetailDto(summary(course), course.getDescription(), thumbnailId, modules, enrolled, canEdit, progress,
-                CourseTexts.lines(course.getObjectives()), CourseTexts.skills(course.getSkills()), trainerStats);
+                CourseTexts.lines(course.getObjectives()), CourseTexts.skills(course.getSkills()), trainerStats, offer);
     }
 
     public ModuleDto module(CourseModule module) {

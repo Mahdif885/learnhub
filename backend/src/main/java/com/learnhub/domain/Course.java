@@ -45,6 +45,9 @@ public class Course extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String objectives;
 
+    /** Price in cents; null or 0 for a free course. A paid course is also included in Premium. */
+    private Integer priceCents;
+
     /** Skills taught, separated by commas (shown as tags, searchable in the catalog). */
     @Column(length = 600)
     private String skills;
@@ -85,5 +88,9 @@ public class Course extends BaseEntity {
         module.setCourse(this);
         module.setPosition(modules.size());
         modules.add(module);
+    }
+
+    public boolean isPaid() {
+        return priceCents != null && priceCents > 0;
     }
 }

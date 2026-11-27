@@ -6,6 +6,7 @@ import com.learnhub.domain.CourseStatus;
 import com.learnhub.dto.PageDto;
 import com.learnhub.dto.course.CategoryDto;
 import com.learnhub.dto.course.CourseDetailDto;
+import com.learnhub.dto.payment.CourseOfferDto;
 import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.exception.ApiException;
 import com.learnhub.repository.CategoryRepository;
@@ -87,8 +88,10 @@ public class CatalogService {
                 .filter(c -> access.canView(c, viewer))
                 .orElseThrow(() -> ApiException.notFound("Cours introuvable"));
         var enrollment = viewer == null ? null : enrollments.findByUserIdAndCourseId(viewer.id(), course.getId()).orElse(null);
+        var offer = new CourseOfferDto(course.isPaid(), course.isPaid() ? course.getPriceCents() : null,
+                access.purchased(course, viewer), access.premium(viewer), access.canLearn(course, viewer));
         return mapper.detail(course, enrollment != null, access.canEdit(course, viewer),
-                enrollment == null ? null : progress.courseProgress(enrollment));
+                enrollment == null ? null : progress.courseProgress(enrollment), offer);
     }
 
     private static CourseLevel parseLevel(String level) {

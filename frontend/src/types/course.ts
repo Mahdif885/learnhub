@@ -40,6 +40,8 @@ export interface CourseSummary {
   /** Average rating out of 5, null before the first review */
   ratingAverage: number | null;
   ratingCount: number;
+  /** Price in cents, null for a free course */
+  priceCents: number | null;
 }
 
 export interface LessonSummary {
@@ -101,6 +103,18 @@ export interface CourseDetail {
   skills: string[];
   /** Published courses of the trainer and distinct learners enrolled in them */
   trainerStats: { courses: number; learners: number };
+  /** Price and access of the viewer; null in the course editor */
+  offer: CourseOffer | null;
+}
+
+export interface CourseOffer {
+  paid: boolean;
+  priceCents: number | null;
+  purchased: boolean;
+  /** The viewer has Premium right now */
+  premium: boolean;
+  /** The viewer may open the lessons */
+  canLearn: boolean;
 }
 
 export interface MediaFile {
@@ -158,6 +172,8 @@ export interface CoursePayload {
   thumbnailId: number | null;
   objectives?: string[];
   skills?: string[];
+  /** 0 for free */
+  priceCents?: number;
 }
 
 export interface LessonPayload {

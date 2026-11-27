@@ -19,6 +19,7 @@ import com.learnhub.repository.CertificateRepository;
 import com.learnhub.repository.CourseRepository;
 import com.learnhub.repository.EnrollmentRepository;
 import com.learnhub.repository.LessonProgressRepository;
+import com.learnhub.repository.PurchaseRepository;
 import com.learnhub.repository.QuizAttemptRepository;
 import com.learnhub.security.AppUserPrincipal;
 import org.springframework.stereotype.Service;
@@ -55,11 +56,12 @@ public class DashboardService {
     private final LessonProgressRepository lessonProgress;
     private final QuizAttemptRepository quizAttempts;
     private final CertificateRepository certificateRepository;
+    private final PurchaseRepository purchases;
 
     public DashboardService(LearningService learning, CertificateService certificates, ProgressService progress,
                             CourseAccess access, CourseRepository courses, EnrollmentRepository enrollments,
                             LessonProgressRepository lessonProgress, QuizAttemptRepository quizAttempts,
-                            CertificateRepository certificateRepository) {
+                            CertificateRepository certificateRepository, PurchaseRepository purchases) {
         this.learning = learning;
         this.certificates = certificates;
         this.progress = progress;
@@ -69,6 +71,7 @@ public class DashboardService {
         this.lessonProgress = lessonProgress;
         this.quizAttempts = quizAttempts;
         this.certificateRepository = certificateRepository;
+        this.purchases = purchases;
     }
 
     // ---------------------------------------------------------------- learner
@@ -129,6 +132,12 @@ public class DashboardService {
 
         Set<Long> learners = new HashSet<>();
         all.forEach(e -> learners.add(e.getUser().getId()));
+        long[] sales = {0, 0};
+        if (!mine.isEmpty()) {
+            Object[] row = purchases.salesOfCourses(mine.stream().map(Course::getId).toList()).getFirst();
+            sales[0] = ((Number) row[0]).longValue();
+            sales[1] = ((Number) row[1]).longValue();
+        }
         var totals = new TrainerDashboardDto.Totals(
                 mine.size(),
                 (int) mine.stream().filter(c -> c.getStatus() == CourseStatus.PUBLISHED).count(),
@@ -136,7 +145,9 @@ public class DashboardService {
                 all.size(),
                 (int) all.stream().filter(e -> e.getStatus() == EnrollmentStatus.COMPLETED).count(),
                 all.isEmpty() ? null : round(all.stream().mapToDouble(Enrollment::getProgressPercent).average().orElse(0)),
-                passRate(allAttempts));
+                passRate(allAttempts),
+                sales[0],
+                sales[1]);
 
         var inactive = all.stream()
                 .filter(e -> e.getStatus() == EnrollmentStatus.ACTIVE)

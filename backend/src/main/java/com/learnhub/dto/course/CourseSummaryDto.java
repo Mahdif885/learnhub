@@ -30,5 +30,6 @@ public record CourseSummaryDto(
         Instant publishedAt,
         Instant updatedAt,
         Double ratingAverage,
-        long ratingCount
+        long ratingCount,
+        Integer priceCents
 ) {}

@@ -52,6 +52,15 @@ app:
     verification-base-url: ${CERT_VERIFY_BASE_URL:http://localhost:3000/certificates/verify}
   seed:
     enabled: ${SEED_DATA:true}
+  payments:
+    # stripe or simulated; empty: Stripe when STRIPE_SECRET_KEY is set, otherwise the built-in simulated checkout
+    provider: ${PAYMENT_PROVIDER:}
+    stripe-secret-key: ${STRIPE_SECRET_KEY:}
+    stripe-webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    stripe-base-url: ${STRIPE_BASE_URL:}
+    currency: ${PAYMENT_CURRENCY:eur}
+    premium-monthly-cents: ${PREMIUM_MONTHLY_CENTS:990}
+    public-url: ${PUBLIC_URL:http://localhost:3000}
   tutor:
     # ollama (local model, free: docker compose --profile ai), claude (Claude API, paid) or none
     provider: ${TUTOR_PROVIDER:ollama}

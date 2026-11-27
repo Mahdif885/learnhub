@@ -36,9 +36,9 @@ Toutes les erreurs ont la même forme :
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
 | GET | `/categories` | public | catégories, triées par nom |
-| GET | `/courses?q=&category=&level=&page=0&size=12` | public | cours publiés, les plus récents d'abord → `{content, page, size, totalElements, totalPages}` ; `q` cherche dans le titre, le résumé et les compétences ; chaque cours porte `ratingAverage` et `ratingCount` |
-| GET | `/courses/{slug}` | public | page du cours : résumé, description, `objectives`, `skills`, programme, `trainerStats` (cours publiés et apprenants du formateur), `enrolled`, `canEdit`, `progress` (si inscrit). Un brouillon renvoie 404 sauf à son formateur et aux admins |
-| POST | `/courses/{id}/enroll` | apprenant | inscription → 201, ou 200 si déjà inscrit |
+| GET | `/courses?q=&category=&level=&page=0&size=12` | public | cours publiés, les plus récents d'abord → `{content, page, size, totalElements, totalPages}` ; `q` cherche dans le titre, le résumé et les compétences ; chaque cours porte `ratingAverage`, `ratingCount` et `priceCents` (`null` : gratuit) |
+| GET | `/courses/{slug}` | public | page du cours : résumé, description, `objectives`, `skills`, programme, `trainerStats` (cours publiés et apprenants du formateur), `enrolled`, `canEdit`, `progress` (si inscrit), `offer` (`{paid, priceCents, purchased, premium, canLearn}`, voir Paiements). Un brouillon renvoie 404 sauf à son formateur et aux admins |
+| POST | `/courses/{id}/enroll` | apprenant | inscription → 201, ou 200 si déjà inscrit ; **402** pour un cours payant ni acheté ni couvert par Premium |
 | GET | `/lessons/{id}` | connecté | contenu d'une leçon : 403 si la leçon n'est ni un aperçu gratuit, ni d'un cours suivi |
 | PUT | `/lessons/{id}/progress` | apprenant inscrit | `{positionSeconds, secondsSpent, completed}` (tous facultatifs) → progression de la leçon et du cours |
 | GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord, avec `progressPercent`, `status` et `resumeLessonId` |
@@ -137,6 +137,29 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 - Le PDF est généré avec PDFBox au premier téléchargement puis conservé dans MinIO. Si le stockage est indisponible, il est généré à la volée.
 - Le QR code du PDF pointe vers la page publique `/certificates/verify/{code}` de l'application (variable `PUBLIC_URL`).
 
+### Paiements
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/payments/config` | **public** | `{provider, currency, premiumMonthlyCents}` ; `provider` : `stripe` ou `simulated` |
+| POST | `/payments/checkout` | connecté | `{type: "COURSE", courseId}` ou `{type: "PREMIUM"}` → `{purchaseId, redirectUrl}` : la page de paiement Stripe, ou `/checkout/simulated/{id}` |
+| POST | `/payments/confirm` | connecté | `{sessionId}` (retour de Stripe) ou `{purchaseId}` → l'achat ; interroge Stripe s'il est encore en attente |
+| GET | `/payments/purchases/{id}` | acheteur | un achat (`status` : `PENDING`, `PAID`, `CANCELED`) |
+| POST | `/payments/purchases/{id}/pay` | acheteur | paiement simulé ; 403 si Stripe est actif |
+| POST | `/payments/purchases/{id}/cancel` | acheteur | abandon de la page de paiement → 204 |
+| GET | `/payments/mine` | connecté | mes achats payés, le plus récent d'abord (cours et mois de Premium) |
+| GET | `/payments/subscription` | connecté | `{active, cancelAtPeriodEnd, currentPeriodEnd, monthlyCents, currency, provider}` |
+| POST | `/payments/subscription/cancel` | connecté | arrêter le renouvellement : Premium reste actif jusqu'à `currentPeriodEnd` |
+| POST | `/payments/subscription/resume` | connecté | reprendre le renouvellement |
+| POST | `/payments/webhook` | **Stripe** | événements Stripe, signés (en-tête `Stripe-Signature`) ; 400 si la signature est invalide |
+
+- Deux façons d'accéder à un cours payant : l'**acheter** (accès à vie) ou **Premium** (abonnement mensuel, tous les cours payants tant qu'il est actif). Les cours gratuits restent ouverts à tous.
+- L'accès n'est jamais accordé sur la parole du navigateur : un achat passe à `PAID` seulement quand Stripe confirme la session (au retour sur `/payment/return`, ou par le webhook si l'onglet a été fermé). Les objets sont relus depuis l'API Stripe plutôt que lus dans l'événement. Un achat n'est traité qu'une fois.
+- Sans clé Stripe, un **paiement simulé** intégré remplace Stripe : aucune donnée bancaire, aucun argent.
+- Un apprenant déjà inscrit quand un cours devient payant garde son accès. Si Premium s'arrête, les cours suivis grâce à lui se verrouillent (la progression est conservée) jusqu'à un achat ou un nouvel abonnement.
+- Le formateur et les admins ont toujours accès à leurs cours, sans payer. Le formateur reçoit `COURSE_SOLD` à chaque vente ; l'acheteur reçoit `PURCHASE_CONFIRMED` ou `PREMIUM_STARTED`.
+- Prix en centimes, en euros par défaut (`PAYMENT_CURRENCY`) : Stripe ne prend pas en charge le dinar tunisien.
+
 ### Tuteur IA
 
 | Méthode | Chemin | Accès | Description |
@@ -156,7 +179,7 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 
 | Destination | Événements |
 |---|---|
-| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant) |
+| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant), `REVIEW_CREATED` et `COURSE_SOLD` (formateur), `PURCHASE_CONFIRMED` et `PREMIUM_STARTED` (apprenant) |
 | `/user/queue/tutor` | réponse du tuteur IA en cours d'écriture : `DELTA` (morceau de texte), `DONE` (message complet enregistré), `ERROR` (message lisible, rien n'est enregistré) ; chaque événement porte `replyId` et `courseId` |
 | `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
 
@@ -175,7 +198,7 @@ Accès au contenu d'un fichier : public pour l'image de couverture d'un cours pu
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
 | GET | `/me/dashboard` | connecté | apprenant : cours à reprendre, statistiques (cours en cours/terminés, leçons, temps, score moyen), cours en cours, 5 derniers quiz, certificats |
-| GET | `/trainer/dashboard` | formateur, admin | totaux, statistiques par cours (inscrits, actifs sur 7 jours, progression moyenne, taux de réussite), apprenants inactifs, inscriptions par semaine (8 semaines). Un admin voit tous les cours |
+| GET | `/trainer/dashboard` | formateur, admin | totaux (dont ventes et chiffre d'affaires), statistiques par cours (inscrits, actifs sur 7 jours, progression moyenne, taux de réussite), apprenants inactifs, inscriptions par semaine (8 semaines). Un admin voit tous les cours |
 | GET | `/trainer/courses/{id}/learners` | formateur du cours, admin | progression détaillée de chaque inscrit : étapes faites, temps passé, score moyen, code de certificat |
 
 Un apprenant est « à relancer » s'il est inscrit à un cours non terminé sans activité depuis plus de 7 jours.
@@ -193,7 +216,7 @@ Chaque notification envoyée en temps réel (voir ci-dessous) est d'abord enregi
 
 | Méthode | Chemin | Description |
 |---|---|---|
-| GET | `/admin/stats` | comptes par rôle, cours publiés/brouillons, inscriptions, cours terminés, certificats, tentatives de quiz, nouveaux comptes et inscriptions par semaine |
+| GET | `/admin/stats` | chiffre d'affaires (`revenueCents`), abonnés Premium (`premiumSubscribers`), comptes par rôle, cours publiés/brouillons, inscriptions, cours terminés, certificats, tentatives de quiz, nouveaux comptes et inscriptions par semaine |
 | GET | `/admin/users?q=&role=&page=0&size=20` | recherche par nom ou e-mail, filtre par rôle, paginé |
 | PATCH | `/admin/users/{id}` | `{role?, enabled?}` ; un compte désactivé ne peut plus se connecter (403) |
 | POST | `/admin/categories` | `{name}` → 201 ; 409 si le nom existe déjà (casse ignorée) |

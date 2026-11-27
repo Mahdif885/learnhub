@@ -56,6 +56,14 @@ public class Enrollment extends BaseEntity {
      */
     private Long lastLessonId;
 
+    /**
+     * How the learner got in: null or FREE (free course, or enrolled before the course became paid),
+     * PURCHASE (bought, kept forever) or PREMIUM (valid while the subscription is).
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private EnrollmentAccess access;
+
     @OneToMany(mappedBy = "enrollment", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LessonProgress> lessonProgress = new ArrayList<>();
 

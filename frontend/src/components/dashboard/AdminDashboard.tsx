@@ -2,6 +2,8 @@ import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import { adminApi, dashboardApi } from '../../api/dashboard';
+import { formatPrice } from '../../lib/format';
+import { usePaymentConfig } from '../../lib/usePaymentConfig';
 import { ErrorState, Loading } from '../QueryState';
 import { StatGrid, StatTile } from './StatTile';
 import { TrainerDashboardContent } from './TrainerDashboard';
@@ -11,6 +13,7 @@ import { WeeklyBarChart } from './WeeklyBarChart';
 export function AdminDashboard({ firstName }: { firstName: string }) {
   const stats = useQuery({ queryKey: ['admin-stats'], queryFn: adminApi.stats, refetchInterval: 60_000 });
   const courses = useQuery({ queryKey: ['trainer-dashboard'], queryFn: dashboardApi.trainer });
+  const config = usePaymentConfig();
 
   return (
     <Box sx={{ maxWidth: 1150 }}>
@@ -30,7 +33,7 @@ export function AdminDashboard({ firstName }: { firstName: string }) {
       {stats.isError && <ErrorState error={stats.error} onRetry={() => stats.refetch()} />}
       {stats.data && (
         <>
-          <StatGrid columns={4}>
+          <StatGrid columns={3}>
             <StatTile
               label="Utilisateurs"
               value={stats.data.learners + stats.data.trainers + stats.data.admins}
@@ -39,6 +42,8 @@ export function AdminDashboard({ firstName }: { firstName: string }) {
             <StatTile label="Cours publiés" value={stats.data.publishedCourses} detail={`${stats.data.draftCourses} en brouillon`} />
             <StatTile label="Inscriptions" value={stats.data.enrollments} detail={`${stats.data.completions} cours terminés`} />
             <StatTile label="Certificats délivrés" value={stats.data.certificates} detail={`${stats.data.quizAttempts} tentatives de quiz`} />
+            <StatTile label="Chiffre d'affaires" value={formatPrice(stats.data.revenueCents, config.data?.currency)} detail="cours et Premium, paiements confirmés" />
+            <StatTile label="Abonnés Premium" value={stats.data.premiumSubscribers} detail="abonnements en cours" />
           </StatGrid>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, mt: 3 }}>
             <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>

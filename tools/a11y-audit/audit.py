@@ -21,6 +21,8 @@ def routes(role, det):
         ('/learners', M.learners), ('/api/categories', [{"id": 1, "name": "Développement Web", "slug": "developpement-web"}]),
         ('verify/LH-2026-7KQ2MX9A', M.ver),
         ('/quizzes/5/results', M.results), ('/api/quizzes/5', M.info), ('/api/attempts/41', M.running), ('/api/attempts/40', M.finished),
+        ('/api/payments/config', M.pay_config), ('/api/payments/subscription', M.subscription), ('/api/payments/mine', M.purchases),
+        ('/api/payments/confirm', M.paid), ('/api/payments/purchases/7', M.purchase),
         ('/api/lessons/', M.lesson), ('/api/trainer/courses/', det), ('/api/courses/', det),
     ]
 
@@ -33,6 +35,8 @@ PAGES = [
     ('quiz-intro', 'APPRENANT', '/learn/introduction-a-react/quiz/5'),
     ('quiz-run', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=41'),
     ('quiz-result', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=40'),
+    ('checkout', 'APPRENANT', '/checkout/simulated/7'), ('payment-return', 'APPRENANT', '/payment/return?purchase=7'),
+    ('premium', 'APPRENANT', '/premium'), ('purchases', 'APPRENANT', '/purchases'), ('premium-guest', None, '/premium'),
     ('my-courses', 'APPRENANT', '/my-courses'), ('certificates', 'APPRENANT', '/certificates'),
     ('trainer-dashboard', 'FORMATEUR', '/'), ('studio', 'FORMATEUR', '/studio'),
     ('course-editor', 'FORMATEUR', '/studio/courses/1'), ('course-learners', 'FORMATEUR', '/studio/courses/1?tab=learners'),

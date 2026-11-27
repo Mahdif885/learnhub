@@ -1,5 +1,7 @@
 import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
+import DiamondOutlined from '@mui/icons-material/DiamondOutlined';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import ExploreOutlined from '@mui/icons-material/ExploreOutlined';
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
@@ -48,6 +50,8 @@ const NAV: NavItem[] = [
   { to: '/catalog', label: 'Catalogue', icon: <ExploreOutlined /> },
   { to: '/my-courses', label: 'Mes cours', icon: <MenuBookOutlined />, roles: ['APPRENANT'] },
   { to: '/certificates', label: 'Mes certificats', icon: <WorkspacePremiumOutlined />, roles: ['APPRENANT'] },
+  { to: '/premium', label: 'Premium', icon: <DiamondOutlined />, roles: ['APPRENANT'] },
+  { to: '/purchases', label: 'Mes achats', icon: <ReceiptLongOutlined />, roles: ['APPRENANT'] },
   { to: '/studio', label: 'Mes formations', icon: <VideoLibraryOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
   { to: '/admin', label: 'Administration', icon: <AdminPanelSettingsOutlined />, roles: ['ADMIN'] },
 ];
@@ -62,7 +66,7 @@ export function AppLayout() {
   // Visitors can browse the catalog and course pages: a reduced menu and sign-in buttons
   const items = user
     ? NAV.filter((item) => !item.roles || item.roles.includes(user.role))
-    : [{ to: '/', label: 'Accueil', icon: <HomeOutlined /> }, NAV[1]!];
+    : [{ to: '/', label: 'Accueil', icon: <HomeOutlined /> }, NAV[1]!, { to: '/premium', label: 'Premium', icon: <DiamondOutlined /> }];
   const effectiveMode = mode === 'system' ? systemMode : mode;
 
   const navigation = (

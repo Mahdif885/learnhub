@@ -68,6 +68,25 @@ Le premier démarrage télécharge le modèle (environ 2 Go) : le bouton **Tuteu
 
 Sans le profil `ai` et sans clé, le tuteur est simplement masqué.
 
+## Paiements (cours payants et Premium)
+
+Trois cours de démonstration sont payants : Python (24 €), SQL (19 €) et Docker (29 €). On y accède en achetant le cours ou avec **Premium** (9,90 € par mois, tous les cours payants).
+
+**Par défaut, paiement simulé** : sans clé Stripe, une page de paiement intégrée remplace Stripe. Aucune donnée bancaire n'est saisie et aucun argent ne circule ; c'est le mode à utiliser pour la démonstration.
+
+**Stripe en mode test** (facultatif) : créer un compte Stripe gratuit, copier la clé secrète **de test** (`sk_test_...`, sur https://dashboard.stripe.com/test/apikeys) dans `STRIPE_SECRET_KEY` du fichier `.env`, puis `docker compose up -d`. Le paiement se fait alors sur la vraie page Stripe Checkout, avec la carte de test `4242 4242 4242 4242`, une date future et n'importe quel code. Ne jamais mettre une clé `sk_live_` : le projet n'est pas prévu pour encaisser de l'argent.
+
+Sans webhook, l'achat est confirmé au retour sur l'application et Premium est vérifié auprès de Stripe à son échéance. Pour recevoir aussi les événements Stripe en local (paiement confirmé onglet fermé, résiliation depuis Stripe) :
+
+```bash
+docker compose --profile stripe up -d stripe-cli
+docker compose logs stripe-cli     # copier le secret whsec_... affiché
+```
+
+puis mettre ce secret dans `STRIPE_WEBHOOK_SECRET` et relancer `docker compose up -d`.
+
+Les prix sont en euros : Stripe ne prend en charge ni le dinar tunisien ni les entreprises établies en Tunisie. Pour une mise en production en Tunisie, il faudrait une passerelle locale (Konnect, Flouci, ClicToPay) derrière la même interface.
+
 ## Développement local (sans Docker pour le code)
 
 Lancer uniquement les dépendances, puis le backend et le frontend en mode développement :

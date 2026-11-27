@@ -17,7 +17,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { dashboardApi } from '../../api/dashboard';
-import { formatDate, formatPercent } from '../../lib/format';
+import { formatDate, formatPercent, formatPrice } from '../../lib/format';
+import { usePaymentConfig } from '../../lib/usePaymentConfig';
 import { useSubscription } from '../../realtime/RealtimeProvider';
 import type { TrainerDashboard as TrainerDashboardData } from '../../types/dashboard';
 import { StatusChip } from '../course/CourseChips';
@@ -73,6 +74,7 @@ export function TrainerDashboardContent({
     timer.current = setTimeout(() => void queryClient.invalidateQueries({ queryKey: ['trainer-dashboard'] }), 800);
   };
   const t = data.totals;
+  const config = usePaymentConfig();
 
   if (t.courses === 0) {
     return (
@@ -97,12 +99,13 @@ export function TrainerDashboardContent({
       ))}
 
       {!courseTablesOnly && (
-        <StatGrid columns={5}>
+        <StatGrid columns={3}>
           <StatTile label="Cours publiés" value={`${t.publishedCourses} / ${t.courses}`} />
           <StatTile label="Apprenants" value={t.learners} detail={`${t.enrollments} inscription${t.enrollments > 1 ? 's' : ''}`} />
           <StatTile label="Progression moyenne" value={pct(t.averageProgress)} />
           <StatTile label="Cours terminés" value={t.completions} />
           <StatTile label="Quiz réussis" value={pct(t.quizPassRate)} detail="des tentatives" />
+          <StatTile label="Ventes" value={formatPrice(t.revenueCents, config.data?.currency)} detail={`${t.sales} cours vendu${t.sales > 1 ? 's' : ''}`} />
         </StatGrid>
       )}
 

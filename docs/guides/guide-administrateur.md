@@ -6,6 +6,7 @@ Les comptes administrateur ne se créent pas par inscription : un compte de dém
 
 La page **Accueil** donne l'activité de toute la plateforme :
 
+- le **chiffre d'affaires** (cours vendus et mois de Premium) et le nombre d'abonnés Premium actifs ;
 - le nombre d'utilisateurs par rôle, de cours publiés et en brouillon, d'inscriptions, de cours terminés et de certificats délivrés ;
 - deux graphiques sur 8 semaines : nouveaux comptes et inscriptions aux cours ;
 - les statistiques de **tous** les cours et les apprenants à relancer, comme un formateur les voit pour les siens.

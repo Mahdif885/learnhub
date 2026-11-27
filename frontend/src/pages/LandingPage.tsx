@@ -13,6 +13,8 @@ import { catalogApi, publicApi } from '../api/courses';
 import { CourseCard } from '../components/course/CourseCard';
 import { LearningPath } from '../components/LearningPath';
 import { Logo } from '../components/Logo';
+import { formatPrice } from '../lib/format';
+import { usePaymentConfig } from '../lib/usePaymentConfig';
 import { tokens } from '../theme/theme';
 
 const STEPS = [
@@ -50,6 +52,7 @@ const number = new Intl.NumberFormat('fr-FR');
 /** Public home page, shown at "/" to visitors who are not signed in. */
 export function LandingPage() {
   const stats = useQuery({ queryKey: ['public-stats'], queryFn: publicApi.stats, staleTime: 60_000 });
+  const config = usePaymentConfig();
   const latest = useQuery({ queryKey: ['landing-courses'], queryFn: () => catalogApi.search({ page: 0, size: 6 }) });
 
   return (
@@ -244,6 +247,27 @@ export function LandingPage() {
             ))}
           </Box>
         </Section>
+
+        {/* Premium */}
+        <Box sx={{ maxWidth: 1180, mx: 'auto', px: 2, pb: { xs: 5, md: 6 } }}>
+          <Paper
+            variant="outlined"
+            sx={{ p: { xs: 3, md: 4 }, borderRadius: '20px', borderColor: tokens.saffron, display: 'flex', gap: 3, alignItems: { md: 'center' }, flexDirection: { xs: 'column', md: 'row' } }}
+          >
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="h3" component="h2" sx={{ mb: 1 }}>
+                Premium : tous les cours payants
+              </Typography>
+              <Typography color="text.secondary">
+                Beaucoup de cours sont gratuits. Pour les autres, achetez-les à l'unité ou prenez Premium
+                {config.data ? `, ${formatPrice(config.data.premiumMonthlyCents, config.data.currency)} par mois` : ''}, sans engagement.
+              </Typography>
+            </Box>
+            <Button component={RouterLink} to="/premium" variant="contained" color="secondary" size="large" sx={{ flexShrink: 0 }}>
+              Découvrir Premium
+            </Button>
+          </Paper>
+        </Box>
 
         {/* Trainers */}
         <Box sx={{ maxWidth: 1180, mx: 'auto', px: 2, pb: { xs: 6, md: 9 } }}>

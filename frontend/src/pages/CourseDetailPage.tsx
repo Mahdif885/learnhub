@@ -1,3 +1,4 @@
+import AllInclusiveOutlined from '@mui/icons-material/AllInclusiveOutlined';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import AutoAwesome from '@mui/icons-material/AutoAwesome';
 import Check from '@mui/icons-material/Check';
@@ -13,6 +14,7 @@ import { Link as RouterLink, useLocation, useNavigate, useParams } from 'react-r
 import { parseApiError } from '../api/client';
 import { certificateApi } from '../api/certificates';
 import { catalogApi } from '../api/courses';
+import { goToPayment, paymentApi } from '../api/payments';
 import { DownloadCertificateButton } from '../components/certificate/DownloadCertificateButton';
 import { useAuth } from '../auth/AuthContext';
 import { LevelChip, StatusChip } from '../components/course/CourseChips';
@@ -23,7 +25,8 @@ import { RatingSummary } from '../components/course/RatingSummary';
 import { RichText } from '../components/content/RichText';
 import { ErrorState, Loading } from '../components/QueryState';
 import { canOpenLesson, orderedLessons } from '../lib/course';
-import { courseDuration, formatDate, formatPercent, LANGUAGE_LABELS, plural } from '../lib/format';
+import { courseDuration, formatDate, formatPercent, formatPrice, LANGUAGE_LABELS, plural } from '../lib/format';
+import { usePaymentConfig } from '../lib/usePaymentConfig';
 import { tokens } from '../theme/theme';
 
 export function CourseDetailPage() {
@@ -33,6 +36,7 @@ export function CourseDetailPage() {
   const location = useLocation();
   const queryClient = useQueryClient();
   const [enrollError, setEnrollError] = useState<string | null>(null);
+  const paymentConfig = usePaymentConfig();
 
   const course = useQuery({ queryKey: ['course', slug], queryFn: () => catalogApi.bySlug(slug) });
   const completed = course.data?.progress?.status === 'COMPLETED';
@@ -47,6 +51,12 @@ export function CourseDetailPage() {
       const first = course.data && orderedLessons(course.data)[0];
       if (first) navigate(`/learn/${slug}/${first.id}`);
     },
+    onError: (error) => setEnrollError(parseApiError(error).message),
+  });
+
+  const buy = useMutation({
+    mutationFn: (courseId: number) => paymentApi.checkout('COURSE', courseId),
+    onSuccess: (result) => goToPayment(result.redirectUrl, navigate),
     onError: (error) => setEnrollError(parseApiError(error).message),
   });
 
@@ -75,6 +85,7 @@ export function CourseDetailPage() {
     ...(quizCount ? [{ icon: <QuizOutlined />, text: `${plural(quizCount, 'quiz noté', 'quiz notés')}, correction immédiate` }] : []),
     { icon: <AutoAwesome />, text: 'Tuteur IA pour vos questions' },
     { icon: <WorkspacePremiumOutlined />, text: 'Certificat partageable à la fin' },
+    ...(summary.priceCents ? [{ icon: <AllInclusiveOutlined />, text: 'Accès à vie après achat, ou inclus dans Premium' }] : []),
     { icon: <LanguageOutlined />, text: `En ${(LANGUAGE_LABELS[summary.language] ?? summary.language).toLowerCase()}` },
   ];
   const sections = [
@@ -90,6 +101,34 @@ export function CourseDetailPage() {
       <Button variant="contained" component={RouterLink} to={`/studio/courses/${summary.id}`} data-testid="edit-course">
         Modifier le cours
       </Button>
+    );
+  } else if (detail.offer && detail.offer.paid && !detail.offer.canLearn && !(detail.offer.premium && !detail.enrolled)) {
+    // Paid course the viewer cannot follow yet (or any more, when their Premium ended)
+    action = (
+      <Box sx={{ maxWidth: 460 }} data-testid="buy-box">
+        {detail.enrolled && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            Vous suiviez ce cours avec Premium, qui est terminé. Votre progression est conservée : achetez le cours ou
+            reprenez Premium pour continuer.
+          </Alert>
+        )}
+        <Typography sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700, fontSize: '2rem', mb: 1.5 }}>
+          {formatPrice(detail.offer.priceCents ?? 0, paymentConfig.data?.currency)}
+        </Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+          {user ? (
+            <Button variant="contained" size="large" disabled={buy.isPending} onClick={() => buy.mutate(summary.id)} data-testid="buy-course">
+              {buy.isPending ? 'Redirection…' : 'Acheter ce cours'}
+            </Button>
+          ) : null}
+          <Button variant="outlined" size="large" component={RouterLink} to="/premium">
+            Ou avec Premium{paymentConfig.data ? ` (${formatPrice(paymentConfig.data.premiumMonthlyCents, paymentConfig.data.currency)}/mois)` : ''}
+          </Button>
+        </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          Achat unique, accès à vie. Premium ouvre tous les cours payants tant que l'abonnement est actif.
+        </Typography>
+      </Box>
     );
   } else if (detail.enrolled && firstLesson) {
     const progress = detail.progress;
@@ -131,6 +170,15 @@ export function CourseDetailPage() {
           {certificate && <DownloadCertificateButton certificate={certificate} variant="contained" />}
         </Stack>
       </Box>
+    );
+  } else if (isLearner && detail.offer?.paid && detail.offer.premium) {
+    action = (
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
+        <Button variant="contained" size="large" disabled={enroll.isPending} onClick={() => enroll.mutate(summary.id)} data-testid="enroll">
+          {enroll.isPending ? 'Inscription…' : "S'inscrire avec Premium"}
+        </Button>
+        <Chip label="Inclus dans votre abonnement Premium" color="secondary" />
+      </Stack>
     );
   } else if (isLearner) {
     action = (
@@ -204,9 +252,9 @@ export function CourseDetailPage() {
           )}
           {action}
           {!user && (
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1, mt: detail.offer?.paid ? 2 : 0 }}>
               <Button variant="contained" size="large" component={RouterLink} to="/register" data-testid="guest-enroll">
-                S'inscrire gratuitement
+                {detail.offer?.paid ? 'Créer un compte pour acheter' : "S'inscrire gratuitement"}
               </Button>
               <Typography color="text.secondary">
                 Déjà un compte ?{' '}
@@ -354,7 +402,7 @@ export function CourseDetailPage() {
         </Box>
       </Box>
 
-      {!detail.enrolled && !detail.canEdit && (isLearner || !user) && (
+      {!detail.enrolled && !detail.canEdit && (isLearner || !user) && !detail.offer?.paid && (
         <Paper sx={{ p: { xs: 3, md: 4 }, borderRadius: '16px', bgcolor: tokens.ink, maxWidth: 820 }}>
           <Typography variant="h3" component="p" sx={{ color: '#F4F7F6', mb: 1 }}>
             Prêt à commencer ?

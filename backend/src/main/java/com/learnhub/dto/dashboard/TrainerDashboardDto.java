@@ -17,8 +17,9 @@ public record TrainerDashboardDto(
      * @param averageProgress average progress of all enrollments, null without enrollment
      * @param quizPassRate    share of graded quiz attempts that passed, null without attempt
      */
+    /** @param sales paid purchases of these courses, {@code revenueCents} their total */
     public record Totals(int courses, int publishedCourses, int learners, int enrollments, int completions,
-                         Double averageProgress, Double quizPassRate) {}
+                         Double averageProgress, Double quizPassRate, long sales, long revenueCents) {}
 
     /**
      * @param activeLast7Days learners who opened the course during the last 7 days

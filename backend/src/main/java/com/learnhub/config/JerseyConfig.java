@@ -10,6 +10,7 @@ import com.learnhub.api.CourseReviewResource;
 import com.learnhub.api.HealthResource;
 import com.learnhub.api.LessonResource;
 import com.learnhub.api.MediaFileResource;
+import com.learnhub.api.PaymentResource;
 import com.learnhub.api.MeResource;
 import com.learnhub.api.QuizResource;
 import com.learnhub.api.TrainerCourseResource;
@@ -60,6 +61,7 @@ public class JerseyConfig extends ResourceConfig {
         register(TutorResource.class);
         register(PublicResource.class);
         register(CourseReviewResource.class);
+        register(PaymentResource.class);
 
         // Features
         register(MultiPartFeature.class);          // multipart/form-data uploads
