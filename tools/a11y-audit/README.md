@@ -1,6 +1,6 @@
 # Audit d'accessibilité
 
-Analyse automatique (axe-core, WCAG 2.1 AA) des 22 écrans de LearnHub, avec une API simulée : chaque écran est affiché dans un état rempli, sans backend. Résultats et corrections : [rapport d'utilisabilité](../../docs/rapport-utilisabilite.md).
+Analyse automatique (axe-core, WCAG 2.1 AA) des 23 écrans de LearnHub, avec une API simulée : chaque écran est affiché dans un état rempli, sans backend. Résultats et corrections : [rapport d'utilisabilité](../../docs/rapport-utilisabilite.md).
 
 Prérequis : Node.js, Python 3 et Playwright pour Python (`pip install playwright && playwright install chromium`).
 

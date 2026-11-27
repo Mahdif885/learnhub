@@ -49,6 +49,7 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
                 id={dashboard.data.resume.course.id}
                 title={dashboard.data.resume.course.title}
                 thumbnailUrl={dashboard.data.resume.course.thumbnailUrl}
+                category={dashboard.data.resume.course.category?.slug}
                 height={{ xs: 120, sm: '100%' }}
               />
               <Box sx={{ p: { xs: 2, sm: 3 } }}>

@@ -2,6 +2,10 @@
 
 Ce guide explique comment trouver un cours et le suivre sur LearnHub.
 
+## La page d'accueil
+
+Sans être connecté, la page d'accueil présente la plateforme : les dernières formations, le fonctionnement et les chiffres de la plateforme. **Créer un compte** et **Se connecter** sont en haut à droite.
+
 ## Créer un compte
 
 1. Sur la page de connexion, choisissez **Créer un compte**.

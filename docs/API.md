@@ -25,6 +25,12 @@ Toutes les erreurs ont la même forme :
 | POST | `/auth/login` | public | connexion → `{token, expiresAt, user}` |
 | GET | `/auth/me` | connecté | profil de l'utilisateur courant |
 
+### Public
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/public/stats` | **public** | `{publishedCourses, learners, trainers, certificates}` pour la page d'accueil |
+
 ### Catalogue et apprentissage
 
 | Méthode | Chemin | Accès | Description |

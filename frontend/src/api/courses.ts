@@ -1,5 +1,6 @@
 import { api, tokenStorage } from './client';
 import type {
+  PublicStats,
   Category,
   CourseDetail,
   CourseModule,
@@ -21,6 +22,11 @@ export interface CatalogFilters {
   page?: number;
   size?: number;
 }
+
+/** Platform figures for the public home page. */
+export const publicApi = {
+  stats: () => api.get<PublicStats>('/public/stats').then((r) => r.data),
+};
 
 /** Public catalog and learner actions. */
 export const catalogApi = {

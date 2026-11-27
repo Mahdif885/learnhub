@@ -167,7 +167,7 @@ export function CourseDetailPage() {
           )}
         </Box>
         <Paper variant="outlined" sx={{ overflow: 'hidden', alignSelf: 'start' }}>
-          <CourseCover id={summary.id} title={summary.title} thumbnailUrl={summary.thumbnailUrl} height={180} />
+          <CourseCover id={summary.id} title={summary.title} thumbnailUrl={summary.thumbnailUrl} category={summary.category?.slug} height={180} />
           <Box component="dl" sx={{ m: 0, p: 2.5, display: 'grid', gridTemplateColumns: 'auto 1fr', rowGap: 1.25, columnGap: 3 }}>
             {facts.map((fact) => (
               <Box key={fact.label} sx={{ display: 'contents' }}>

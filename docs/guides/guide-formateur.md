@@ -34,6 +34,22 @@ Les fichiers sont envoyés dès que vous les choisissez ; une barre indique la p
 
 Faites glisser la poignée ⠿ à gauche d'un module ou d'une leçon pour changer l'ordre. Au clavier : placez le focus sur la poignée, appuyez sur **Espace**, déplacez avec les **flèches**, puis **Espace** pour déposer. L'ordre est enregistré immédiatement.
 
+## Mettre en forme une leçon
+
+Le contenu des leçons et les notes accompagnant les vidéos et documents acceptent la mise en forme **Markdown** :
+
+| Vous écrivez | Vous obtenez |
+|---|---|
+| `## Titre` | un intertitre |
+| `**important**` | du texte en gras |
+| `- élément` | une liste à puces |
+| `1. étape` | une liste numérotée |
+| `` `git init` `` | du code dans une phrase |
+| `> À retenir : …` | un encadré |
+| trois accents graves ` ``` ` sur la ligne d'avant et d'après, avec le langage (`` ```python ``) | un bloc de code coloré, avec un bouton pour le copier |
+
+Le bouton **Aperçu**, au-dessus du champ, montre la leçon telle que les apprenants la verront. Un texte sans aucune mise en forme reste affiché tel quel.
+
 ## Créer un quiz
 
 Dans le programme, cliquez sur **Ajouter un quiz** sous le module concerné.
