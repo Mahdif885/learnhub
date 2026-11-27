@@ -6,8 +6,10 @@ import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.dto.course.ModuleDto;
 import com.learnhub.dto.course.ModuleRequest;
 import com.learnhub.dto.course.ReorderRequest;
+import com.learnhub.dto.dashboard.CourseLearnerDto;
 import com.learnhub.security.CurrentUser;
 import com.learnhub.service.CourseAuthoringService;
+import com.learnhub.service.DashboardService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -38,6 +40,7 @@ import java.util.List;
  * POST   /api/trainer/courses/{id}/unpublish    back to draft
  * POST   /api/trainer/courses/{id}/modules      add a module               -> 201
  * PUT    /api/trainer/courses/{id}/modules/order  {ids: [...]}
+ * GET    /api/trainer/courses/{id}/learners  learners with their progress
  * </pre>
  */
 @Component
@@ -48,11 +51,19 @@ import java.util.List;
 public class TrainerCourseResource {
 
     private final CourseAuthoringService authoring;
+    private final DashboardService dashboards;
     private final CurrentUser currentUser;
 
-    public TrainerCourseResource(CourseAuthoringService authoring, CurrentUser currentUser) {
+    public TrainerCourseResource(CourseAuthoringService authoring, DashboardService dashboards, CurrentUser currentUser) {
         this.authoring = authoring;
+        this.dashboards = dashboards;
         this.currentUser = currentUser;
+    }
+
+    @GET
+    @Path("/{id}/learners")
+    public List<CourseLearnerDto> learners(@PathParam("id") Long id) {
+        return dashboards.courseLearners(id, currentUser.get());
     }
 
     @GET

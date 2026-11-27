@@ -60,6 +60,19 @@ Quand un cours est terminé à 100 %, un certificat est délivré automatiquemen
 - Il indique votre nom, la formation, le formateur, la date, votre score final aux quiz et un **code unique**.
 - Pour prouver qu'il est authentique (à un employeur, par exemple), partagez le **lien de vérification** ou laissez scanner le **QR code** : il ouvre une page publique, accessible sans compte, qui confirme le certificat.
 
+## Votre tableau de bord
+
+La page **Accueil** rassemble votre activité :
+
+- **Reprendre là où vous vous êtes arrêté** : le dernier cours ouvert, sa progression et un bouton qui vous ramène à la bonne leçon ;
+- vos chiffres : cours en cours et terminés, leçons terminées, temps d'apprentissage, score moyen aux quiz ;
+- vos autres cours en cours, vos derniers résultats de quiz et vos certificats ;
+- l'**activité récente** : vos notifications.
+
+## Les notifications
+
+La cloche en haut à droite indique le nombre de notifications non lues : note d'un quiz, cours terminé, certificat disponible. Elles arrivent en direct, et celles reçues pendant votre absence vous attendent à la prochaine connexion. Ouvrez la cloche pour les lire ; **Tout marquer comme lu** remet le compteur à zéro.
+
 ## Mes cours
 
 **Mes cours** liste vos inscriptions, la plus récemment ouverte en premier, avec votre progression. **Continuer** vous ramène directement à la dernière leçon ouverte.

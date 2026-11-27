@@ -29,6 +29,7 @@ import { useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
+import { NotificationBell } from '../components/dashboard/NotificationBell';
 import { RealtimeStatus } from '../components/RealtimeStatus';
 import { ROLE_LABELS, type Role } from '../types';
 
@@ -116,6 +117,7 @@ export function AppLayout() {
           </IconButton>
           <Box sx={{ flex: 1 }} />
           <RealtimeStatus />
+          <NotificationBell />
           <Tooltip title={effectiveMode === 'dark' ? 'Thème clair' : 'Thème sombre'}>
             <IconButton
               aria-label="Changer de thème"

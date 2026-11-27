@@ -16,7 +16,7 @@ class CertificatePdfGeneratorTest {
     @Test
     void generatesALandscapePdfWithPersonalizedText() throws Exception {
         var data = new CertificateData("LH-2026-ABCD1234", "Amira Trabelsi", "Introduction à React",
-                "Sami Ben Ali", Instant.parse("2026-10-28T10:00:00Z"), 87.5,
+                "Sami Ben Ali", Instant.parse("2026-10-28T10:00:00Z"), 87.5, "2 modules, 5 leçons et 1 quiz",
                 "http://localhost:3000/certificates/verify/LH-2026-ABCD1234");
 
         byte[] pdf = generator.generate(data);
@@ -33,7 +33,8 @@ class CertificatePdfGeneratorTest {
                     .contains("Introduction à React")
                     .contains("Sami Ben Ali")
                     .contains("LH-2026-ABCD1234")
-                    .contains("88 %");
+                    .contains("88 %")
+                    .contains("2 modules, 5 leçons et 1 quiz");
         }
     }
 
