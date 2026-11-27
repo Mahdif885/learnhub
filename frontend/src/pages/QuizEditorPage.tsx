@@ -1,4 +1,5 @@
 import Add from '@mui/icons-material/Add';
+import AutoAwesome from '@mui/icons-material/AutoAwesome';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
@@ -26,10 +27,12 @@ import { useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../api/client';
 import { trainerQuizApi } from '../api/quizzes';
+import { tutorApi } from '../api/tutor';
+import { QuizGeneratorDialog } from '../components/editor/QuizGeneratorDialog';
 import { ConfirmDialog } from '../components/editor/ConfirmDialog';
 import { ErrorState, Loading } from '../components/QueryState';
 import { formatPoints, plural, QUESTION_TYPE_LABELS } from '../lib/format';
-import type { QuestionType, QuizEditor, QuizPayload } from '../types/quiz';
+import type { QuestionPayload, QuestionType, QuizEditor, QuizPayload } from '../types/quiz';
 
 /** Draft state of the form. `key` identifies rows in React before they have a database id. */
 interface DraftChoice {
@@ -73,6 +76,17 @@ const newQuestion = (type: QuestionType = 'SINGLE_CHOICE'): DraftQuestion => ({
   points: '1',
   explanation: '',
   choices: type === 'TRUE_FALSE' ? trueFalseChoices() : [choice('', true), choice(), choice()],
+});
+
+/** A question proposed by the AI, as an editable draft. */
+const fromPayload = (q: QuestionPayload): DraftQuestion => ({
+  key: newKey(),
+  id: null,
+  text: q.text,
+  type: q.type,
+  points: String(q.points),
+  explanation: q.explanation ?? '',
+  choices: q.choices.map((c) => choice(c.text, c.correct)),
 });
 
 function toDraft(quiz?: QuizEditor): Draft {
@@ -192,6 +206,8 @@ function QuizForm({ quiz, moduleId, courseId }: { quiz?: QuizEditor; moduleId: n
   const [submitted, setSubmitted] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const ai = useQuery({ queryKey: ['tutor-status'], queryFn: tutorApi.status, staleTime: 60_000 });
   const locked = quiz?.hasAttempts ?? false;
   const errors = validate(draft);
   const valid = errors.general.length === 0 && Object.keys(errors.questions).length === 0;
@@ -356,16 +372,33 @@ function QuizForm({ quiz, moduleId, courseId }: { quiz?: QuizEditor; moduleId: n
       </Stack>
 
       {!locked && (
-        <Button
-          startIcon={<Add />}
-          variant="outlined"
-          sx={{ mt: 2 }}
-          onClick={() => update({ questions: [...draft.questions, newQuestion()] })}
-          data-testid="add-question"
-        >
-          Ajouter une question
-        </Button>
+        <Stack direction="row" spacing={1.5} useFlexGap sx={{ mt: 2, flexWrap: 'wrap' }}>
+          <Button
+            startIcon={<Add />}
+            variant="outlined"
+            onClick={() => update({ questions: [...draft.questions, newQuestion()] })}
+            data-testid="add-question"
+          >
+            Ajouter une question
+          </Button>
+          {ai.data?.enabled && (
+            <Button startIcon={<AutoAwesome />} variant="outlined" onClick={() => setGenerating(true)} data-testid="open-generator">
+              Générer avec l'IA
+            </Button>
+          )}
+        </Stack>
       )}
+      <QuizGeneratorDialog
+        open={generating}
+        moduleId={moduleId}
+        existing={draft.questions.map((q) => q.text)}
+        onClose={() => setGenerating(false)}
+        onAdd={(questions) => {
+          // The untouched empty question of a new quiz is replaced rather than kept
+          const kept = draft.questions.filter((q) => q.id !== null || q.text.trim() || q.choices.some((c) => c.text.trim() && c.text !== 'Vrai' && c.text !== 'Faux'));
+          update({ questions: [...kept, ...questions.map(fromPayload)] });
+        }}
+      />
 
       {submitted && !valid && (
         <Alert severity="error" sx={{ mt: 3 }}>

@@ -24,6 +24,7 @@ def routes(role, det, verified=True):
         ('/quizzes/5/results', M.results), ('/api/quizzes/5', M.info), ('/api/attempts/41', M.running), ('/api/attempts/40', M.finished),
         ('/api/payments/config', M.pay_config), ('/api/payments/subscription', M.subscription), ('/api/payments/mine', M.purchases),
         ('/api/payments/confirm', M.paid), ('/api/payments/purchases/7', M.purchase),
+        ('/tutor/status', M.tutor_status), ('/quiz-drafts', M.quiz_drafts),
         ('/questions/inbox', M.qa_inbox), ('/questions', M.qa_list),
         ('/api/lessons/', M.lesson), ('/api/trainer/courses/', det), ('/api/courses/', det),
     ]

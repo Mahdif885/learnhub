@@ -73,3 +73,11 @@ qa_list={"canAsk":True,"canModerate":False,"items":[
              {"id":42,"body":"Merci, ça marche !","author":{"name":"Youssef G.","badge":None},"createdAt":"2026-11-27T09:40:00Z","accepted":False,"mine":False,"canDelete":False}]},
  {"id":32,"lessonId":103,"title":"Peut-on utiliser useState dans une boucle ?","body":"Je veux un état par élément de ma liste.","author":{"name":"Youssef G.","badge":None},"createdAt":"2026-11-26T15:00:00Z","votes":1,"voted":True,"mine":False,"canDelete":False,"canAccept":False,"resolved":False,"answeredByTrainer":False,"answers":[]}]}
 qa_inbox=[{"questionId":32,"title":"Peut-on utiliser useState dans une boucle ?","body":"Je veux un état par élément de ma liste.","authorName":"Youssef G.","createdAt":"2026-11-26T15:00:00Z","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","lessonId":103,"lessonTitle":"useState","answerCount":0,"answered":False}]
+# AI quiz drafts
+tutor_status={"enabled":True,"provider":"ollama","model":"qwen2.5:3b","maxQuestionLength":2000}
+quiz_drafts={"model":"qwen2.5:3b","rejected":1,"questions":[
+ {"id":None,"text":"Que renvoie useState ?","type":"SINGLE_CHOICE","points":1,"explanation":"useState renvoie la valeur courante et une fonction pour la modifier.","choices":[
+   {"id":None,"text":"Un tableau [valeur, fonction de mise à jour]","correct":True},{"id":None,"text":"Un objet avec get et set","correct":False},
+   {"id":None,"text":"Une promesse","correct":False},{"id":None,"text":"La valeur seule","correct":False}]},
+ {"id":None,"text":"Appeler un hook dans une condition est autorisé.","type":"TRUE_FALSE","points":1,"explanation":"Les hooks doivent être appelés dans le même ordre à chaque rendu.","choices":[
+   {"id":None,"text":"Vrai","correct":False},{"id":None,"text":"Faux","correct":True}]}]}
