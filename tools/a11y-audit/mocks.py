@@ -95,3 +95,11 @@ admin_reviews={"content":[{"id":1,"rating":1,"comment":"Nul, achetez plutôt mon
 note={"lessonId":103,"lessonTitle":"useState","content":"[2:15] setCount avec une fonction\nÀ revoir : le regroupement des mises à jour.","updatedAt":"2026-11-27T09:00:00Z"}
 notes=[note]
 related=courses[1:4]
+
+funnel={"courseId":1,"courseTitle":"Introduction à React","enrolled":24,"finished":7,"inactive":6,"inactiveAfterDays":7,"steps":[
+ {"kind":"LESSON","id":1,"title":"Bienvenue","moduleTitle":"Les bases","reached":23,"completed":22,"averageSeconds":240,"stoppedHere":0},
+ {"kind":"LESSON","id":2,"title":"Les composants","moduleTitle":"Les bases","reached":21,"completed":19,"averageSeconds":780,"stoppedHere":1},
+ {"kind":"LESSON","id":3,"title":"Les props","moduleTitle":"Les bases","reached":19,"completed":16,"averageSeconds":960,"stoppedHere":1},
+ {"kind":"QUIZ","id":1,"title":"Quiz des bases","moduleTitle":"Les bases","reached":16,"completed":12,"averageSeconds":None,"stoppedHere":3},
+ {"kind":"LESSON","id":4,"title":"L'état avec useState","moduleTitle":"L'interactivité","reached":11,"completed":9,"averageSeconds":1320,"stoppedHere":1},
+ {"kind":"LESSON","id":5,"title":"Les effets","moduleTitle":"L'interactivité","reached":8,"completed":7,"averageSeconds":1080,"stoppedHere":0}]}

@@ -53,4 +53,8 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
     @Query("select a from QuizAttempt a where a.user.id = :userId and a.quiz.module.course.id = :courseId and a.status = :status")
     List<QuizAttempt> findByUserAndCourseAndStatus(@Param("userId") Long userId, @Param("courseId") Long courseId,
                                                    @Param("status") AttemptStatus status);
+
+    /** Rows of [quizId, userId, passed, startedAt] for every attempt on a quiz of a course (funnel). */
+    @Query("select a.quiz.id, a.user.id, a.passed, a.startedAt from QuizAttempt a where a.quiz.module.course.id = :courseId")
+    List<Object[]> funnelRows(@Param("courseId") Long courseId);
 }

@@ -10,13 +10,14 @@ import { StatusChip } from '../components/course/CourseChips';
 import { ConfirmDialog } from '../components/editor/ConfirmDialog';
 import { CourseInfoForm } from '../components/editor/CourseInfoForm';
 import { CourseLearnersTab } from '../components/editor/CourseLearnersTab';
+import { CourseFunnelTab } from '../components/editor/CourseFunnelTab';
 import { CourseAnnouncements } from '../components/announcement/CourseAnnouncements';
 import { CurriculumEditor } from '../components/editor/CurriculumEditor';
 import { ErrorState, Loading } from '../components/QueryState';
 import { plural } from '../lib/format';
 import type { CourseDetail } from '../types/course';
 
-type TabKey = 'program' | 'learners' | 'announcements' | 'info';
+type TabKey = 'program' | 'learners' | 'stats' | 'announcements' | 'info';
 
 /** Trainer workspace for one course: program (modules and lessons), general information, publication. */
 export function CourseEditorPage() {
@@ -25,7 +26,7 @@ export function CourseEditorPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const requested = params.get('tab');
-  const tab: TabKey = requested === 'info' || requested === 'learners' || requested === 'announcements' ? requested : 'program';
+  const tab: TabKey = requested === 'info' || requested === 'learners' || requested === 'stats' || requested === 'announcements' ? requested : 'program';
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -121,16 +122,20 @@ export function CourseEditorPage() {
       <Tabs
         value={tab}
         onChange={(_, value: TabKey) => setParams(value === 'program' ? {} : { tab: value }, { replace: true })}
+        variant="scrollable"
+        allowScrollButtonsMobile
         sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}
       >
         <Tab value="program" label="Programme" data-testid="tab-program" />
         <Tab value="learners" label={`Apprenants (${summary.enrollmentCount})`} data-testid="tab-learners" />
+        <Tab value="stats" label="Statistiques" data-testid="tab-stats" />
         <Tab value="announcements" label="Annonces" data-testid="tab-announcements" />
         <Tab value="info" label="Informations" data-testid="tab-info" />
       </Tabs>
 
       {tab === 'program' && <CurriculumEditor course={detail} />}
       {tab === 'learners' && <CourseLearnersTab courseId={summary.id} />}
+      {tab === 'stats' && <CourseFunnelTab courseId={summary.id} />}
       {tab === 'announcements' && (
         <CourseAnnouncements
           courseId={summary.id}

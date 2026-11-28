@@ -1,12 +1,13 @@
 import { api } from './client';
 import type { NotificationList, Role } from '../types';
 import type { Category, Page } from '../types/course';
-import type { AdminStats, AdminUser, CourseLearner, LearnerDashboard, TrainerDashboard } from '../types/dashboard';
+import type { AdminStats, AdminUser, CourseFunnel, CourseLearner, LearnerDashboard, TrainerDashboard } from '../types/dashboard';
 
 export const dashboardApi = {
   learner: () => api.get<LearnerDashboard>('/me/dashboard').then((r) => r.data),
   trainer: () => api.get<TrainerDashboard>('/trainer/dashboard').then((r) => r.data),
   courseLearners: (courseId: number) => api.get<CourseLearner[]>(`/trainer/courses/${courseId}/learners`).then((r) => r.data),
+  courseFunnel: (courseId: number) => api.get<CourseFunnel>(`/trainer/courses/${courseId}/funnel`).then((r) => r.data),
 };
 
 export const notificationApi = {

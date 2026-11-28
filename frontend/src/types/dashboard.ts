@@ -114,3 +114,25 @@ export interface AdminUser {
   enabled: boolean;
   createdAt: string;
 }
+
+/** Drop-off statistics of a course, step by step in course order. */
+export interface CourseFunnel {
+  courseId: number;
+  courseTitle: string;
+  enrolled: number;
+  finished: number;
+  inactive: number;
+  inactiveAfterDays: number;
+  steps: FunnelStep[];
+}
+
+export interface FunnelStep {
+  kind: 'LESSON' | 'QUIZ';
+  id: number;
+  title: string;
+  moduleTitle: string;
+  reached: number;
+  completed: number;
+  averageSeconds: number | null;
+  stoppedHere: number;
+}

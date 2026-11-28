@@ -6,9 +6,11 @@ import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.dto.course.ModuleDto;
 import com.learnhub.dto.course.ModuleRequest;
 import com.learnhub.dto.course.ReorderRequest;
+import com.learnhub.dto.dashboard.CourseFunnelDto;
 import com.learnhub.dto.dashboard.CourseLearnerDto;
 import com.learnhub.security.CurrentUser;
 import com.learnhub.service.CourseAuthoringService;
+import com.learnhub.service.CourseFunnelService;
 import com.learnhub.service.DashboardService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
@@ -52,11 +54,14 @@ public class TrainerCourseResource {
 
     private final CourseAuthoringService authoring;
     private final DashboardService dashboards;
+    private final CourseFunnelService funnels;
     private final CurrentUser currentUser;
 
-    public TrainerCourseResource(CourseAuthoringService authoring, DashboardService dashboards, CurrentUser currentUser) {
+    public TrainerCourseResource(CourseAuthoringService authoring, DashboardService dashboards, CourseFunnelService funnels,
+                                 CurrentUser currentUser) {
         this.authoring = authoring;
         this.dashboards = dashboards;
+        this.funnels = funnels;
         this.currentUser = currentUser;
     }
 
@@ -64,6 +69,13 @@ public class TrainerCourseResource {
     @Path("/{id}/learners")
     public List<CourseLearnerDto> learners(@PathParam("id") Long id) {
         return dashboards.courseLearners(id, currentUser.get());
+    }
+
+    /** Drop-off statistics: lesson by lesson, how many learners reached, finished and stopped. */
+    @GET
+    @Path("/{id}/funnel")
+    public CourseFunnelDto funnel(@PathParam("id") Long id) {
+        return funnels.funnel(id, currentUser.get());
     }
 
     @GET
