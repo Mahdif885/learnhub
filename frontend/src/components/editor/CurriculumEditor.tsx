@@ -34,6 +34,8 @@ import { formatDuration, plural } from '../../lib/format';
 import type { CourseDetail, CourseModule, LessonSummary, LessonType } from '../../types/course';
 import { ConfirmDialog } from './ConfirmDialog';
 import { LessonDialog } from './LessonDialog';
+import { ExerciseDialog } from '../exercise/ExerciseDialog';
+import CodeOutlined from '@mui/icons-material/CodeOutlined';
 import { ModuleDialog } from './ModuleDialog';
 
 const LESSON_ICONS: Record<LessonType, typeof PlayCircleOutlined> = {
@@ -345,6 +347,7 @@ function LessonRow({
   onDelete: () => void;
 }) {
   const Icon = LESSON_ICONS[lesson.type];
+  const [exercise, setExercise] = useState(false);
   return (
     <Stack
       direction="row"
@@ -362,12 +365,18 @@ function LessonRow({
       <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' }, whiteSpace: 'nowrap' }}>
         {formatDuration(lesson.durationSeconds)}
       </Typography>
+      <Tooltip title="Exercice de code">
+        <IconButton size="small" onClick={() => setExercise(true)} aria-label={`Exercice de code de ${lesson.title}`}>
+          <CodeOutlined fontSize="small" />
+        </IconButton>
+      </Tooltip>
       <IconButton size="small" onClick={onEdit} aria-label={`Modifier ${lesson.title}`}>
         <EditOutlined fontSize="small" />
       </IconButton>
       <IconButton size="small" onClick={onDelete} aria-label={`Supprimer ${lesson.title}`}>
         <DeleteOutlined fontSize="small" />
       </IconButton>
+      {exercise && <ExerciseDialog lessonId={lesson.id} lessonTitle={lesson.title} onClose={() => setExercise(false)} />}
     </Stack>
   );
 }

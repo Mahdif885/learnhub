@@ -53,6 +53,7 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 |---|---|
 | Revenir à Introduction à React, **S'inscrire gratuitement** | « L'inscription ouvre la première leçon. » |
 | Leçon texte : montrer la mise en forme, **Marquer comme terminée** ; barre de progression | « La progression est suivie leçon par leçon ; les vidéos se marquent seules quand on les a presque toutes vues, et reprennent là où on s'est arrêté. » |
+| Leçon **Les props** : sous le texte, l'**exercice pratique** ; **Lancer les tests** (échec), corriger le code, relancer (réussi, leçon terminée) | « Des exercices de code avec tests automatiques, comme sur les plateformes de programmation. Le code tourne dans le navigateur, dans un Web Worker isolé et coupé au bout de 3 secondes : une boucle infinie ne bloque rien. » Solution à taper : `function carte({ titre, duree = 60 }) { return \`${titre} : ${duree} min\`; }` |
 | Onglet **Mes notes** : écrire une phrase, attendre « Enregistré » | « Des notes privées, enregistrées automatiquement ; sur une vidéo, on y insère le moment exact et on le rejoue d'un clic. » |
 
 ### 4. Questions-réponses en temps réel (2 min) — le moment fort

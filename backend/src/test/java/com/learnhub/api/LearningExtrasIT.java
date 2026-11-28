@@ -95,6 +95,41 @@ class LearningExtrasIT {
                 .doesNotContain("SQL " + tag);
     }
 
+    @Test
+    void codeExercisesKeepTheLearnersCodeAndCompleteTheLesson() {
+        String trainer = signUp("FORMATEUR");
+        String learner = signUp("APPRENANT");
+        Map<String, Object> course = course(trainer, "Exercices " + UUID.randomUUID(), List.of("JavaScript"));
+        Number courseId = (Number) map(course.get("summary")).get("id");
+        Number lesson = (Number) map(list(map(list(course.get("modules")).get(0)).get("lessons")).get(0)).get("id");
+
+        // No exercise yet; then the trainer writes one (another trainer cannot)
+        assertThat(call(HttpMethod.GET, "/api/trainer/lessons/" + lesson + "/exercise", trainer, null).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        Map<String, Object> exercise = Map.of("instructions", "Écrivez double(n).", "starterCode", "function double(n) {}",
+                "tests", "test('double', () => expect(double(2)).toBe(4));", "solution", "function double(n) { return n * 2; }");
+        assertThat(call(HttpMethod.PUT, "/api/trainer/lessons/" + lesson + "/exercise", signUp("FORMATEUR"), exercise).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(call(HttpMethod.PUT, "/api/trainer/lessons/" + lesson + "/exercise", trainer, exercise).getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        // Closed before enrolling; then the learner sees it without the solution
+        assertThat(call(HttpMethod.GET, "/api/lessons/" + lesson + "/exercise", learner, null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        call(HttpMethod.POST, "/api/courses/" + courseId + "/enroll", learner, null);
+        Map<String, Object> mine = call(HttpMethod.GET, "/api/lessons/" + lesson + "/exercise", learner, null).getBody();
+        assertThat(mine).containsEntry("exists", true).containsEntry("passed", false).containsEntry("solution", null);
+
+        // A failing try is kept; a passing one reveals the solution and completes the lesson, and stays passed
+        call(HttpMethod.PUT, "/api/lessons/" + lesson + "/exercise/submission", learner, Map.of("code", "function double(n) { return n; }", "passed", false));
+        assertThat(call(HttpMethod.GET, "/api/lessons/" + lesson + "/exercise", learner, null).getBody())
+                .containsEntry("myCode", "function double(n) { return n; }").containsEntry("passed", false);
+        Map<String, Object> passed = call(HttpMethod.PUT, "/api/lessons/" + lesson + "/exercise/submission", learner,
+                Map.of("code", "const double = (n) => n * 2;", "passed", true)).getBody();
+        assertThat(passed).containsEntry("passed", true).containsEntry("solution", "function double(n) { return n * 2; }");
+        assertThat(call(HttpMethod.PUT, "/api/lessons/" + lesson + "/exercise/submission", learner,
+                Map.of("code", "oups", "passed", false)).getBody()).containsEntry("passed", true);
+        Map<String, Object> lessonView = call(HttpMethod.GET, "/api/lessons/" + lesson, learner, null).getBody();
+        assertThat(map(lessonView.get("progress")).get("completed")).isEqualTo(true);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private Map<String, Object> course(String trainer, String title, List<String> skills) {

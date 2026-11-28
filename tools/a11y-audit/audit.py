@@ -26,7 +26,7 @@ def routes(role, det, verified=True):
         ('/api/payments/confirm', M.paid), ('/api/payments/purchases/7', M.purchase),
         ('/public/trainers/', M.trainer_profile),
         ('/announcements', M.announcements_editor if role in ('FORMATEUR', 'ADMIN') else M.announcements),
-        ('/tutor/status', M.tutor_status), ('/study-aid', M.study_aid), ('/me/notes', M.notes), ('/note', M.note), ('/related', M.related), ('/quiz-drafts', M.quiz_drafts),
+        ('/tutor/status', M.tutor_status), ('/study-aid', M.study_aid), ('/exercise', M.exercise), ('/me/notes', M.notes), ('/note', M.note), ('/related', M.related), ('/quiz-drafts', M.quiz_drafts),
         ('/live/sessions/111111', M.live_host('LOBBY')), ('/live/sessions/222222', M.live_host('QUESTION')),
         ('/live/sessions/333333', M.live_host('REVEAL')), ('/live/sessions/444444', M.live_host('ENDED')),
         ('/live/play/555555', M.live_play('LOBBY')), ('/live/play/666666', M.live_play('QUESTION')),

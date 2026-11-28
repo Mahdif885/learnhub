@@ -20,6 +20,7 @@ import { tokens } from '../theme/theme';
 import { RichText } from '../components/content/RichText';
 import { TutorLauncher } from '../components/tutor/TutorPanel';
 import { LessonTabs } from '../components/lesson/LessonTabs';
+import { LessonExercise } from '../components/exercise/LessonExercise';
 import { LessonPresence } from '../components/lesson/LessonPresence';
 import { SEEK_EVENT } from '../components/lesson/LessonNotes';
 import type { CourseDetail, Lesson } from '../types/course';
@@ -105,6 +106,7 @@ export function LessonPage() {
         {lesson.isLoading && <Loading />}
         {lesson.isError && <LessonError error={lesson.error} detail={detail} />}
         {lesson.data && <LessonContent lesson={lesson.data} resumeAt={tracking.resumeAt} onVideoTime={tracking.onVideoTime} />}
+        {lesson.data && <LessonExercise lessonId={lesson.data.id} slug={slug} />}
 
         {lesson.data && tracking.tracked && (
           <Paper

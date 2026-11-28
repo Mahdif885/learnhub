@@ -4,6 +4,9 @@ import com.learnhub.dto.note.NoteDto;
 import com.learnhub.dto.note.NoteRequest;
 import com.learnhub.service.NoteService;
 import com.learnhub.service.StudyAidService;
+import com.learnhub.service.ExerciseService;
+import com.learnhub.dto.exercise.ExerciseDtos.LearnerExerciseDto;
+import com.learnhub.dto.exercise.ExerciseDtos.SubmissionRequest;
 import com.learnhub.dto.study.StudyAidDto;
 import com.learnhub.dto.course.LessonDto;
 import com.learnhub.dto.course.ProgressUpdateDto;
@@ -40,11 +43,13 @@ public class LessonResource {
     private final ProgressService progress;
     private final NoteService notes;
     private final StudyAidService studyAids;
+    private final ExerciseService exercises;
     private final CurrentUser currentUser;
 
     public LessonResource(LearningService learning, ProgressService progress, NoteService notes, StudyAidService studyAids,
-                          CurrentUser currentUser) {
+                          ExerciseService exercises, CurrentUser currentUser) {
         this.studyAids = studyAids;
+        this.exercises = exercises;
         this.notes = notes;
         this.learning = learning;
         this.progress = progress;
@@ -89,5 +94,19 @@ public class LessonResource {
     @Path("/{id}/study-aid")
     public StudyAidDto generateStudyAid(@PathParam("id") Long id) {
         return studyAids.generate(id, currentUser.get());
+    }
+
+    /** The lesson's code exercise ({@code exists: false} if none), with the learner's last code. */
+    @GET
+    @Path("/{id}/exercise")
+    public LearnerExerciseDto exercise(@PathParam("id") Long id) {
+        return exercises.forLearner(id, currentUser.get());
+    }
+
+    /** Saves the learner's code; a first pass marks the lesson completed. */
+    @PUT
+    @Path("/{id}/exercise/submission")
+    public LearnerExerciseDto submit(@PathParam("id") Long id, @Valid @NotNull SubmissionRequest request) {
+        return exercises.submit(id, request, currentUser.get());
     }
 }

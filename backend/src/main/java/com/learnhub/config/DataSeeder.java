@@ -2,6 +2,7 @@ package com.learnhub.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.learnhub.domain.AppSetting;
+import com.learnhub.domain.CodeExercise;
 import com.learnhub.domain.Category;
 import com.learnhub.domain.Choice;
 import com.learnhub.domain.Course;
@@ -16,6 +17,7 @@ import com.learnhub.domain.Quiz;
 import com.learnhub.domain.Role;
 import com.learnhub.domain.User;
 import com.learnhub.repository.AppSettingRepository;
+import com.learnhub.repository.CodeExerciseRepository;
 import com.learnhub.repository.CategoryRepository;
 import com.learnhub.repository.CourseRepository;
 import com.learnhub.repository.LessonRepository;
@@ -64,6 +66,7 @@ public class DataSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
     private static final String CATALOG = "seed/demo-courses.json";
     private static final String PRICES_APPLIED = "demo.prices.applied";
+    private static final String EXERCISE_APPLIED = "demo.exercise.applied";
 
     private final AppProperties properties;
     private final UserRepository users;
@@ -77,11 +80,13 @@ public class DataSeeder implements ApplicationRunner {
     private final ObjectMapper json;
     private final TransactionTemplate transaction;
     private final AppSettingRepository settings;
+    private final CodeExerciseRepository exercises;
 
     public DataSeeder(AppProperties properties, UserRepository users, CategoryRepository categories,
                       CourseRepository courses, LessonRepository lessons, MediaFileRepository mediaFiles,
                       MediaService media, StorageService storage, PasswordEncoder encoder, ObjectMapper json,
-                      PlatformTransactionManager transactionManager, AppSettingRepository settings) {
+                      PlatformTransactionManager transactionManager, AppSettingRepository settings,
+                      CodeExerciseRepository exercises) {
         this.properties = properties;
         this.users = users;
         this.categories = categories;
@@ -94,6 +99,7 @@ public class DataSeeder implements ApplicationRunner {
         this.json = json;
         this.transaction = new TransactionTemplate(transactionManager);
         this.settings = settings;
+        this.exercises = exercises;
     }
 
     @Override
@@ -104,10 +110,58 @@ public class DataSeeder implements ApplicationRunner {
         transaction.executeWithoutResult(status -> seedAccounts());
         try {
             seedCatalog();
+            transaction.executeWithoutResult(status -> seedExercise());
         } catch (IOException | RuntimeException e) {
             // Demo content must never prevent the application from starting
             log.warn("Demo courses not inserted: {}", e.getMessage(), e);
         }
+    }
+
+    /** One JavaScript exercise under the "Les props" lesson of the React course, added once (a trainer may delete it). */
+    private void seedExercise() {
+        if (settings.existsById(EXERCISE_APPLIED)) {
+            return;
+        }
+        courses.findBySlug("introduction-a-react").flatMap(course -> course.getModules().stream()
+                .flatMap(m -> m.getLessons().stream()).filter(l -> l.getTitle().equals("Les props")).findFirst())
+                .filter(lesson -> exercises.findByLessonId(lesson.getId()).isEmpty())
+                .ifPresent(lesson -> {
+                    CodeExercise exercise = new CodeExercise();
+                    exercise.setLesson(lesson);
+                    exercise.setInstructions("""
+                            Écrivez la fonction `carte(props)` qui reçoit un objet `{ titre, duree }`, comme les props d'un composant, \
+                            et renvoie le texte « titre : duree min ».
+
+                            - Si `duree` est absente, utilisez 60 par défaut (valeur par défaut dans la déstructuration).
+                            - Ne modifiez pas l'objet reçu : les props sont en lecture seule.""");
+                    exercise.setStarterCode("""
+                            function carte(props) {
+                              // À vous de jouer
+                            }
+                            """);
+                    exercise.setTests("""
+                            test("affiche le titre et la durée", () => {
+                              expect(carte({ titre: "Git", duree: 90 })).toBe("Git : 90 min");
+                            });
+
+                            test("utilise 60 minutes par défaut", () => {
+                              expect(carte({ titre: "SQL" })).toBe("SQL : 60 min");
+                            });
+
+                            test("ne modifie pas les props", () => {
+                              const props = Object.freeze({ titre: "React", duree: 45 });
+                              expect(carte(props)).toBe("React : 45 min");
+                            });
+                            """);
+                    exercise.setSolution("""
+                            function carte({ titre, duree = 60 }) {
+                              return `${titre} : ${duree} min`;
+                            }
+                            """);
+                    exercises.save(exercise);
+                    log.info("Demo exercise added to \"{}\"", lesson.getTitle());
+                });
+        settings.save(new AppSetting(EXERCISE_APPLIED, Instant.now().toString()));
     }
 
     // ------------------------------------------------------------------ accounts
