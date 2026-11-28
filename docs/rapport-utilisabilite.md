@@ -9,7 +9,7 @@ Ce rapport rassemble :
 3. les **retours recueillis pendant le développement** et ce qui a été corrigé ;
 4. le **protocole de test utilisateur**, avec le questionnaire SUS et les grilles de résultats.
 
-Les parties 1 à 3 décrivent le travail déjà fait. La partie 4 est à mener avec de vrais participants : les grilles de la section 5 sont vides et ne doivent être remplies qu'avec les résultats observés.
+Les parties 1 à 3 décrivent le travail déjà fait, mis à jour avec les fonctionnalités ajoutées ensuite (paiements, questions-réponses, notes, comptes et confirmation d'adresse, générateur de questions par IA, annonces, pages formateurs). La partie 4 est à mener avec de vrais participants : les grilles de la section 5 sont vides et ne doivent être remplies qu'avec les résultats observés.
 
 ---
 
@@ -21,8 +21,8 @@ Les parties 1 à 3 décrivent le travail déjà fait. La partie 4 est à mener a
 |---|---|
 | Outil | axe-core 4.10, piloté par Playwright (Chromium) |
 | Règles | WCAG 2.0 et 2.1, niveaux A et AA, plus les bonnes pratiques axe |
-| Écrans | 22 écrans, tous rôles confondus (connexion, inscription, vérification publique, tableaux de bord apprenant/formateur/admin, catalogue, page de cours, leçon, quiz : accueil, passage, correction, mes cours, certificats, studio, éditeur de cours : programme, apprenants, informations, éditeur de quiz, résultats de quiz, administration : comptes, catégories) |
-| Conditions | 2 largeurs (1280 px et 390 px, taille d'un téléphone) × 2 thèmes (clair et sombre), soit 88 analyses |
+| Écrans | 43 écrans, tous rôles confondus. Première version : 22 écrans (connexion, inscription, vérification publique, tableaux de bord, catalogue, page de cours, leçon, quiz, mes cours, certificats, éditeurs de cours et de quiz, résultats, administration). Ajoutés ensuite avec les nouvelles fonctionnalités : accueil public, paiement (page de cours payante, paiement simulé, retour, Premium, Mes achats), questions-réponses d'une leçon, notes, boîte de questions du formateur, profil, mot de passe oublié et réinitialisation, confirmation d'adresse, annonces, page publique d'un formateur, catalogue trié, modération des avis, générateur de questions par IA |
+| Conditions | première version : 2 largeurs (1280 px et 390 px, taille d'un téléphone) × 2 thèmes, soit 88 analyses ; version actuelle : 1280 px en thème clair et sombre et 390 px, soit 129 analyses |
 | Données | l'API est simulée avec des données réalistes, pour que chaque écran soit dans un état rempli (listes, graphiques, tableaux) |
 
 Le script vérifie aussi qu'aucun écran ne défile horizontalement sur téléphone. Il est fourni dans [`tools/a11y-audit`](../tools/a11y-audit/README.md) pour refaire l'analyse.
@@ -45,6 +45,19 @@ Première analyse : **8 problèmes distincts** (A1 à A8) sur 12 écrans. Aucun 
 Après correction : **0 problème** détecté sur les 88 analyses.
 
 Un deuxième passage en thème sombre a révélé A2, absent en thème clair : les deux thèmes doivent être vérifiés à chaque modification des couleurs.
+
+**Nouvelles fonctionnalités.** Chaque nouvel écran est passé par la même analyse avant d'être livré. Problèmes trouvés et corrigés :
+
+| # | Problème | Gravité axe | Écran | Correction |
+|---|---|---|---|---|
+| A11 | Boutons rouges « Supprimer » à 4,36:1 sur les cartes, en thème sombre | grave | questions-réponses, annonces, modération | rouge du thème sombre éclairci (#FF7A70), corrige tous les boutons de suppression |
+| A12 | Pastille orange « Non confirmée » à 3,1:1 | grave | profil | pastille safran à texte foncé, comme les autres états à signaler |
+| A13 | Ligne d'un compte désactivé grisée par transparence : texte à 4,45:1 | grave | administration, comptes | transparence retirée ; l'état est dit en toutes lettres (« Désactivé ») |
+| A14 | Titres des annonces en h3 directement sous le h1 dans l'éditeur | modérée | éditeur de cours, annonces | niveau de titre choisi selon la page (h2 dans l'éditeur, h3 sur la page du cours) |
+
+Deux défauts ont aussi été vus sur les captures d'écran, sans être des erreurs axe : le champ de recherche des questions écrasé à côté du tri (mise en page refaite en grille) et deux entrées du menu surlignées en même temps sur la page Questions (seule l'entrée la plus précise est surlignée).
+
+Résultat actuel : **0 problème** sur les 129 analyses.
 
 ### Vérifications complémentaires, hors axe
 
@@ -72,21 +85,22 @@ La revue reprend les 10 heuristiques de Nielsen. Elle a été faite par le déve
 
 | Heuristique | Ce que l'application fait | Limites relevées |
 |---|---|---|
-| **1. Visibilité de l'état du système** | barre de progression du cours dans la leçon, le programme, Mes cours et le tableau de bord ; compte à rebours du quiz ; indicateur de connexion temps réel ; tableaux de bord mis à jour en direct ; cloche avec nombre de non lues | |
+| **1. Visibilité de l'état du système** | barre de progression du cours dans la leçon, le programme, Mes cours et le tableau de bord ; compte à rebours du quiz ; indicateur de connexion temps réel ; tableaux de bord et questions-réponses mis à jour en direct ; cloche avec nombre de non lues ; état d'enregistrement des notes ; temps écoulé pendant la génération IA | |
 | **2. Correspondance avec le monde réel** | vocabulaire du domaine (module, leçon, quiz, certificat) ; dates et durées au format français | |
 | **3. Contrôle et liberté** | « Marquer comme non terminée » ; brouillon / publié réversible ; réponses du quiz conservées en cas de rechargement | un quiz envoyé ne peut pas être annulé (c'est voulu : la note est immédiate) |
 | **4. Cohérence et standards** | un seul système de composants (MUI) ; la couleur safran est réservée à la progression et aux réussites, partout | |
 | **5. Prévention des erreurs** | confirmation avant toute suppression ; questions de quiz verrouillées après les premières tentatives ; un admin ne peut ni modifier son propre compte ni retirer le dernier admin ; catégorie utilisée non supprimable | |
 | **6. Reconnaître plutôt que se souvenir** | « Reprendre le cours » ramène à la dernière leçon ouverte ; boutons précédent / suivant qui suivent le programme, quiz compris | |
-| **7. Flexibilité et efficacité** | filtres du catalogue (recherche, catégorie, niveau) ; glisser-déposer pour réorganiser le programme | pas de tri dans le catalogue ; pas de recherche dans l'onglet Apprenants (gênant au-delà de quelques dizaines d'inscrits) |
+| **7. Flexibilité et efficacité** | filtres du catalogue (recherche, catégorie, niveau, prix) et tri (récents, suivis, mieux notés, prix) ; glisser-déposer pour réorganiser le programme ; recherche et tri dans les questions d'une leçon ; questions de quiz proposées par l'IA | pas de recherche dans l'onglet Apprenants (gênant au-delà de quelques dizaines d'inscrits) |
 | **8. Design épuré** | une action principale par écran ; tableaux de bord limités à l'essentiel | |
 | **9. Aide à la récupération après erreur** | messages d'erreur en français, liés au champ ; bouton « Réessayer » sur les erreurs de chargement ; pages 403 et 404 avec un chemin de retour | |
-| **10. Aide et documentation** | guides apprenant, formateur et administrateur ; textes d'aide sur les écrans qui en ont besoin (correction des quiz, comptes désactivés) | pas d'aide contextuelle dans l'application elle-même |
+| **10. Aide et documentation** | guides apprenant, formateur et administrateur ; questions fréquentes sur la page d'accueil ; textes d'aide sur les écrans qui en ont besoin (correction des quiz, comptes désactivés, confirmation d'adresse, générateur IA) ; questions-réponses sous chaque leçon | pas d'aide contextuelle dans l'éditeur de cours |
 
 ### Fonctions absentes, à signaler aux participants
 
-- pas de « mot de passe oublié » ni de page pour modifier son profil ou son mot de passe ;
-- la relance des apprenants inactifs ouvre la messagerie de l'utilisateur (lien e-mail) : il n'y a pas de messagerie dans la plateforme ;
+- la relance des apprenants inactifs ouvre la messagerie de l'utilisateur (lien e-mail) : il n'y a pas de messagerie privée dans la plateforme (les questions-réponses sont publiques pour le cours) ;
+- les paiements sont en mode test (Stripe test ou paiement simulé) : aucune vraie carte n'est débitée ;
+- pas de codes promo ni de factures ;
 - l'interface n'existe qu'en français.
 
 ---
@@ -105,10 +119,24 @@ Chaque fonctionnalité a été installée et testée sur un poste Windows avec D
 | R6 | « Le dashboard de l'apprenant » : l'accueil apprenant n'affichait presque rien | tableaux de bord encore prévus | tableaux de bord apprenant, formateur et admin (`c1aaf40`, `e06a29e`) |
 | R7 | Certificat PDF : grand espace vide, couleurs et logo absents, ligne de vérification trop basse | première mise en page minimale | logo et couleurs LearnHub, résumé du programme, pied de page remonté (`1079f1f`) |
 
+Retours de la deuxième phase (nouvelles fonctionnalités, installées sur le même poste) :
+
+| # | Retour observé | Cause | Correction |
+|---|---|---|---|
+| R8 | « Le site ne demande pas de vérifier l'adresse Gmail » | les e-mails partaient vers Mailpit, une boîte de test locale, et la confirmation n'était qu'un rappel | envoi réel par Gmail (mot de passe d'application, documenté dans le README) et confirmation obligatoire avant la première connexion |
+| R9 | « Avant la vérification, le compte ne doit pas être créé » | l'inscription créait le compte, seulement marqué non confirmé | inscription en attente : le compte n'est créé qu'au clic sur le lien, qui connecte aussitôt ; une demande non confirmée expire au bout de 24 h |
+| R10 | L'e-mail de confirmation n'arrivait pas | Gmail refusait la connexion : le mot de passe d'application venait d'un autre compte Google, et le compte expéditeur n'avait pas la validation en deux étapes | erreur lisible dans le journal (`Authentication failed`) ; procédure Gmail détaillée dans le README |
+| R11 | La page « Confirmez votre adresse » ne s'affichait pas après la mise à jour | navigateur encore connecté avec l'ancien compte, ancienne version en cache | aucune correction de code ; procédure de vérification (fenêtre privée) ajoutée à la préparation de la démonstration |
+| R12 | `mvn verify` : « Could not find a valid Docker environment » | Testcontainers demandait une version de l'API Docker refusée par Docker Desktop récent | version de l'API fixée pour les tests (`docker-java.properties`) |
+| R13 | Un apprenant qui ouvre une page d'administration reçoit 401 au lieu de 403 | le refus était redirigé vers la page d'erreur, elle-même protégée | page d'erreur accessible : le vrai code (403) est renvoyé |
+| R14 | « Les tests tournent en boucle » | journal très bavard (chaque classe de test démarre un serveur) | aucun bug ; les 68 tests passent en moins de 2 minutes |
+
 Ce qu'ils montrent :
 
 - **R5** est le retour le plus utile : l'application fonctionnait, mais l'apprenant ne voyait pas la suite du parcours. Les tâches T3 et T4 du protocole (section 4) repassent par ce chemin.
 - **R1 à R3** concernent l'installation. Pour un rendu de projet, c'est le premier contact de l'évaluateur avec l'application, d'où la procédure Windows détaillée dans le README.
+- **R8 et R9** sont des attentes d'utilisateurs, pas des bugs : une plateforme « sérieuse » doit confirmer l'adresse avant d'ouvrir un compte. La tâche T1 du protocole couvre désormais ce parcours.
+- **R12 et R13** ont été trouvés par la première exécution complète des tests d'intégration : 41 tests unitaires et 27 tests d'intégration passent.
 
 ---
 
@@ -118,8 +146,9 @@ Tout le matériel est prêt dans [`docs/tests-utilisateurs`](tests-utilisateurs/
 
 ### Objectifs
 
-- vérifier qu'un apprenant trouve un cours, le suit jusqu'au certificat et le fait vérifier, **sans aide** ;
-- vérifier qu'un formateur crée un cours avec une vidéo, un document et un quiz, le publie et suit ses apprenants ;
+- vérifier qu'un apprenant crée son compte, trouve un cours, le suit jusqu'au certificat et le fait vérifier, **sans aide** ;
+- vérifier qu'il sait obtenir de l'aide (question sous une leçon, tuteur IA), prendre des notes et acheter un cours payant ;
+- vérifier qu'un formateur crée un cours avec une vidéo, un document et un quiz, le publie, suit ses apprenants et leur répond ;
 - mesurer la satisfaction avec le questionnaire SUS.
 
 ### Participants
@@ -144,13 +173,16 @@ Avant chaque séance : base réinitialisée (`docker compose down -v` puis `dock
 
 | # | Tâche lue au participant | Réussite si |
 |---|---|---|
-| T1 | Créez-vous un compte apprenant. | arrive sur son tableau de bord |
+| T1 | Créez-vous un compte apprenant (avec une adresse e-mail à laquelle vous avez accès). | confirme son adresse depuis l'e-mail et arrive sur son tableau de bord |
 | T2 | Trouvez un cours de développement web pour débutant et inscrivez-vous. | inscrit, première leçon ouverte |
 | T3 | Suivez la première leçon, puis passez à la suivante. | leçon marquée terminée, leçon suivante ouverte |
 | T4 | Passez le quiz du premier module. | quiz envoyé, note lue |
 | T5 | Fermez l'onglet, revenez sur LearnHub et reprenez là où vous étiez. | utilise « Reprendre le cours » ou retrouve la leçon en moins d'une minute |
 | T6 | Terminez le cours et téléchargez votre certificat. | PDF ouvert |
 | T7 | Montrez comment un employeur peut vérifier ce certificat. | ouvre le lien de vérification ou scanne le QR code |
+| T8 | Dans une leçon, quelque chose n'est pas clair : posez votre question au formateur. | question publiée sous la leçon |
+| T9 | Notez une idée à retenir sur cette leçon, puis retrouvez-la plus tard. | note enregistrée, retrouvée après être revenu sur la leçon |
+| T10 | Le cours « SQL » est payant : obtenez-y l'accès (paiement de test). | paiement simulé fait, première leçon ouverte |
 
 ### Tâches formateur
 
@@ -162,6 +194,9 @@ Avant chaque séance : base réinitialisée (`docker compose down -v` puis `dock
 | F4 | Ajoutez le quiz décrit sur la carte des tâches (deux questions, dont une à plusieurs bonnes réponses), avec un seuil de réussite de 70 %. | quiz enregistré, sans erreur restante |
 | F5 | Publiez le cours. | statut « Publié » |
 | F6 | (après qu'un apprenant a suivi le cours) Dites-moi qui n'a pas terminé et quelle question du quiz a été la plus ratée. | répond juste, avec l'onglet Apprenants et les résultats du quiz |
+| F7 | Un apprenant vous a posé une question : répondez-lui. | réponse publiée, depuis le menu Questions ou la leçon |
+| F8 | Ajoutez à votre quiz deux questions proposées par l'IA, en corrigeant celles qui ne vous conviennent pas. | au moins deux questions ajoutées et quiz enregistré |
+| F9 | Prévenez vos apprenants qu'une session en direct a lieu jeudi. | annonce publiée |
 
 ### Mesures
 
@@ -216,8 +251,11 @@ R = réussie, D = réussie avec difficulté, E = échouée, avec le temps.
 | T5 | | | | | | |
 | T6 | | | | | | |
 | T7 | | | | | | |
+| T8 | | | | | | |
+| T9 | | | | | | |
+| T10 | | | | | | |
 
-(même tableau pour F1 à F6)
+(même tableau pour F1 à F9)
 
 ### Scores SUS
 
