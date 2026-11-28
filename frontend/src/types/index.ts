@@ -13,9 +13,11 @@ export interface User {
 }
 
 export interface AuthResponse {
-  token: string;
-  expiresAt: string;
+  /** Null when the new account must first confirm its e-mail address */
+  token: string | null;
+  expiresAt: string | null;
   user: User;
+  verificationRequired: boolean;
 }
 
 /** Error body returned by every backend endpoint (ErrorResponse.java). */

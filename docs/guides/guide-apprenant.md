@@ -12,7 +12,9 @@ Sans être connecté, la page d'accueil présente la plateforme : les dernières
 2. Sous « Je souhaite », gardez **Suivre des cours**.
 3. Renseignez votre nom, votre adresse e-mail et un mot de passe (8 caractères minimum, avec une lettre et un chiffre).
 
-Un e-mail de confirmation vous est envoyé : cliquez sur son lien pour confirmer votre adresse. Tant que ce n'est pas fait, un bandeau vous le rappelle ; **Renvoyer** envoie un nouveau lien. En démonstration, les e-mails arrivent dans la boîte de test Mailpit (http://localhost:8025).
+Un e-mail de confirmation vous est envoyé : cliquez sur son bouton **Confirmer mon adresse**, puis connectez-vous. La connexion est refusée tant que l'adresse n'est pas confirmée ; la page de connexion propose alors de **renvoyer l'e-mail** (un par minute). Le lien est valable 24 heures.
+
+Sans serveur d'e-mails configuré, les e-mails arrivent dans la boîte de test Mailpit (http://localhost:8025). Si la plateforme est réglée sans confirmation obligatoire (`REQUIRE_EMAIL_VERIFICATION=false`), vous êtes connecté tout de suite et un bandeau vous rappelle de confirmer votre adresse.
 
 ## Votre compte
 

@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from './pages/account/ForgotPasswordPage';
 import { ProfilePage } from './pages/account/ProfilePage';
 import { ResetPasswordPage } from './pages/account/ResetPasswordPage';
 import { VerifyEmailPage } from './pages/account/VerifyEmailPage';
+import { CheckEmailPage } from './pages/account/CheckEmailPage';
 import { RedirectIfAuthenticated, RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
@@ -50,6 +51,7 @@ export default function App() {
       </Route>
       <Route element={<AuthLayout />}>
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/check-email" element={<CheckEmailPage />} />
       </Route>
 
       <Route element={<RequireAuth />}>

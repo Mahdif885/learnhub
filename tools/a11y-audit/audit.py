@@ -35,7 +35,7 @@ PAGES = [
     ('landing', None, '/'), ('login', None, '/login'), ('register', None, '/register'),
     ('verify', None, '/certificates/verify/LH-2026-7KQ2MX9A'),
     ('forgot-password', None, '/forgot-password'), ('reset-password', None, '/reset-password?token=abc'),
-    ('verify-email', None, '/verify-email?token=abc'),
+    ('verify-email', None, '/verify-email?token=abc'), ('check-email', None, '/check-email'),
     ('profile', 'APPRENANT', '/profile'), ('profile-unverified', 'APPRENANT', '/profile?unverified'),
     ('profile-trainer', 'FORMATEUR', '/profile'),
     ('learner-dashboard', 'APPRENANT', '/'), ('catalog', 'APPRENANT', '/catalog'),

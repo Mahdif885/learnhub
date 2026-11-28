@@ -53,6 +53,9 @@ public class AuthService {
         user.setEmailVerified(false);
         userRepository.save(user);
         accounts.sendVerification(user);
+        if (accounts.verificationRequired()) {
+            return AuthResponse.pendingVerification(UserDto.from(user));
+        }
         return buildResponse(user);
     }
 
@@ -71,6 +74,10 @@ public class AuthService {
         }
         if (!user.isEnabled()) {
             throw ApiException.forbidden("Ce compte est désactivé");
+        }
+        if (accounts.verificationRequired() && !user.isEmailVerified()) {
+            throw new ApiException(jakarta.ws.rs.core.Response.Status.FORBIDDEN,
+                    "Confirmez d'abord votre adresse e-mail : cliquez sur le lien que nous vous avons envoyé.", "EMAIL_NOT_VERIFIED");
         }
         throttle.succeeded(email);
         return buildResponse(user);

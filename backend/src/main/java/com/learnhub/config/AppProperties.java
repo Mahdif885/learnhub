@@ -109,10 +109,11 @@ public record AppProperties(
     /**
      * Account e-mails.
      *
-     * @param from      sender address
-     * @param publicUrl frontend address, for the links in the e-mails
+     * @param from                sender address
+     * @param publicUrl           frontend address, for the links in the e-mails
+     * @param requireVerification new accounts cannot log in before confirming their address
      */
-    public record Mail(String from, String publicUrl) {
+    public record Mail(String from, String publicUrl, boolean requireVerification) {
 
         public Mail {
             if (from == null || from.isBlank()) {

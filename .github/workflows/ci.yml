@@ -50,6 +50,9 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Start the stack
+        # The Selenium journeys sign up and continue at once: no e-mail confirmation in CI
+        env:
+          REQUIRE_EMAIL_VERIFICATION: "false"
         run: docker compose --profile e2e up -d --build --wait
       - name: Run Selenium scenarios
         run: mvn -B test -DseleniumUrl=http://localhost:4444 -DbaseUrl=http://frontend

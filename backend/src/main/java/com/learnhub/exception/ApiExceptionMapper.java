@@ -14,7 +14,7 @@ public class ApiExceptionMapper implements ExceptionMapper<ApiException> {
         Response.Status status = e.getStatus();
         return Response.status(status)
                 .type(MediaType.APPLICATION_JSON_TYPE)
-                .entity(ErrorResponse.of(status.getStatusCode(), status.getReasonPhrase(), e.getMessage()))
+                .entity(ErrorResponse.of(status.getStatusCode(), e.getCode() != null ? e.getCode() : status.getReasonPhrase(), e.getMessage()))
                 .build();
     }
 }

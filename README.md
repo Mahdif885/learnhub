@@ -75,7 +75,11 @@ Sans le profil `ai` et sans clé, le tuteur et le générateur de questions sont
 
 Docker Compose démarre **Mailpit**, un serveur d'e-mails de test : tout ce que LearnHub envoie y arrive, et rien ne sort de la machine. Ouvrez http://localhost:8025 pour lire les e-mails, par exemple après une inscription (lien de confirmation) ou un « Mot de passe oublié ? ».
 
+Par défaut, un nouveau compte doit cliquer sur le lien reçu avant sa première connexion (`REQUIRE_EMAIL_VERIFICATION=true`). Mettre `false` dans `.env` pour connecter les nouveaux comptes tout de suite (un bandeau leur rappelle alors de confirmer leur adresse). Les tests Selenium de la CI tournent avec `false`.
+
 Pour envoyer de vrais e-mails, renseigner dans `.env` un serveur SMTP : `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SMTP_AUTH=true`, `MAIL_STARTTLS=true` et `MAIL_FROM`. Sans serveur, les e-mails sont écrits dans le journal du backend (`docker compose logs backend`).
+
+Avec Gmail : activer la validation en deux étapes du compte, créer un **mot de passe d'application** sur https://myaccount.google.com/apppasswords, puis dans `.env` : `MAIL_HOST=smtp.gmail.com`, `MAIL_PORT=587`, `MAIL_USERNAME` et `MAIL_FROM` = l'adresse Gmail, `MAIL_PASSWORD` = le mot de passe d'application (16 lettres), `MAIL_SMTP_AUTH=true`, `MAIL_STARTTLS=true`. Ne jamais committer `.env`.
 
 ## Paiements (cours payants et Premium)
 
