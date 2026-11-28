@@ -34,6 +34,7 @@ import org.springframework.stereotype.Component;
  * POST /api/auth/forgot-password  {email}            -> 204, whether the account exists or not
  * POST /api/auth/reset-password   {token, password}  -> 204
  * POST /api/auth/verify-email     {token}            -> 200 UserDto
+ * POST /api/auth/resend-verification {email}        -> 204, whether the account exists or not
  * </pre>
  * Login is limited: 5 failures on an account, or 20 from one address, within 15 minutes give 429 for 15 minutes.
  */
@@ -81,6 +82,14 @@ public class AuthResource {
     @PermitAll
     public Response resetPassword(@Valid @NotNull ResetPasswordRequest request) {
         accounts.resetPassword(request);
+        return Response.noContent().build();
+    }
+
+    @POST
+    @Path("/resend-verification")
+    @PermitAll
+    public Response resendVerification(@Valid @NotNull ForgotPasswordRequest request) {
+        accounts.resendVerification(request.email());
         return Response.noContent().build();
     }
 

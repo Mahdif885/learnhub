@@ -16,6 +16,7 @@ export const authApi = {
   me: () => api.get<User>('/auth/me').then((r) => r.data),
   forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }),
   resetPassword: (token: string, password: string) => api.post('/auth/reset-password', { token, password }),
+  resendVerificationTo: (email: string) => api.post('/auth/resend-verification', { email }),
   verifyEmail: (token: string) => api.post<User>('/auth/verify-email', { token }).then((r) => r.data),
   updateProfile: (profile: { firstName: string; lastName: string; bio: string | null }) =>
     api.put<User>('/me/profile', profile).then((r) => r.data),

@@ -10,7 +10,8 @@ interface AuthState {
   /** True while the stored token is being checked on first load. */
   initializing: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (payload: RegisterPayload) => Promise<User>;
+  /** Resolves to null when the account must confirm its e-mail address before logging in. */
+  register: (payload: RegisterPayload) => Promise<User | null>;
   logout: () => void;
   /** Replaces the session after a password change (the server issues a new token). */
   applySession: (response: AuthResponse) => User;
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logout]);
 
   const applySession = useCallback((response: AuthResponse) => {
+    if (!response.token) throw new Error('No session: e-mail address not confirmed');
     tokenStorage.set(response.token);
     setToken(response.token);
     setUser(response.user);
@@ -63,7 +65,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    (payload: RegisterPayload) => authApi.register(payload).then(applySession),
+    (payload: RegisterPayload) =>
+      authApi.register(payload).then((response) => (response.verificationRequired && !response.token ? null : applySession(response))),
     [applySession],
   );
 

@@ -78,6 +78,8 @@ services:
       MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
       MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
       MAIL_FROM: ${MAIL_FROM:-LearnHub <no-reply@learnhub.local>}
+      # New accounts must confirm their e-mail address before logging in (false to let them in at once)
+      REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-true}
     ports:
       - "8080:8080"
 

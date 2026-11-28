@@ -62,6 +62,7 @@ public class AccountService {
     private final LoginThrottle throttle;
     private final MailService mail;
     private final String publicUrl;
+    private final boolean requireVerification;
 
     public AccountService(UserRepository users, AccountTokenRepository tokens, PasswordEncoder passwordEncoder,
                           JwtService jwtService, LoginThrottle throttle, MailService mail, AppProperties properties) {
@@ -72,6 +73,12 @@ public class AccountService {
         this.throttle = throttle;
         this.mail = mail;
         this.publicUrl = properties.mail().publicUrl();
+        this.requireVerification = properties.mail().requireVerification();
+    }
+
+    /** New accounts must confirm their address before logging in (REQUIRE_EMAIL_VERIFICATION). */
+    public boolean verificationRequired() {
+        return requireVerification;
     }
 
     // ------------------------------------------------------------------ e-mail verification
@@ -94,6 +101,19 @@ public class AccountService {
             throw new ApiException(Response.Status.TOO_MANY_REQUESTS, "Un e-mail vient d'être envoyé : patientez une minute avant d'en demander un autre");
         }
         sendVerification(user);
+    }
+
+    /**
+     * Resend from the login or "check your inbox" page, without being logged in. Same answer whether the address
+     * has an unconfirmed account or not; at most one e-mail per minute.
+     */
+    public void resendVerification(String email) {
+        users.findByEmailIgnoreCase(email.trim().toLowerCase(Locale.ROOT))
+                .filter(User::isEnabled)
+                .filter(u -> !u.isEmailVerified())
+                .filter(u -> tokens.countByUserIdAndTypeAndCreatedAtAfter(u.getId(), AccountTokenType.VERIFY_EMAIL,
+                        Instant.now().minus(RESEND_DELAY)) == 0)
+                .ifPresent(this::sendVerification);
     }
 
     public UserDto verifyEmail(String token) {
