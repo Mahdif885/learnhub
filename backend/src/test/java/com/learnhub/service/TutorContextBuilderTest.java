@@ -50,10 +50,10 @@ class TutorContextBuilderTest {
         assertThat(small).doesNotContain("Les props sont en lecture seule");
         assertThat(small.length()).isLessThan(2_400);
 
-        // Enough room for a good part of it: its beginning is kept
-        String medium = builder.build(course, hooks, 3_000);
+        // Room for most of it (about 2 300 of its 2 500 characters): its beginning is kept
+        String medium = builder.build(course, hooks, 2_800);
         assertThat(medium).contains("Les props sont en lecture seule", "[… suite non incluse]");
-        assertThat(medium.length()).isLessThan(3_100);
+        assertThat(medium.length()).isLessThan(2_900);
     }
 
     @Test
