@@ -4,6 +4,9 @@ import com.learnhub.dto.course.LessonDto;
 import com.learnhub.dto.course.LessonRequest;
 import com.learnhub.security.CurrentUser;
 import com.learnhub.service.CourseAuthoringService;
+import com.learnhub.service.ExerciseService;
+import com.learnhub.dto.exercise.ExerciseDtos.ExerciseDto;
+import com.learnhub.dto.exercise.ExerciseDtos.ExerciseRequest;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -23,6 +26,7 @@ import org.springframework.stereotype.Component;
  * GET    /api/trainer/lessons/{id}   lesson with content, for the edit form
  * PUT    /api/trainer/lessons/{id}   update
  * DELETE /api/trainer/lessons/{id}   delete
+ * GET|PUT|DELETE /api/trainer/lessons/{id}/exercise   the lesson's JavaScript exercise
  * </pre>
  */
 @Component
@@ -33,10 +37,12 @@ import org.springframework.stereotype.Component;
 public class TrainerLessonResource {
 
     private final CourseAuthoringService authoring;
+    private final ExerciseService exercises;
     private final CurrentUser currentUser;
 
-    public TrainerLessonResource(CourseAuthoringService authoring, CurrentUser currentUser) {
+    public TrainerLessonResource(CourseAuthoringService authoring, ExerciseService exercises, CurrentUser currentUser) {
         this.authoring = authoring;
+        this.exercises = exercises;
         this.currentUser = currentUser;
     }
 
@@ -56,6 +62,25 @@ public class TrainerLessonResource {
     @Path("/{id}")
     public Response delete(@PathParam("id") Long id) {
         authoring.deleteLesson(id, currentUser.get());
+        return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/{id}/exercise")
+    public ExerciseDto exercise(@PathParam("id") Long id) {
+        return exercises.forTrainer(id, currentUser.get());
+    }
+
+    @PUT
+    @Path("/{id}/exercise")
+    public ExerciseDto saveExercise(@PathParam("id") Long id, @Valid @NotNull ExerciseRequest request) {
+        return exercises.save(id, request, currentUser.get());
+    }
+
+    @DELETE
+    @Path("/{id}/exercise")
+    public Response deleteExercise(@PathParam("id") Long id) {
+        exercises.delete(id, currentUser.get());
         return Response.noContent().build();
     }
 }

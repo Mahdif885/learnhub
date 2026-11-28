@@ -124,3 +124,9 @@ def live_play(state, joined=True):
     return {"code":"482913","quizTitle":"Les fondamentaux de React","state":state,"questionIndex":1,"questionCount":4,"participantCount":8,
             "nickname":"Amira" if joined else None,"joined":joined,"question":_q(state=="REVEAL",host=False) if state in ("QUESTION","REVEAL") else None,
             "myChoiceIds":[2] if state in ("QUESTION","REVEAL") else [],"myResult":"CORRECT" if state=="REVEAL" else None,"version":3}
+
+exercise={"lessonId":103,"exists":True,
+ "instructions":"Écrivez la fonction `carte(props)` qui reçoit un objet `{ titre, duree }` et renvoie le texte « titre : duree min ».\n\n- Si `duree` est absente, utilisez 60 par défaut.\n- Ne modifiez pas l'objet reçu.",
+ "starterCode":"function carte(props) {\n  // À vous de jouer\n}\n",
+ "tests":"test(\"affiche le titre et la durée\", () => {\n  expect(carte({ titre: \"Git\", duree: 90 })).toBe(\"Git : 90 min\");\n});\n\ntest(\"utilise 60 minutes par défaut\", () => {\n  expect(carte({ titre: \"SQL\" })).toBe(\"SQL : 60 min\");\n});\n",
+ "myCode":None,"passed":False,"solution":None}

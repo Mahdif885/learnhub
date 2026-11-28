@@ -59,6 +59,8 @@ Toutes les erreurs ont la même forme :
 | PUT | `/lessons/{id}/note` | idem | `{content}` (10 000 caractères au plus) ; un contenu vide supprime la note |
 | GET | `/lessons/{id}/study-aid` | qui peut ouvrir la leçon | fiches de révision par IA : `{available, stale, canGenerate, summary, keyPoints[], flashcards[{question, answer}], model, generatedAt}`. `available: false` tant que personne ne les a créées ; `stale` si la leçon a changé depuis |
 | POST | `/lessons/{id}/study-aid` | qui peut ouvrir la leçon | crée (ou met à jour si la leçon a changé) le résumé, les points clés et les fiches à partir du seul texte de la leçon ; partagé par tous les apprenants. 400 si la leçon a moins de 300 caractères de texte, 409 si une création est en cours pour cette leçon, 429 au-delà de 10 par heure, 503 si le modèle est arrêté |
+| GET | `/lessons/{id}/exercise` | qui peut ouvrir la leçon | exercice JavaScript de la leçon : `{exists, instructions, starterCode, tests, myCode, passed, solution}` ; `solution` seulement une fois réussi |
+| PUT | `/lessons/{id}/exercise/submission` | qui peut ouvrir la leçon | `{code, passed}` : enregistre le code ; une première réussite (tests exécutés dans le navigateur) marque la leçon terminée pour un inscrit et reste acquise |
 | GET | `/me/notes?courseId=` | connecté | mes notes d'un cours, dans l'ordre du programme |
 | GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord, avec `progressPercent`, `status` et `resumeLessonId` |
 
@@ -115,6 +117,7 @@ Toutes les erreurs ont la même forme :
 | POST | `/trainer/modules/{id}/lessons` | ajouter une leçon `{title, type, content, durationSeconds, preview, mediaId}` → 201 |
 | PUT | `/trainer/modules/{id}/lessons/order` | réordonner les leçons du module |
 | GET / PUT / DELETE | `/trainer/lessons/{id}` | lire (avec contenu), modifier, supprimer |
+| GET · PUT · DELETE | `/trainer/lessons/{id}/exercise` | formateur du cours, admin | l'exercice de code de la leçon : `{instructions, starterCode, tests, solution}` |
 
 Règles des leçons : `VIDEO` exige un `mediaId` vidéo, `DOCUMENT` un PDF/Word/PowerPoint, `TEXT` un `content`. Un formateur ne peut joindre que ses propres fichiers.
 
