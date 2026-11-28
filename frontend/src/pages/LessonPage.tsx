@@ -20,6 +20,7 @@ import { tokens } from '../theme/theme';
 import { RichText } from '../components/content/RichText';
 import { TutorLauncher } from '../components/tutor/TutorPanel';
 import { LessonTabs } from '../components/lesson/LessonTabs';
+import { LessonPresence } from '../components/lesson/LessonPresence';
 import { SEEK_EVENT } from '../components/lesson/LessonNotes';
 import type { CourseDetail, Lesson } from '../types/course';
 
@@ -93,6 +94,7 @@ export function LessonPage() {
           <Link component={RouterLink} to={`/catalog/${slug}`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
             <ArrowBack fontSize="small" /> Page du cours
           </Link>
+          {lesson.data && <LessonPresence lessonId={lesson.data.id} />}
           {!wide && (
             <Button startIcon={<ListAlt />} onClick={() => setOutlineOpen(true)}>
               Programme

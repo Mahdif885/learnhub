@@ -152,6 +152,53 @@ class QaFlowIT {
         session.disconnect();
     }
 
+    @Test
+    void presenceCountsPeopleOnALesson() throws Exception {
+        String trainer = signUp("FORMATEUR", "Sami");
+        String nour = signUp("APPRENANT", "Nour");
+        String rim = signUp("APPRENANT", "Rim");
+        Number courseId = (Number) map(call(HttpMethod.POST, "/api/trainer/courses", trainer,
+                Map.of("title", "Présence " + UUID.randomUUID(), "level", "BEGINNER")).getBody().get("summary")).get("id");
+        Number moduleId = (Number) call(HttpMethod.POST, "/api/trainer/courses/" + courseId + "/modules", trainer,
+                Map.of("title", "M1")).getBody().get("id");
+        Number lessonId = (Number) call(HttpMethod.POST, "/api/trainer/modules/" + moduleId + "/lessons", trainer,
+                Map.of("title", "L1", "type", "TEXT", "content", "Texte")).getBody().get("id");
+        call(HttpMethod.POST, "/api/trainer/courses/" + courseId + "/publish", trainer, null);
+        call(HttpMethod.POST, "/api/courses/" + courseId + "/enroll", nour, null);
+        call(HttpMethod.POST, "/api/courses/" + courseId + "/enroll", rim, null);
+        String topic = "/topic/lessons/" + lessonId + "/presence";
+
+        BlockingQueue<Map<String, Object>> seenByNour = new LinkedBlockingQueue<>();
+        StompSession first = connect(nour);
+        first.subscribe(topic, collector(seenByNour));
+        assertThat(seenByNour.poll(5, TimeUnit.SECONDS)).containsEntry("count", 1);
+
+        // A second person arrives: everyone is told there are two
+        StompSession second = connect(rim);
+        second.subscribe(topic, collector(new LinkedBlockingQueue<>()));
+        assertThat(seenByNour.poll(5, TimeUnit.SECONDS)).containsEntry("count", 2);
+
+        // They leave: back to one
+        second.disconnect();
+        assertThat(seenByNour.poll(5, TimeUnit.SECONDS)).containsEntry("count", 1);
+        first.disconnect();
+    }
+
+    private static StompFrameHandler collector(BlockingQueue<Map<String, Object>> into) {
+        return new StompFrameHandler() {
+            @Override
+            public Type getPayloadType(StompHeaders headers) {
+                return Map.class;
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public void handleFrame(StompHeaders headers, Object payload) {
+                into.add((Map<String, Object>) payload);
+            }
+        };
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private StompSession connect(String token) throws Exception {

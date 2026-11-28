@@ -26,13 +26,14 @@ import java.util.regex.Pattern;
  *
  * <p>The client sends {@code Authorization: Bearer <token>} as a STOMP CONNECT header
  * (browsers cannot set headers on the WebSocket handshake itself). Subscriptions to
- * dashboard topics are restricted by role; lesson Q&A topics to users who may open the lesson.</p>
+ * dashboard topics are restricted by role; lesson Q&amp;A and presence topics to users who may open the lesson.</p>
  */
 @Component
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
     private final JwtService jwtService;
-    private static final Pattern LESSON_QUESTIONS = Pattern.compile("^/topic/lessons/(\\d+)/questions$");
+    /** Questions and answers, and presence, of a lesson: for those who may open it. */
+    private static final Pattern LESSON_QUESTIONS = Pattern.compile("^/topic/lessons/(\\d+)/(questions|presence)$");
 
     private final AppUserDetailsService userDetailsService;
     // Lazy: QaService sends WebSocket messages, so it depends on the broker this interceptor is part of
