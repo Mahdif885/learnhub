@@ -48,14 +48,17 @@ public class AuthService {
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw ApiException.conflict("Un compte existe déjà avec cette adresse e-mail");
         }
+        if (accounts.verificationRequired()) {
+            // No account yet: it is created when the e-mailed link is clicked
+            accounts.startRegistration(email, passwordEncoder.encode(request.password()),
+                    request.firstName().trim(), request.lastName().trim(), request.role());
+            return AuthResponse.pendingVerification();
+        }
         User user = new User(email, passwordEncoder.encode(request.password()),
                 request.firstName().trim(), request.lastName().trim(), request.role());
         user.setEmailVerified(false);
         userRepository.save(user);
         accounts.sendVerification(user);
-        if (accounts.verificationRequired()) {
-            return AuthResponse.pendingVerification(UserDto.from(user));
-        }
         return buildResponse(user);
     }
 
@@ -68,6 +71,12 @@ public class AuthService {
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 .orElse(null);
         if (user == null) {
+            // A sign-up waiting for its confirmation: say so (with the right password only), so the page can resend
+            if (accounts.pendingMatches(email, request.password())) {
+                throw new ApiException(jakarta.ws.rs.core.Response.Status.FORBIDDEN,
+                        "Votre compte n'est pas encore créé : cliquez sur le lien de confirmation que nous vous avons envoyé.",
+                        "EMAIL_NOT_VERIFIED");
+            }
             throttle.failed(email, address);
             // Same message for unknown email and wrong password: do not reveal which accounts exist.
             throw ApiException.unauthorized("Adresse e-mail ou mot de passe incorrect");

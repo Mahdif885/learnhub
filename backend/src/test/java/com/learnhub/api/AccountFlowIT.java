@@ -68,7 +68,8 @@ class AccountFlowIT {
         assertThat(post("/api/auth/verify-email", null, Map.of("token", "nope")).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         ResponseEntity<Map<String, Object>> verified = post("/api/auth/verify-email", null, Map.of("token", token(link)));
         assertThat(verified.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(verified.getBody()).containsEntry("emailVerified", true);
+        assertThat(map(verified.getBody().get("user"))).containsEntry("emailVerified", true);
+        assertThat(verified.getBody().get("token")).isNotNull();
         // A link works once
         assertThat(post("/api/auth/verify-email", null, Map.of("token", token(link))).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(post("/api/me/verification-email", token, null).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
@@ -187,5 +188,10 @@ class AccountFlowIT {
 
     private ResponseEntity<Map<String, Object>> put(String url, String token, Object body) {
         return http.exchange(url, HttpMethod.PUT, new HttpEntity<>(body, headers(token)), JSON);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> map(Object value) {
+        return (Map<String, Object>) value;
     }
 }

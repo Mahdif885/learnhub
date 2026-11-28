@@ -13,7 +13,7 @@ def user(role):
 def routes(role, det, verified=True):
     me = {**user(role), "emailVerified": verified}
     return [
-        ('/api/auth/me', me), ('/api/auth/verify-email', me), ('/api/auth/forgot-password', {}), ('/admin/reviews', M.admin_reviews), ('/api/health', {"status": "UP"}),
+        ('/api/auth/me', me), ('/api/auth/verify-email', {"token": "x", "expiresAt": "2026-12-01T00:00:00Z", "user": me, "verificationRequired": False}), ('/api/auth/forgot-password', {}), ('/admin/reviews', M.admin_reviews), ('/api/health', {"status": "UP"}),
         ('/api/public/stats', {"publishedCourses": 7, "learners": 12, "trainers": 3, "certificates": 4}),
         ('/api/me/notifications', M.notifs), ('/api/me/dashboard', M.learner), ('/api/me/certificates', M.certs),
         ('/api/me/enrollments', [M.enr(1, "Introduction à React", "introduction-a-react", 60.0)]),

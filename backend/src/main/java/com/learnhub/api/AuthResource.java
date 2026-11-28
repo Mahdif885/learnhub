@@ -33,7 +33,8 @@ import org.springframework.stereotype.Component;
  * GET  /api/auth/me                                                       -> 200 UserDto
  * POST /api/auth/forgot-password  {email}            -> 204, whether the account exists or not
  * POST /api/auth/reset-password   {token, password}  -> 204
- * POST /api/auth/verify-email     {token}            -> 200 UserDto
+ * POST /api/auth/verify-email     {token}            -> 200 AuthResponse: creates the account of a sign-up (or confirms an
+ *                                                       existing one) and signs its owner in
  * POST /api/auth/resend-verification {email}        -> 204, whether the account exists or not
  * </pre>
  * Login is limited: 5 failures on an account, or 20 from one address, within 15 minutes give 429 for 15 minutes.
@@ -96,7 +97,7 @@ public class AuthResource {
     @POST
     @Path("/verify-email")
     @PermitAll
-    public UserDto verifyEmail(@Valid @NotNull VerifyEmailRequest request) {
+    public AuthResponse verifyEmail(@Valid @NotNull VerifyEmailRequest request) {
         return accounts.verifyEmail(request.token());
     }
 

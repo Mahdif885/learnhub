@@ -18,12 +18,13 @@ export function CheckEmailPage() {
         Confirmez votre adresse e-mail
       </Typography>
       <Typography sx={{ mb: 1.5 }}>
-        Votre compte est créé. Nous avons envoyé un lien de confirmation à{' '}
+        Dernière étape : nous avons envoyé un lien de confirmation à{' '}
         {email ? <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong> : 'votre adresse'}.
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Ouvrez l'e-mail « Confirmez votre adresse e-mail » et cliquez sur le bouton : vous pourrez ensuite vous connecter.
-        Le lien est valable 24 heures. Pensez à regarder dans les courriers indésirables.
+        Ouvrez l'e-mail « Confirmez votre adresse e-mail » et cliquez sur le bouton : votre compte sera créé et vous serez
+        connecté. Tant que l'adresse n'est pas confirmée, aucun compte n'existe. Le lien est valable 24 heures ; pensez à
+        regarder dans les courriers indésirables.
       </Typography>
       {resend.isSuccess && (
         <Alert severity="success" role="status" sx={{ mb: 2 }}>
@@ -37,7 +38,7 @@ export function CheckEmailPage() {
       )}
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
         <Button component={RouterLink} to="/login" variant="contained">
-          J'ai confirmé, me connecter
+          Aller à la connexion
         </Button>
         {email && (
           <Button variant="outlined" onClick={() => resend.mutate()} disabled={resend.isPending || resend.isSuccess} data-testid="resend-link">

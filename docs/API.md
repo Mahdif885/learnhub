@@ -27,12 +27,12 @@ Toutes les erreurs ont la même forme :
 | POST | `/auth/forgot-password` | public | `{email}` → 204, que le compte existe ou non ; e-mail avec un lien d'une heure (3 par heure et par compte) |
 | POST | `/auth/reset-password` | public | `{token, password}` → 204 ; lien à usage unique ; déconnecte les autres sessions |
 | POST | `/auth/resend-verification` | public | `{email}` → 204, que le compte existe ou non ; renvoie le lien de confirmation (un par minute) |
-| POST | `/auth/verify-email` | public | `{token}` → l'utilisateur, adresse confirmée (lien valable 24 h, envoyé à l'inscription) |
+| POST | `/auth/verify-email` | public | `{token}` → `{token, expiresAt, user}` : crée le compte d'une inscription en attente (ou confirme l'adresse d'un compte existant) et connecte son propriétaire ; lien valable 24 h, à usage unique |
 | PUT | `/me/profile` | connecté | `{firstName, lastName, bio}` → l'utilisateur |
 | PUT | `/me/password` | connecté | `{currentPassword, newPassword}` → `{token, expiresAt, user}` : nouveau jeton, les autres sessions sont déconnectées |
 | POST | `/me/verification-email` | connecté | renvoie le lien de confirmation → 204 (un par minute) |
 
-- **Confirmation obligatoire** (`REQUIRE_EMAIL_VERIFICATION=true`, le réglage par défaut avec Docker Compose) : l'inscription renvoie `{token: null, verificationRequired: true, user}`, et la connexion d'un compte non confirmé répond 403 avec `error: "EMAIL_NOT_VERIFIED"`. Les comptes de démonstration et ceux créés avant cette option sont considérés comme confirmés.
+- **Confirmation obligatoire** (`REQUIRE_EMAIL_VERIFICATION=true`, le réglage par défaut avec Docker Compose) : l'inscription ne crée **pas** de compte. Elle enregistre une demande en attente (mot de passe déjà chiffré) et envoie le lien ; elle renvoie `{token: null, user: null, verificationRequired: true}`. Le compte n'est créé qu'au clic sur le lien (`/auth/verify-email`), qui connecte aussitôt son propriétaire. Une demande jamais confirmée expire au bout de 24 heures ; s'inscrire de nouveau la remplace (une fois par minute au plus). Avant confirmation, la connexion répond 403 avec `error: "EMAIL_NOT_VERIFIED"` (seulement avec le bon mot de passe). Les comptes de démonstration et ceux créés avant cette option sont considérés comme confirmés.
 - **Connexion limitée** : 5 échecs sur un compte, ou 20 depuis une même adresse IP, en 15 minutes bloquent la connexion 15 minutes (429).
 - Les jetons JWT portent une empreinte du mot de passe : en changer invalide tous les jetons émis avant.
 - Les liens envoyés par e-mail contiennent un jeton aléatoire dont seule l'empreinte SHA-256 est stockée.

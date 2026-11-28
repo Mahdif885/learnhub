@@ -3,6 +3,8 @@ package com.learnhub.service;
 import com.learnhub.config.AppProperties;
 import com.learnhub.domain.AccountToken;
 import com.learnhub.domain.AccountTokenType;
+import com.learnhub.domain.PendingRegistration;
+import com.learnhub.repository.PendingRegistrationRepository;
 import com.learnhub.domain.User;
 import com.learnhub.dto.AuthResponse;
 import com.learnhub.dto.UserDto;
@@ -57,6 +59,7 @@ public class AccountService {
 
     private final UserRepository users;
     private final AccountTokenRepository tokens;
+    private final PendingRegistrationRepository pending;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginThrottle throttle;
@@ -64,10 +67,12 @@ public class AccountService {
     private final String publicUrl;
     private final boolean requireVerification;
 
-    public AccountService(UserRepository users, AccountTokenRepository tokens, PasswordEncoder passwordEncoder,
-                          JwtService jwtService, LoginThrottle throttle, MailService mail, AppProperties properties) {
+    public AccountService(UserRepository users, AccountTokenRepository tokens, PendingRegistrationRepository pending,
+                          PasswordEncoder passwordEncoder, JwtService jwtService, LoginThrottle throttle, MailService mail,
+                          AppProperties properties) {
         this.users = users;
         this.tokens = tokens;
+        this.pending = pending;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.throttle = throttle;
@@ -103,12 +108,62 @@ public class AccountService {
         sendVerification(user);
     }
 
+    // ------------------------------------------------------------------ sign-up waiting for confirmation
+
+    /**
+     * Records a sign-up and e-mails the confirmation link; the account itself is created by {@link #verifyEmail}.
+     * Signing up again with the same address replaces the details and sends a new link (one e-mail a minute).
+     */
+    public void startRegistration(String email, String passwordHash, String firstName, String lastName, com.learnhub.domain.Role role) {
+        Instant now = Instant.now();
+        pending.deleteExpired(now);
+        PendingRegistration registration = pending.findByEmailIgnoreCase(email).orElseGet(PendingRegistration::new);
+        if (registration.getSentAt() != null && registration.getSentAt().isAfter(now.minus(RESEND_DELAY))) {
+            throw new ApiException(Response.Status.TOO_MANY_REQUESTS,
+                    "Un e-mail de confirmation vient d'être envoyé à cette adresse : patientez une minute avant de recommencer");
+        }
+        registration.setEmail(email);
+        registration.setPasswordHash(passwordHash);
+        registration.setFirstName(firstName);
+        registration.setLastName(lastName);
+        registration.setRole(role);
+        sendSignUpLink(registration, now);
+    }
+
+    /** The right password for a sign-up still waiting for its confirmation. */
+    @Transactional(readOnly = true)
+    public boolean pendingMatches(String email, String password) {
+        return pending.findByEmailIgnoreCase(email)
+                .filter(p -> p.getExpiresAt().isAfter(Instant.now()))
+                .filter(p -> passwordEncoder.matches(password, p.getPasswordHash()))
+                .isPresent();
+    }
+
+    private void sendSignUpLink(PendingRegistration registration, Instant now) {
+        String token = newToken();
+        registration.setTokenHash(hash(token));
+        registration.setExpiresAt(now.plus(VERIFY_VALIDITY));
+        registration.setSentAt(now);
+        pending.save(registration);
+        Email email = AccountEmails.signUp(registration.getEmail(), registration.getFirstName(), publicUrl + "/verify-email?token=" + token);
+        AfterCommit.run(() -> mail.send(email));
+    }
+
     /**
      * Resend from the login or "check your inbox" page, without being logged in. Same answer whether the address
-     * has an unconfirmed account or not; at most one e-mail per minute.
+     * has a sign-up or an unconfirmed account or not; at most one e-mail per minute.
      */
     public void resendVerification(String email) {
-        users.findByEmailIgnoreCase(email.trim().toLowerCase(Locale.ROOT))
+        String normalized = email.trim().toLowerCase(Locale.ROOT);
+        var waiting = pending.findByEmailIgnoreCase(normalized)
+                .filter(p -> p.getExpiresAt().isAfter(Instant.now()));
+        if (waiting.isPresent()) {
+            if (waiting.get().getSentAt().isBefore(Instant.now().minus(RESEND_DELAY))) {
+                sendSignUpLink(waiting.get(), Instant.now());
+            }
+            return;
+        }
+        users.findByEmailIgnoreCase(normalized)
                 .filter(User::isEnabled)
                 .filter(u -> !u.isEmailVerified())
                 .filter(u -> tokens.countByUserIdAndTypeAndCreatedAtAfter(u.getId(), AccountTokenType.VERIFY_EMAIL,
@@ -116,13 +171,34 @@ public class AccountService {
                 .ifPresent(this::sendVerification);
     }
 
-    public UserDto verifyEmail(String token) {
-        AccountToken found = usable(token, AccountTokenType.VERIFY_EMAIL,
-                "Ce lien de confirmation n'est plus valable. Connectez-vous pour en recevoir un nouveau.");
-        found.setUsedAt(Instant.now());
-        User user = found.getUser();
-        user.setEmailVerified(true);
-        return UserDto.from(user);
+    /**
+     * The e-mailed link was clicked. For a sign-up, creates the account; for an existing account, confirms its
+     * address. Either way the owner is signed in: the link proves they read the inbox.
+     */
+    public AuthResponse verifyEmail(String token) {
+        Instant now = Instant.now();
+        String tokenHash = hash(token.strip());
+        User user;
+        var registration = pending.findByTokenHash(tokenHash).filter(p -> p.getExpiresAt().isAfter(now));
+        if (registration.isPresent()) {
+            PendingRegistration p = registration.get();
+            if (users.existsByEmailIgnoreCase(p.getEmail())) {
+                pending.delete(p);
+                throw ApiException.conflict("Un compte existe déjà avec cette adresse e-mail : connectez-vous.");
+            }
+            user = new User(p.getEmail(), p.getPasswordHash(), p.getFirstName(), p.getLastName(), p.getRole());
+            user.setEmailVerified(true);
+            users.save(user);
+            pending.delete(p);
+        } else {
+            AccountToken found = usable(token, AccountTokenType.VERIFY_EMAIL,
+                    "Ce lien de confirmation n'est plus valable. Inscrivez-vous de nouveau ou connectez-vous pour en recevoir un autre.");
+            found.setUsedAt(now);
+            user = found.getUser();
+            user.setEmailVerified(true);
+        }
+        JwtService.IssuedToken session = jwtService.issue(AppUserPrincipal.from(user));
+        return new AuthResponse(session.token(), session.expiresAt(), UserDto.from(user));
     }
 
     // ------------------------------------------------------------------ forgotten password
@@ -184,10 +260,14 @@ public class AccountService {
 
     // ------------------------------------------------------------------ tokens
 
-    private String issue(User user, AccountTokenType type, Duration validity) {
+    private static String newToken() {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private String issue(User user, AccountTokenType type, Duration validity) {
+        String token = newToken();
         AccountToken entity = new AccountToken();
         entity.setUser(user);
         entity.setType(type);
