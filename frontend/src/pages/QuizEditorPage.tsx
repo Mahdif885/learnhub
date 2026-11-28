@@ -28,6 +28,7 @@ import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'rea
 import { parseApiError } from '../api/client';
 import { trainerQuizApi } from '../api/quizzes';
 import { tutorApi } from '../api/tutor';
+import { LiveStartButton } from '../components/live/LiveStartButton';
 import { QuizGeneratorDialog } from '../components/editor/QuizGeneratorDialog';
 import { ConfirmDialog } from '../components/editor/ConfirmDialog';
 import { ErrorState, Loading } from '../components/QueryState';
@@ -437,6 +438,7 @@ function QuizForm({ quiz, moduleId, courseId }: { quiz?: QuizEditor; moduleId: n
         </Button>
         {saved && <Typography color="success.main">Quiz enregistré.</Typography>}
         <Box sx={{ flex: 1 }} />
+        {quiz && quiz.questions.length > 0 && <LiveStartButton quizId={quiz.id} />}
         {quiz && (
           <Button component={RouterLink} to={`/studio/quizzes/${quiz.id}/results`}>
             Voir les résultats

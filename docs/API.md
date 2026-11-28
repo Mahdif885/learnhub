@@ -286,3 +286,20 @@ Chaque notification envoyée en temps réel (voir ci-dessous) est d'abord enregi
 
 - Un admin ne peut pas modifier son propre compte (400) : il ne peut donc pas se retirer ses droits par erreur.
 - La plateforme garde toujours au moins un administrateur actif (409).
+
+## Quiz en direct en classe
+
+Sessions en mémoire (fin avec le cours, ou après 3 h sans activité). Aucun point ni classement : chacun voit s'il a juste, la classe voit la répartition des réponses.
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| POST | `/live/sessions` | formateur du cours, admin | `{quizId}` : ouvre une session, code à 6 chiffres. 400 si le quiz n'a pas de question ; 3 sessions ouvertes au plus par formateur |
+| GET | `/live/sessions/{code}` | formateur qui l'a lancée | `{state: LOBBY\|QUESTION\|REVEAL\|ENDED, participants, answered, question (avec les bonnes réponses et les comptes), summary}` |
+| POST | `/live/sessions/{code}/next` · `/reveal` · `/end` | idem | question suivante (fin après la dernière) ; fermer la question et montrer les réponses ; terminer |
+| POST | `/live/sessions/{code}/participants/{id}/remove` | idem | retirer un participant (pseudo déplacé) et ses réponses |
+| GET | `/live/play/{code}?participantId=` | **public** | la session vue d'un téléphone : question en cours sans les bonnes réponses ; après « reveal », les comptes, l'explication et `myResult` (`CORRECT`, `WRONG`, `NONE`). Interrogé toutes les 1,5 s |
+| POST | `/live/play/{code}/join` | **public** | `{nickname}` (20 caractères) → `{participantId, nickname}` ; un pseudo déjà pris reçoit un numéro. 200 participants au plus |
+| POST | `/live/play/{code}/answer` | **public** | `{participantId, questionIndex, choiceIds}` ; modifiable jusqu'à l'affichage des réponses, 409 ensuite |
+
+Temps réel : l'écran du formateur s'abonne à `/topic/live/{code}` (`{code, version}` à chaque arrivée ou réponse), réservé au formateur de la session.
+

@@ -24,6 +24,7 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 - [ ] Zoom du navigateur à 110-125 % pour la salle ; thème clair.
 - [ ] Préchauffer le modèle IA : dans la fenêtre formateur, ouvrir une leçon et poser une question au tuteur (la première réponse charge le modèle en mémoire).
 - [ ] Couper les notifications du poste.
+- [ ] Quiz en direct : noter l'adresse IPv4 du PC (`ipconfig`), vérifier depuis un téléphone sur le même Wi-Fi que `http://IP:3000/live` s'ouvre (sinon autoriser le port 3000 dans le pare-feu Windows, réseau privé). Prévoir un partage de connexion du téléphone si le Wi-Fi de la salle isole les appareils.
 
 ---
 
@@ -88,6 +89,15 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 | Ouvrir un quiz, **Générer avec l'IA**, 3 questions, **Générer** (pendant l'attente, parler de la suite) | « L'IA lit le texte des leçons et propose des questions. Celles qui n'ont pas exactement le bon nombre de bonnes réponses sont écartées automatiquement, et rien n'est enregistré avant que le formateur relise. » |
 | Onglet **Statistiques** du cours | « Leçon par leçon, combien d'apprenants arrivent, terminent, et s'arrêtent. La plateforme signale l'étape où l'on perd le plus de monde : c'est là qu'il faut retravailler le cours. » |
 | Ajouter les questions, montrer l'onglet **Annonces** | « Le formateur peut aussi écrire à tous ses inscrits, par notification et par e-mail. » |
+
+### 7 bis. Quiz en direct en classe (1 min 30) — faire participer le jury
+
+| Action | À dire |
+|---|---|
+| Dans l'éditeur du quiz, **Lancer en classe** ; saisir l'adresse IP du PC dans le champ (voir préparation) | « Un mode pour la classe : le formateur projette, les participants répondent depuis leur téléphone. » |
+| Inviter le jury à scanner le QR code et à choisir un pseudo ; les pseudos apparaissent | « Pas de compte : un code à 6 chiffres et un pseudo suffisent. » |
+| **Commencer**, laisser répondre, puis **Afficher les réponses** | « Le compteur avance en direct. À l'affichage, chacun voit sur son téléphone s'il a juste, et la classe voit la répartition. Volontairement, aucun point ni classement : on cherche ce qui est compris, pas un gagnant. » |
+| **Voir le bilan** | « Le bilan donne, question par question, la part de réponses justes : ce qu'il faut reprendre au cours suivant. » |
 
 ### 8. Paiement et administration (1 min)
 

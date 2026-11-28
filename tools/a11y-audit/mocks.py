@@ -109,3 +109,18 @@ study_aid={"lessonId":103,"available":True,"stale":False,"canGenerate":True,
  "keyPoints":["Les props circulent du parent vers l'enfant.","Une prop est en lecture seule.","children contient ce qui est placé entre les balises du composant.","Des valeurs par défaut se donnent dans la déstructuration."],
  "flashcards":[{"question":"Qui transmet les props à un composant ?","answer":"Son composant parent, comme des attributs JSX."},{"question":"Un composant peut-il modifier ses props ?","answer":"Non : elles sont en lecture seule. Pour une valeur qui change, on utilise l'état."},{"question":"Que contient la prop children ?","answer":"Ce qui est placé entre la balise ouvrante et la balise fermante du composant."}],
  "model":"qwen2.5:3b","generatedAt":"2026-11-27T10:00:00Z"}
+
+_people=[{"id":"p%d"%i,"nickname":n} for i,n in enumerate(["Amira","Youssef","Nour","Sami B.","Lina","Karim","Ines","Omar"])]
+def _q(reveal, host=True):
+    ch=[("Oui, avec this.props =",False,2),("Non, elles sont en lecture seule",True,5),("Seulement dans un effet",False,1)]
+    return {"index":1,"text":"Un composant peut-il modifier ses props ?","type":"SINGLE_CHOICE",
+            "choices":[{"id":i+1,"text":t,"correct":(c if (host or reveal) else None),"count":(n if reveal else None)} for i,(t,c,n) in enumerate(ch)],
+            "explanation":("Les props appartiennent au parent : pour une valeur qui change, on utilise l'état." if reveal else None)}
+def live_host(state):
+    return {"code":"482913","quizId":5,"quizTitle":"Les fondamentaux de React","state":state,"questionIndex":-1 if state=="LOBBY" else 1,"questionCount":4,
+            "participants":_people,"answered":6,"question":_q(state=="REVEAL") if state in ("QUESTION","REVEAL") else None,
+            "summary":[{"index":0,"text":"Qu'est-ce que JSX ?","answered":8,"correct":7},{"index":1,"text":"Un composant peut-il modifier ses props ?","answered":8,"correct":5},{"index":2,"text":"À quoi sert useState ?","answered":7,"correct":3}] if state=="ENDED" else [],"version":3}
+def live_play(state, joined=True):
+    return {"code":"482913","quizTitle":"Les fondamentaux de React","state":state,"questionIndex":1,"questionCount":4,"participantCount":8,
+            "nickname":"Amira" if joined else None,"joined":joined,"question":_q(state=="REVEAL",host=False) if state in ("QUESTION","REVEAL") else None,
+            "myChoiceIds":[2] if state in ("QUESTION","REVEAL") else [],"myResult":"CORRECT" if state=="REVEAL" else None,"version":3}
