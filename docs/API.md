@@ -234,6 +234,7 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 |---|---|
 | `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant), `REVIEW_CREATED` et `COURSE_SOLD` (formateur), `PURCHASE_CONFIRMED` et `PREMIUM_STARTED` (apprenant), `QUESTION_ASKED` (formateur), `QUESTION_ANSWERED`, `COURSE_ANNOUNCEMENT` et `REVIEW_REMOVED` (apprenant) |
 | `/topic/lessons/{id}/questions` | questions et réponses d'une leçon : `{type, lessonId, questionId}` avec `type` parmi `QUESTION_CREATED`, `QUESTION_DELETED`, `ANSWER_CREATED`, `ANSWER_DELETED`, `ACCEPTED`, `VOTED`. L'événement ne contient pas le texte : le client recharge la liste par l'API. Abonnement refusé si l'utilisateur ne peut pas ouvrir la leçon |
+| `/topic/lessons/{id}/presence` | présence sur une leçon : `{lessonId, count}`, nombre de personnes (distinctes) qui ont la leçon ouverte, publié à chaque arrivée ou départ. Mêmes droits que les questions. Le client affiche « N autres personnes suivent cette leçon » |
 | `/user/queue/tutor` | réponse du tuteur IA en cours d'écriture : `DELTA` (morceau de texte), `DONE` (message complet enregistré), `ERROR` (message lisible, rien n'est enregistré) ; chaque événement porte `replyId` et `courseId` |
 | `/topic/courses/{id}/activity` | toute l'activité d'un cours, pour ses formateurs : inscriptions, leçons terminées (`LESSON_COMPLETED`), quiz envoyés, cours terminés |
 
@@ -254,6 +255,7 @@ Accès au contenu d'un fichier : public pour l'image de couverture d'un cours pu
 | GET | `/me/dashboard` | connecté | apprenant : cours à reprendre, statistiques (cours en cours/terminés, leçons, temps, score moyen), cours en cours, 5 derniers quiz, certificats |
 | GET | `/trainer/dashboard` | formateur, admin | totaux (dont ventes et chiffre d'affaires), statistiques par cours (inscrits, actifs sur 7 jours, progression moyenne, taux de réussite), apprenants inactifs, inscriptions par semaine (8 semaines). Un admin voit tous les cours |
 | GET | `/trainer/courses/{id}/learners` | formateur du cours, admin | progression détaillée de chaque inscrit : étapes faites, temps passé, score moyen, code de certificat |
+| GET | `/trainer/courses/{id}/funnel` | formateur du cours, admin | statistiques d'abandon : `{enrolled, finished, inactive, inactiveAfterDays, steps}` ; chaque étape (leçon ou quiz, dans l'ordre du cours) donne `reached`, `completed` (quiz réussi), `averageSeconds` (leçons) et `stoppedHere` : apprenants sans activité depuis 7 jours, cours non terminé, dont c'est la dernière étape touchée |
 
 Un apprenant est « à relancer » s'il est inscrit à un cours non terminé sans activité depuis plus de 7 jours.
 

@@ -32,4 +32,9 @@ public interface LessonProgressRepository extends JpaRepository<LessonProgress, 
     @Modifying
     @Query("delete from LessonProgress lp where lp.lesson.id in :lessonIds")
     void deleteByLessonIds(@Param("lessonIds") Collection<Long> lessonIds);
+
+    /** Rows of [lessonId, enrollmentId, completed, timeSpentSeconds, updatedAt] for every lesson of a course (funnel). */
+    @Query("select lp.lesson.id, lp.enrollment.id, lp.completed, lp.timeSpentSeconds, lp.updatedAt from LessonProgress lp "
+            + "where lp.lesson.module.course.id = :courseId")
+    List<Object[]> funnelRows(@Param("courseId") Long courseId);
 }

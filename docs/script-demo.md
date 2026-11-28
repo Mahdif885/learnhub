@@ -62,6 +62,7 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 | Fenêtre formateur : la cloche s'allume ; ouvrir **Questions**, puis **Répondre** | « Le formateur est notifié en direct, par WebSocket. Sa boîte rassemble les questions de tous ses cours. » |
 | Écrire la réponse ; dans la fenêtre apprenante, la réponse apparaît **sans recharger**, avec le badge Formateur | « La réponse arrive en direct chez l'apprenante, et elle est notifiée. Le canal temps réel ne transporte aucun contenu : le navigateur recharge par l'API, qui vérifie les droits. » |
 | Apprenante : **Marquer comme solution** | « La question passe en "Résolue" pour tous. » |
+| Formateur : ouvrir la même leçon ; chez l'apprenante, « 1 autre personne suit cette leçon en ce moment » apparaît | « On voit qui étudie en même temps, sans savoir qui : seulement un nombre. » |
 
 ### 5. Le tuteur IA (1 min)
 
@@ -83,6 +84,7 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 |---|---|
 | Fenêtre formateur : **Mes formations**, ouvrir un cours : programme, glisser-déposer d'une leçon | « Modules, leçons vidéo, PDF ou texte, réorganisés à la souris ou au clavier. » |
 | Ouvrir un quiz, **Générer avec l'IA**, 3 questions, **Générer** (pendant l'attente, parler de la suite) | « L'IA lit le texte des leçons et propose des questions. Celles qui n'ont pas exactement le bon nombre de bonnes réponses sont écartées automatiquement, et rien n'est enregistré avant que le formateur relise. » |
+| Onglet **Statistiques** du cours | « Leçon par leçon, combien d'apprenants arrivent, terminent, et s'arrêtent. La plateforme signale l'étape où l'on perd le plus de monde : c'est là qu'il faut retravailler le cours. » |
 | Ajouter les questions, montrer l'onglet **Annonces** | « Le formateur peut aussi écrire à tous ses inscrits, par notification et par e-mail. » |
 
 ### 8. Paiement et administration (1 min)

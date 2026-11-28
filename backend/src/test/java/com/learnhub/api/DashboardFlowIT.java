@@ -102,9 +102,22 @@ class DashboardFlowIT {
         assertThat(learners.getBody().get(0).get("progressPercent")).isEqualTo(100.0);
         assertThat(learners.getBody().get(0).get("certificateCode")).isNotNull();
 
+        // Drop-off statistics: the one lesson was reached and finished, nobody stalled
+        Map<String, Object> funnel = call(HttpMethod.GET, "/api/trainer/courses/" + courseId + "/funnel", trainer, null).getBody();
+        assertThat(funnel.get("enrolled")).isEqualTo(1);
+        assertThat(funnel.get("finished")).isEqualTo(1);
+        Map<String, Object> step = map(list(funnel.get("steps")).get(0));
+        assertThat(step.get("kind")).isEqualTo("LESSON");
+        assertThat(step.get("reached")).isEqualTo(1);
+        assertThat(step.get("completed")).isEqualTo(1);
+        assertThat(step.get("averageSeconds")).isEqualTo(120);
+        assertThat(step.get("stoppedHere")).isEqualTo(0);
+
         // Another trainer cannot see these learners; a learner cannot see a trainer dashboard
         String otherTrainer = signUp("FORMATEUR").token();
         assertThat(call(HttpMethod.GET, "/api/trainer/courses/" + courseId + "/learners", otherTrainer, null).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(call(HttpMethod.GET, "/api/trainer/courses/" + courseId + "/funnel", otherTrainer, null).getStatusCode())
                 .isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(call(HttpMethod.GET, "/api/trainer/dashboard", learner, null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
