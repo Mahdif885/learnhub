@@ -85,8 +85,16 @@ class PaymentFlowIT {
         assertThat(call(HttpMethod.POST, "/api/payments/purchases/" + purchaseId + "/pay", intruder, null).getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
 
+        assertThat(invoice(purchaseId, learner).getStatusCode()).isEqualTo(HttpStatus.CONFLICT); // not paid yet
         assertThat(call(HttpMethod.POST, "/api/payments/purchases/" + purchaseId + "/pay", learner, null).getBody().get("status"))
                 .isEqualTo("PAID");
+        // The PDF invoice, for the buyer only
+        ResponseEntity<byte[]> invoice = invoice(purchaseId, learner);
+        assertThat(invoice.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(invoice.getHeaders().getContentType().toString()).isEqualTo("application/pdf");
+        assertThat(invoice.getHeaders().getContentDisposition().getFilename()).startsWith("facture-LH-");
+        assertThat(new String(invoice.getBody(), 0, 5)).isEqualTo("%PDF-");
+        assertThat(invoice(purchaseId, intruder).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(call(HttpMethod.GET, "/api/lessons/" + sold.lessonId, learner, null).getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(call(HttpMethod.POST, "/api/payments/checkout", learner, Map.of("type", "COURSE", "courseId", sold.id))
                 .getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
@@ -172,5 +180,10 @@ class PaymentFlowIT {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> map(Object value) {
         return (Map<String, Object>) value;
+    }
+
+    private ResponseEntity<byte[]> invoice(Number purchaseId, String token) {
+        return http.exchange("/api/payments/purchases/" + purchaseId + "/invoice", HttpMethod.GET,
+                new HttpEntity<>(headers(token)), byte[].class);
     }
 }

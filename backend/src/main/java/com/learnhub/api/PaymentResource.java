@@ -7,6 +7,7 @@ import com.learnhub.dto.payment.PaymentConfigDto;
 import com.learnhub.dto.payment.PurchaseDto;
 import com.learnhub.dto.payment.SubscriptionDto;
 import com.learnhub.security.CurrentUser;
+import com.learnhub.service.InvoiceService;
 import com.learnhub.service.PaymentService;
 import com.learnhub.service.PremiumService;
 import jakarta.validation.Valid;
@@ -35,6 +36,7 @@ import java.util.Map;
  * POST /api/payments/purchases/{id}/pay          simulated provider only: pay without money
  * POST /api/payments/purchases/{id}/cancel       left the payment page
  * GET  /api/payments/mine                        my paid purchases
+ * GET  /api/payments/purchases/{id}/invoice      PDF invoice of one of my paid purchases
  * GET  /api/payments/subscription                my Premium
  * POST /api/payments/subscription/cancel|resume  stop or restart the monthly renewal
  * POST /api/payments/webhook                     public, Stripe events (signature checked)
@@ -47,11 +49,13 @@ public class PaymentResource {
 
     private final PaymentService payments;
     private final PremiumService premium;
+    private final InvoiceService invoices;
     private final CurrentUser currentUser;
 
-    public PaymentResource(PaymentService payments, PremiumService premium, CurrentUser currentUser) {
+    public PaymentResource(PaymentService payments, PremiumService premium, InvoiceService invoices, CurrentUser currentUser) {
         this.payments = payments;
         this.premium = premium;
+        this.invoices = invoices;
         this.currentUser = currentUser;
     }
 
@@ -73,6 +77,17 @@ public class PaymentResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public PurchaseDto confirm(@NotNull ConfirmRequest request) {
         return payments.confirm(request.sessionId(), request.purchaseId(), currentUser.get());
+    }
+
+    @GET
+    @Path("/purchases/{id}/invoice")
+    @Produces("application/pdf")
+    public Response invoice(@PathParam("id") Long id) {
+        InvoiceService.Pdf pdf = invoices.invoice(id, currentUser.get());
+        return Response.ok(pdf.bytes(), "application/pdf")
+                .header("Content-Disposition", "attachment; filename=\"" + pdf.fileName() + "\"")
+                .header("Content-Length", pdf.bytes().length)
+                .build();
     }
 
     @GET

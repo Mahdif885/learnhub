@@ -176,17 +176,18 @@ public class CertificatePdfGenerator {
      * anything else is transliterated or replaced. To print Arabic names, embed a TTF font
      * with PDType0Font.load(doc, fontFile) instead.
      */
-    static String toWinAnsi(String value) {
+    public static String toWinAnsi(String value) {
         if (value == null) {
             return "";
         }
         String normalized = value
                 .replace('\u2019', '\'').replace('\u2018', '\'')
                 .replace('\u201C', '"').replace('\u201D', '"')
-                .replace('\u2013', '-').replace('\u2014', '-');
+                .replace('\u2013', '-').replace('\u2014', '-')
+                .replace('\u202F', ' ').replace('\u00A0', ' ');
         StringBuilder sb = new StringBuilder();
         for (char c : normalized.toCharArray()) {
-            if (c >= 0x20 && c < 0x7F || c >= 0xA0 && c < 0x100) {
+            if (c >= 0x20 && c < 0x7F || c >= 0xA0 && c < 0x100 || c == '\u20AC') { // the euro sign is in WinAnsi
                 sb.append(c);
             } else {
                 String stripped = Normalizer.normalize(String.valueOf(c), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
