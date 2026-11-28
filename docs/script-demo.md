@@ -117,7 +117,7 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 
 ### Conclusion (30 s)
 
-« LearnHub couvre tout le parcours : découvrir, s'inscrire, apprendre, être aidé, être évalué, être certifié. Côté technique : API JAX-RS avec Spring Boot, Spring Data JPA et PostgreSQL, WebSockets pour le temps réel, PDFBox pour les certificats, React pour l'interface, le tout lancé par Docker Compose. 68 tests automatiques, des scénarios Selenium et une analyse d'accessibilité sur 43 écrans. »
+« LearnHub couvre tout le parcours : découvrir, s'inscrire, apprendre, être aidé, être évalué, être certifié. Côté technique : API JAX-RS avec Spring Boot, Spring Data JPA et PostgreSQL, WebSockets pour le temps réel, PDFBox pour les certificats et les factures, React pour l'interface en trois langues, le tout lancé par Docker Compose. 76 tests automatiques, des scénarios Selenium et une analyse d'accessibilité sur 54 écrans, en français, en anglais et en arabe. »
 
 ---
 
@@ -140,7 +140,9 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 | Pourquoi JAX-RS dans Spring Boot ? | imposé par le sujet ; Jersey sert l'API sous `/api`, Spring fournit l'injection, la sécurité, JPA et WebSocket. Les ressources sont enregistrées explicitement dans `JerseyConfig` |
 | Comment est sécurisée l'API ? | JWT sans état ; règles par rôle (`@RolesAllowed`) et contrôles de propriété dans les services (`CourseAccess`) ; mot de passe chiffré (BCrypt) ; le jeton porte une empreinte du mot de passe, donc changer de mot de passe déconnecte partout ; connexion limitée après 5 échecs |
 | Et le temps réel, qui peut écouter quoi ? | STOMP sur WebSocket, authentifié par le même JWT ; les abonnements sont contrôlés (sujets admin, activité d'un cours, questions d'une leçon réservées à qui peut l'ouvrir) ; les événements des questions ne contiennent pas le texte |
-| Comment testez-vous ? | 41 tests unitaires ; 27 tests d'intégration sur une vraie base PostgreSQL (Testcontainers), dont un client STOMP et un faux serveur Stripe ; scénarios Selenium avec Page Objects ; analyse d'accessibilité axe sur 43 écrans ; CI GitHub Actions |
+| Comment testez-vous ? | 46 tests unitaires ; 30 tests d'intégration sur une vraie base PostgreSQL (Testcontainers), dont un client STOMP et un faux serveur Stripe ; scénarios Selenium avec Page Objects ; analyse d'accessibilité axe sur 54 écrans, dans les trois langues ; CI GitHub Actions |
+| Le code des exercices est-il vérifié par le serveur ? | non : il tourne dans le navigateur (Web Worker isolé, arrêté après 3 s), et le serveur fait confiance au résultat. Suffisant pour s'entraîner ; pour un examen noté, il faudrait exécuter le code côté serveur dans un bac à sable |
+| Comment marche le temps réel du quiz en classe ? | l'écran du formateur reçoit les changements par WebSocket (sujet réservé au formateur) ; les téléphones, sans compte, interrogent l'API toutes les 1,5 s. Les sessions vivent en mémoire et ne comptent ni points ni classement |
 | Les paiements sont-ils réels ? | non : Stripe en mode test ou paiement simulé. Vérification de la signature du webhook, objets relus auprès de Stripe, accès donné une seule fois. En euros, car Stripe ne prend pas le dinar ; pour la Tunisie, il faudrait une passerelle locale (Konnect, Flouci) |
 | L'IA envoie-t-elle des données à l'extérieur ? | non par défaut : le modèle tourne en local (Ollama). Avec Claude, seul le contenu du cours et la question partent ; jamais les quiz |
 | Que feriez-vous ensuite ? | codes promo, traduction complète de l'espace formateur et administration, rappels d'apprentissage, application mobile ; voir la comparaison avec Coursera et Udemy |

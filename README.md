@@ -2,6 +2,8 @@
 
 Système de gestion de l'apprentissage pour formateurs et apprenants : création de cours (vidéos, documents, modules), quiz corrigés automatiquement, suivi de progression en temps réel et certificats PDF personnalisés.
 
+Aussi : questions-réponses en direct sous chaque leçon, présence en direct (« 2 autres personnes suivent cette leçon »), tuteur IA, résumé et fiches de révision par IA, exercices de code JavaScript avec tests exécutés dans le navigateur, quiz en direct en classe (QR code, participation depuis un téléphone sans compte), statistiques d'abandon leçon par leçon pour le formateur, paiements (Stripe en mode test) avec factures PDF, interface en français, anglais et arabe (de droite à gauche).
+
 | Couche | Technologies |
 |---|---|
 | API | Java 21, Spring Boot 3.5, **JAX-RS (Jersey)**, Spring Security + JWT |
@@ -67,9 +69,13 @@ Le premier démarrage télécharge le modèle (environ 2 Go) : le bouton **Tuteu
 
 **API Claude (payant, meilleures réponses)** : dans `.env`, mettre `TUTOR_PROVIDER=claude` et une clé `ANTHROPIC_API_KEY`, puis `docker compose up -d`. Le service Ollama n'est alors plus nécessaire.
 
-Le même modèle sert au bouton **Générer avec l'IA** de l'éditeur de quiz, qui propose des questions à partir du contenu d'un module.
+Le même modèle sert au bouton **Générer avec l'IA** de l'éditeur de quiz, qui propose des questions à partir du contenu d'un module, et à l'onglet **Révision** des leçons (résumé, points clés et fiches question-réponse, créés une fois puis partagés par tous les apprenants).
 
 Sans le profil `ai` et sans clé, le tuteur et le générateur de questions sont simplement masqués.
+
+## Quiz en direct en classe
+
+Dans l'éditeur d'un quiz, **Lancer en classe** ouvre un écran à projeter avec un code à 6 chiffres et un QR code. Les participants ouvrent `/live` sur leur téléphone, sans compte. Un téléphone ne peut pas ouvrir « localhost » : sur l'écran du formateur, saisir l'adresse du PC sur le réseau (`ipconfig`, « Adresse IPv4 », par exemple `http://192.168.1.20:3000`). PC et téléphones doivent être sur le même Wi-Fi, et le port 3000 autorisé dans le pare-feu.
 
 ## E-mails (confirmation d'adresse, mot de passe oublié, annonces)
 
