@@ -32,7 +32,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.ArgumentMatchers.any;
 
-/** With REQUIRE_EMAIL_VERIFICATION, a new account logs in only after clicking the e-mailed link (Docker required). */
+/** With REQUIRE_EMAIL_VERIFICATION, an account is only created when the e-mailed link is clicked (Docker required). */
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {"app.seed.enabled=false", "app.minio.endpoint=http://localhost:1",
@@ -51,36 +51,52 @@ class EmailVerificationGateIT {
     @MockitoBean
     MailService mail;
 
-    @Test
-    void signUpThenConfirmThenLogIn() {
-        String email = "gate-" + UUID.randomUUID() + "@test.tn";
-        Map<String, Object> signUp = post("/api/auth/register", Map.of("email", email, "password", "Secret123",
-                "firstName", "Nour", "lastName", "Amri", "role", "APPRENANT")).getBody();
-        // No session until the address is confirmed
-        assertThat(signUp).containsEntry("verificationRequired", true).containsEntry("token", null);
+    @Autowired
+    com.learnhub.repository.UserRepository users;
 
+    @Test
+    void noAccountUntilTheLinkIsClicked() {
+        String email = "gate-" + UUID.randomUUID() + "@test.tn";
+        Map<String, Object> form = Map.of("email", email, "password", "Secret123", "firstName", "Nour", "lastName", "Amri",
+                "role", "APPRENANT");
+        Map<String, Object> signUp = post("/api/auth/register", form).getBody();
+        // No session and no account yet
+        assertThat(signUp).containsEntry("verificationRequired", true).containsEntry("token", null).containsEntry("user", null);
+        assertThat(users.existsByEmailIgnoreCase(email)).isFalse();
+        String link = lastEmail().text();
+        assertThat(link).contains("/verify-email?token=");
+
+        // Signing up again at once is limited; the address is still free
+        assertThat(post("/api/auth/register", form).getStatusCode()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+
+        // Login before the link: "not created yet" with the right password, "wrong password" otherwise
         ResponseEntity<Map<String, Object>> refused = post("/api/auth/login", Map.of("email", email, "password", "Secret123"));
         assertThat(refused.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         assertThat(refused.getBody()).containsEntry("error", "EMAIL_NOT_VERIFIED");
-        // A wrong password still says "wrong password", not "unconfirmed"
         assertThat(post("/api/auth/login", Map.of("email", email, "password", "Mauvais123")).getStatusCode())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);
 
-        // Resend: limited to one a minute, and silent for unknown addresses
+        // Resend: one a minute, and silent for unknown addresses
         clearInvocations(mail);
         assertThat(post("/api/auth/resend-verification", Map.of("email", email)).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(post("/api/auth/resend-verification", Map.of("email", "nobody-" + UUID.randomUUID() + "@test.tn"))
                 .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
         verify(mail, never()).send(any());
 
-        String link = lastEmail().text();
+        // The link creates the account, confirmed, and signs in; it works once
         Matcher token = Pattern.compile("token=([A-Za-z0-9_-]+)").matcher(link);
         assertThat(token.find()).isTrue();
-        assertThat(post("/api/auth/verify-email", Map.of("token", token.group(1))).getStatusCode()).isEqualTo(HttpStatus.OK);
+        ResponseEntity<Map<String, Object>> created = post("/api/auth/verify-email", Map.of("token", token.group(1)));
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(created.getBody().get("token")).isNotNull();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> user = (Map<String, Object>) created.getBody().get("user");
+        assertThat(user).containsEntry("email", email).containsEntry("emailVerified", true).containsEntry("firstName", "Nour");
+        assertThat(post("/api/auth/verify-email", Map.of("token", token.group(1))).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
         Map<String, Object> session = post("/api/auth/login", Map.of("email", email, "password", "Secret123")).getBody();
         assertThat(session.get("token")).isNotNull();
-        assertThat(session).containsEntry("verificationRequired", false);
+        assertThat(post("/api/auth/register", form).getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
     }
 
     private Email lastEmail() {

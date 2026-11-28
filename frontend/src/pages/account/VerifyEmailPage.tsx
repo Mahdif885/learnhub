@@ -1,16 +1,19 @@
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutlineOutlined';
-import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { authApi } from '../../api/auth';
 import { parseApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
 
-/** Opened from the e-mailed link: /verify-email?token=... Works signed in or not. */
+/**
+ * Opened from the e-mailed link: /verify-email?token=... For a sign-up, this is when the account is created;
+ * either way the owner is signed in.
+ */
 export function VerifyEmailPage() {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
-  const { user, setUser } = useAuth();
+  const { user, applySession } = useAuth();
   const [state, setState] = useState<'pending' | 'done' | 'error'>(token ? 'pending' : 'error');
   const [error, setError] = useState(token ? '' : 'Ce lien est incomplet.');
   const started = useRef(false);
@@ -21,15 +24,15 @@ export function VerifyEmailPage() {
     started.current = true;
     authApi
       .verifyEmail(token)
-      .then((verified) => {
+      .then((session) => {
+        applySession(session);
         setState('done');
-        if (user && user.id === verified.id) setUser(verified);
       })
       .catch((e) => {
         setState('error');
         setError(parseApiError(e).message);
       });
-  }, [token, user, setUser]);
+  }, [token, applySession]);
 
   if (state === 'pending') {
     return (
@@ -48,9 +51,14 @@ export function VerifyEmailPage() {
         <Alert severity="error" sx={{ mb: 3 }}>
           {error}
         </Alert>
-        <Button component={RouterLink} to={user ? '/profile' : '/login'} variant="contained">
-          {user ? 'Renvoyer un e-mail depuis mon profil' : 'Se connecter'}
-        </Button>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}>
+          <Button component={RouterLink} to="/register" variant="contained">
+            Recommencer l'inscription
+          </Button>
+          <Button component={RouterLink} to={user ? '/profile' : '/login'}>
+            {user ? 'Mon profil' : 'Se connecter'}
+          </Button>
+        </Stack>
       </Box>
     );
   }
@@ -61,10 +69,10 @@ export function VerifyEmailPage() {
         Adresse confirmée
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Merci ! Votre adresse e-mail est vérifiée : vous pourrez l'utiliser pour récupérer votre compte.
+        Bienvenue{user ? ` ${user.firstName}` : ''} ! Votre compte est prêt et vous êtes connecté.
       </Typography>
-      <Button component={RouterLink} to={user ? '/' : '/login'} variant="contained">
-        {user ? 'Aller au tableau de bord' : 'Se connecter'}
+      <Button component={RouterLink} to="/" variant="contained" data-testid="verified-continue">
+        Commencer
       </Button>
     </Box>
   );

@@ -20,6 +20,17 @@ public final class AccountEmails {
                 "Ce lien est valable 24 heures. Si vous n'avez pas créé de compte, ignorez cet e-mail.");
     }
 
+    /** Sign-up confirmation: the account does not exist until the link is clicked. */
+    public static Email signUp(String to, String firstName, String link) {
+        return build(to, "Confirmez votre adresse e-mail",
+                "Bonjour " + firstName + ",",
+                "Bienvenue sur LearnHub ! Cliquez sur le bouton ci-dessous pour confirmer votre adresse : "
+                        + "votre compte sera créé et vous serez connecté.",
+                "Confirmer et créer mon compte", link,
+                "Ce lien est valable 24 heures. Si vous n'avez pas demandé à créer de compte, ignorez cet e-mail : "
+                        + "aucun compte ne sera créé.");
+    }
+
     public static Email passwordReset(String to, String firstName, String link) {
         return build(to, "Réinitialisez votre mot de passe",
                 "Bonjour " + firstName + ",",
