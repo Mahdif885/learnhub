@@ -3,6 +3,18 @@ server:
   shutdown: graceful
 
 spring:
+  # Outgoing mail. Docker Compose points it at Mailpit (inbox at http://localhost:8025).
+  # Without a host, e-mails are written to the log instead of being sent.
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
   application:
     name: learnhub
   # Jersey (JAX-RS) serves the REST API under /api/*.
@@ -34,6 +46,10 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    # The mail server is optional: never let it mark the backend unhealthy
+    mail:
+      enabled: false
 
 app:
   jwt:
@@ -52,6 +68,35 @@ app:
     verification-base-url: ${CERT_VERIFY_BASE_URL:http://localhost:3000/certificates/verify}
   seed:
     enabled: ${SEED_DATA:true}
+  payments:
+    # stripe or simulated; empty: Stripe when STRIPE_SECRET_KEY is set, otherwise the built-in simulated checkout
+    provider: ${PAYMENT_PROVIDER:}
+    stripe-secret-key: ${STRIPE_SECRET_KEY:}
+    stripe-webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    stripe-base-url: ${STRIPE_BASE_URL:}
+    currency: ${PAYMENT_CURRENCY:eur}
+    premium-monthly-cents: ${PREMIUM_MONTHLY_CENTS:990}
+    public-url: ${PUBLIC_URL:http://localhost:3000}
+  mail:
+    from: ${MAIL_FROM:LearnHub <no-reply@learnhub.local>}
+    public-url: ${PUBLIC_URL:http://localhost:3000}
+    # true: a new account must click the e-mailed link before its first login
+    require-verification: ${REQUIRE_EMAIL_VERIFICATION:false}
+  tutor:
+    # ollama (local model, free: docker compose --profile ai), claude (Claude API, paid) or none
+    provider: ${TUTOR_PROVIDER:ollama}
+    api-key: ${ANTHROPIC_API_KEY:}
+    # Empty: qwen2.5:3b for Ollama, claude-haiku-5-5 for Claude
+    model: ${TUTOR_MODEL:}
+    # Empty: ollama-url for Ollama, https://api.anthropic.com for Claude
+    base-url: ${TUTOR_BASE_URL:}
+    ollama-url: ${OLLAMA_URL:http://localhost:11434}
+    max-tokens: ${TUTOR_MAX_TOKENS:800}
+    messages-per-hour: ${TUTOR_MESSAGES_PER_HOUR:30}
+    max-question-length: 2000
+    history-messages: 6
+    # 0: 16 000 characters for Ollama, 120 000 for Claude
+    context-chars: ${TUTOR_CONTEXT_CHARS:0}
 
 logging:
   level:

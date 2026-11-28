@@ -50,8 +50,10 @@ export function RegisterPage() {
   const onSubmit = async (values: FormValues) => {
     setError(null);
     try {
-      await signUp(values);
-      navigate('/', { replace: true });
+      const user = await signUp(values);
+      if (user) navigate('/', { replace: true });
+      // The address must be confirmed before the first login
+      else navigate('/check-email', { replace: true, state: { email: values.email } });
     } catch (e) {
       const { message, fieldErrors } = parseApiError(e);
       Object.entries(fieldErrors).forEach(([field, msg]) => {

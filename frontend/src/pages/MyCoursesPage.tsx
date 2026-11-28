@@ -46,7 +46,7 @@ export function MyCoursesPage() {
           return (
             <Paper component="li" variant="outlined" key={enrollment.id} data-testid="enrollment" sx={{ overflow: 'hidden' }}>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '200px 1fr' } }}>
-                <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} height={{ xs: 120, sm: '100%' }} />
+                <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} category={course.category?.slug} height={{ xs: 120, sm: '100%' }} />
                 <Box sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
                   <Box>
                     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>

@@ -189,7 +189,7 @@ public class QuizTakingService {
     }
 
     private boolean isLearnerOf(Course course, AppUserPrincipal user) {
-        return course.getStatus() == CourseStatus.PUBLISHED && access.isEnrolled(course, user);
+        return course.getStatus() == CourseStatus.PUBLISHED && access.isEnrolled(course, user) && access.canLearn(course, user);
     }
 
     /** Attempts of the user, newest first, after expiring the ones past their deadline. */

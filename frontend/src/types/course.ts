@@ -37,6 +37,11 @@ export interface CourseSummary {
   enrollmentCount: number;
   publishedAt: string | null;
   updatedAt: string;
+  /** Average rating out of 5, null before the first review */
+  ratingAverage: number | null;
+  ratingCount: number;
+  /** Price in cents, null for a free course */
+  priceCents: number | null;
 }
 
 export interface LessonSummary {
@@ -93,6 +98,23 @@ export interface CourseDetail {
   canEdit: boolean;
   /** Present when the viewer is enrolled. */
   progress: CourseProgress | null;
+  /** What the learner will be able to do */
+  objectives: string[];
+  skills: string[];
+  /** Published courses of the trainer and distinct learners enrolled in them */
+  trainerStats: { courses: number; learners: number };
+  /** Price and access of the viewer; null in the course editor */
+  offer: CourseOffer | null;
+}
+
+export interface CourseOffer {
+  paid: boolean;
+  priceCents: number | null;
+  purchased: boolean;
+  /** The viewer has Premium right now */
+  premium: boolean;
+  /** The viewer may open the lessons */
+  canLearn: boolean;
 }
 
 export interface MediaFile {
@@ -148,6 +170,10 @@ export interface CoursePayload {
   categoryId: number | null;
   estimatedDurationMinutes: number | null;
   thumbnailId: number | null;
+  objectives?: string[];
+  skills?: string[];
+  /** 0 for free */
+  priceCents?: number;
 }
 
 export interface LessonPayload {
@@ -157,4 +183,34 @@ export interface LessonPayload {
   durationSeconds: number | null;
   preview: boolean;
   mediaId: number | null;
+}
+
+export interface PublicStats {
+  publishedCourses: number;
+  learners: number;
+  trainers: number;
+  certificates: number;
+}
+
+export interface Review {
+  id: number;
+  /** First name and initial */
+  authorName: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  updatedAt: string;
+  mine: boolean;
+}
+
+export interface ReviewList {
+  average: number | null;
+  count: number;
+  /** Reviews per rating: index 0 for 1 star, index 4 for 5 stars */
+  distribution: number[];
+  items: Review[];
+  mine: Review | null;
+  canReview: boolean;
+  /** Why the signed-in user cannot review yet */
+  reason: string | null;
 }

@@ -4,6 +4,7 @@ import EditOutlined from '@mui/icons-material/EditOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import {
   Alert,
+  Avatar,
   Box,
   Button,
   IconButton,
@@ -32,16 +33,19 @@ import { parseApiError } from '../api/client';
 import { catalogApi } from '../api/courses';
 import { adminApi } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
+import { ReviewsModeration } from '../components/admin/ReviewsModeration';
 import { ConfirmDialog } from '../components/editor/ConfirmDialog';
 import { ErrorState, Loading } from '../components/QueryState';
 import { formatDate, plural } from '../lib/format';
+import { tokens } from '../theme/theme';
 import { ROLE_LABELS, type Role } from '../types';
 import type { Category } from '../types/course';
 
 /** Administration: accounts and catalog categories. Platform statistics are on the dashboard. */
 export function AdminPage() {
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'categories' ? 'categories' : 'users';
+  const requested = params.get('tab');
+  const tab = requested === 'categories' || requested === 'reviews' ? requested : 'users';
 
   return (
     <Box sx={{ maxWidth: 1100 }}>
@@ -49,7 +53,7 @@ export function AdminPage() {
         Administration
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Gérez les comptes et les catégories du catalogue.
+        Gérez les comptes, les catégories du catalogue et les avis publiés.
       </Typography>
       <Tabs
         value={tab}
@@ -58,8 +62,11 @@ export function AdminPage() {
       >
         <Tab value="users" label="Utilisateurs" />
         <Tab value="categories" label="Catégories" data-testid="tab-categories" />
+        <Tab value="reviews" label="Avis" data-testid="tab-reviews" />
       </Tabs>
-      {tab === 'users' ? <UsersTab /> : <CategoriesTab />}
+      {tab === 'users' && <UsersTab />}
+      {tab === 'categories' && <CategoriesTab />}
+      {tab === 'reviews' && <ReviewsModeration />}
     </Box>
   );
 }
@@ -161,12 +168,29 @@ function UsersTab() {
                   return (
                     <TableRow key={u.id} data-testid="admin-user-row">
                       <TableCell>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {u.firstName} {u.lastName} {self && '(vous)'}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {u.email}
-                        </Typography>
+                        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                          <Avatar
+                            aria-hidden
+                            sx={{
+                              width: 36,
+                              height: 36,
+                              fontSize: '0.85rem',
+                              bgcolor: u.role === 'ADMIN' ? tokens.saffron : u.role === 'FORMATEUR' ? 'primary.main' : 'action.selected',
+                              color: u.role === 'ADMIN' ? tokens.ink : u.role === 'FORMATEUR' ? 'primary.contrastText' : 'text.primary',
+                            }}
+                          >
+                            {u.firstName[0]}
+                            {u.lastName[0]}
+                          </Avatar>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                              {u.firstName} {u.lastName} {self && '(vous)'}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
+                              {u.email}
+                            </Typography>
+                          </Box>
+                        </Stack>
                       </TableCell>
                       <TableCell>
                         <TextField
@@ -188,14 +212,17 @@ function UsersTab() {
                       <TableCell>{formatDate(u.createdAt)}</TableCell>
                       <TableCell>
                         <Tooltip title={self ? 'Vous ne pouvez pas désactiver votre propre compte' : u.enabled ? 'Désactiver' : 'Réactiver'}>
-                          <span>
+                          <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
                             <Switch
                               checked={u.enabled}
                               disabled={self || update.isPending}
                               onChange={(e) => update.mutate({ id: u.id, change: { enabled: e.target.checked } })}
                               slotProps={{ input: { 'aria-label': `Compte actif : ${u.firstName} ${u.lastName}` } }}
                             />
-                          </span>
+                            <Typography variant="body2" color="text.secondary" aria-hidden>
+                              {u.enabled ? 'Actif' : 'Désactivé'}
+                            </Typography>
+                          </Box>
                         </Tooltip>
                       </TableCell>
                     </TableRow>

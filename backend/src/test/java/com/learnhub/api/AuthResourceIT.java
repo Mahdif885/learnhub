@@ -38,6 +38,13 @@ class AuthResourceIT {
     TestRestTemplate http;
 
     @Test
+    void publicStatsNeedNoAccount() {
+        ResponseEntity<Map> stats = http.getForEntity("/api/public/stats", Map.class);
+        assertThat(stats.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(stats.getBody()).containsKeys("publishedCourses", "learners", "trainers", "certificates");
+    }
+
+    @Test
     void registerLoginAndReadProfile() {
         var register = Map.of("email", "Nour@Test.tn", "password", "Secret123",
                 "firstName", "Nour", "lastName", "Haddad", "role", "APPRENANT");

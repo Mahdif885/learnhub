@@ -47,10 +47,19 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(ant(HttpMethod.OPTIONS, "/**")).permitAll()
                         .requestMatchers(ant(null, "/api/auth/register"), ant(null, "/api/auth/login")).permitAll()
+                        .requestMatchers(ant(HttpMethod.POST, "/api/auth/forgot-password"), ant(HttpMethod.POST, "/api/auth/reset-password"),
+                                ant(HttpMethod.POST, "/api/auth/verify-email"),
+                                ant(HttpMethod.POST, "/api/auth/resend-verification")).permitAll()
                         .requestMatchers(ant(null, "/api/health"), ant(null, "/actuator/health/**")).permitAll()
+                        // Error page: a 403 from the rules below is forwarded here; requiring a token on the forward
+                        // (which has none) would turn it into a 401
+                        .requestMatchers(ant(null, "/error")).permitAll()
                         // Public catalog and certificate verification
                         .requestMatchers(ant(HttpMethod.GET, "/api/courses/**"), ant(HttpMethod.GET, "/api/categories/**")).permitAll()
                         .requestMatchers(ant(HttpMethod.GET, "/api/certificates/verify/**")).permitAll()
+                        .requestMatchers(ant(HttpMethod.GET, "/api/public/**")).permitAll()
+                        // Stripe calls the webhook without a token: its signature is checked instead
+                        .requestMatchers(ant(HttpMethod.GET, "/api/payments/config"), ant(HttpMethod.POST, "/api/payments/webhook")).permitAll()
                         // Media content: course thumbnails are public; MediaAccessService checks every other file
                         .requestMatchers(ant(HttpMethod.GET, "/api/media/*/content")).permitAll()
                         // STOMP handshake: authentication happens on the CONNECT frame (StompAuthChannelInterceptor)

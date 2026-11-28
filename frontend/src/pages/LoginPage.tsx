@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
-import { parseApiError } from '../api/client';
+import { authApi } from '../api/auth';
+import { apiErrorCode, parseApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 
 const schema = z.object({
@@ -18,6 +19,9 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
+  const [resent, setResent] = useState(false);
+  const notice = (location.state as { notice?: string } | null)?.notice;
   const {
     register,
     handleSubmit,
@@ -26,12 +30,15 @@ export function LoginPage() {
 
   const onSubmit = async (values: FormValues) => {
     setError(null);
+    setUnconfirmed(null);
+    setResent(false);
     try {
       await login(values.email, values.password);
       const from = (location.state as { from?: string } | null)?.from ?? '/';
       navigate(from, { replace: true });
     } catch (e) {
       setError(parseApiError(e).message);
+      if (apiErrorCode(e) === 'EMAIL_NOT_VERIFIED') setUnconfirmed(values.email);
     }
   };
 
@@ -45,9 +52,31 @@ export function LoginPage() {
       </Typography>
 
       <Stack spacing={2.5}>
+        {notice && !error && (
+          <Alert severity="success" role="status">
+            {notice}
+          </Alert>
+        )}
         {error && (
-          <Alert severity="error" data-testid="login-error">
-            {error}
+          <Alert
+            severity={unconfirmed ? 'warning' : 'error'}
+            data-testid="login-error"
+            action={
+              unconfirmed && !resent ? (
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => {
+                    setResent(true);
+                    void authApi.resendVerificationTo(unconfirmed);
+                  }}
+                >
+                  Renvoyer l'e-mail
+                </Button>
+              ) : undefined
+            }
+          >
+            {resent ? 'Si un nouvel e-mail pouvait être envoyé, il est en route : vérifiez votre boîte de réception.' : error}
           </Alert>
         )}
         <TextField
@@ -69,6 +98,9 @@ export function LoginPage() {
           helperText={errors.password?.message}
           slotProps={{ htmlInput: { 'data-testid': 'login-password' } }}
         />
+        <Link component={RouterLink} to="/forgot-password" sx={{ alignSelf: 'flex-end', mt: '-8px !important' }} data-testid="forgot-link">
+          Mot de passe oublié ?
+        </Link>
         <Button type="submit" variant="contained" size="large" disabled={isSubmitting} data-testid="login-submit">
           {isSubmitting ? 'Connexion…' : 'Se connecter'}
         </Button>

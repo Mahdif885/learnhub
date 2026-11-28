@@ -176,7 +176,7 @@ export function QuizPage() {
                   <TableCell>Date</TableCell>
                   <TableCell align="right">Score</TableCell>
                   <TableCell>Résultat</TableCell>
-                  <TableCell>
+                  <TableCell sx={{ position: 'relative' }}>
                   <Box component="span" sx={visuallyHidden}>Actions</Box>
                 </TableCell>
                 </TableRow>

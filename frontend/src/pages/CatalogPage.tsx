@@ -26,6 +26,8 @@ export function CatalogPage() {
   const q = params.get('q') ?? '';
   const category = params.get('category') ?? '';
   const level = params.get('level') ?? '';
+  const price = params.get('price') ?? '';
+  const sort = params.get('sort') ?? '';
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1);
 
   const [search, setSearch] = useState(q);
@@ -52,12 +54,12 @@ export function CatalogPage() {
 
   const categories = useQuery({ queryKey: ['categories'], queryFn: catalogApi.categories, staleTime: 5 * 60_000 });
   const courses = useQuery({
-    queryKey: ['catalog', q, category, level, page],
-    queryFn: () => catalogApi.search({ q, category, level, page: page - 1, size: PAGE_SIZE }),
+    queryKey: ['catalog', q, category, level, price, sort, page],
+    queryFn: () => catalogApi.search({ q, category, level, price, sort, page: page - 1, size: PAGE_SIZE }),
     placeholderData: keepPreviousData,
   });
 
-  const filtered = Boolean(q || category || level);
+  const filtered = Boolean(q || category || level || price);
 
   return (
     <Box sx={{ maxWidth: 1200 }}>
@@ -70,13 +72,13 @@ export function CatalogPage() {
 
       <Box
         role="search"
-        sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '2fr 1fr 1fr' }, gap: 2, mb: 3 }}
+        sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}
       >
         <TextField
           label="Rechercher une formation"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          sx={{ gridColumn: { sm: '1 / -1', md: 'auto' } }}
+          sx={{ gridColumn: '1 / -1' }}
           slotProps={{
             htmlInput: { 'data-testid': 'catalog-search' },
             input: {
@@ -103,6 +105,17 @@ export function CatalogPage() {
               {LEVEL_LABELS[value]}
             </MenuItem>
           ))}
+        </TextField>
+        <TextField select label="Prix" value={price} onChange={(event) => update({ price: event.target.value })} data-testid="catalog-price">
+          <MenuItem value="">Tous les prix</MenuItem>
+          <MenuItem value="free">Gratuits</MenuItem>
+          <MenuItem value="paid">Payants</MenuItem>
+        </TextField>
+        <TextField select label="Trier par" value={sort} onChange={(event) => update({ sort: event.target.value })} data-testid="catalog-sort">
+          <MenuItem value="">Les plus récents</MenuItem>
+          <MenuItem value="popular">Les plus suivis</MenuItem>
+          <MenuItem value="rating">Les mieux notés</MenuItem>
+          <MenuItem value="price">Prix croissant</MenuItem>
         </TextField>
       </Box>
 

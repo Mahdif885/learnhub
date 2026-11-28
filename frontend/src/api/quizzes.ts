@@ -1,5 +1,5 @@
 import { api } from './client';
-import type { Attempt, AttemptResult, AttemptState, QuizEditor, QuizInfo, QuizPayload, QuizResults } from '../types/quiz';
+import type { Attempt, AttemptResult, AttemptState, QuestionPayload, QuestionType, QuizEditor, QuizInfo, QuizPayload, QuizResults } from '../types/quiz';
 
 export const quizApi = {
   info: (quizId: number) => api.get<QuizInfo>(`/quizzes/${quizId}`).then((r) => r.data),
@@ -13,7 +13,24 @@ export const quizApi = {
       .then((r) => r.data),
 };
 
+/** Draft questions from the AI: the local model can take a minute or two. */
+export interface GenerateQuestionsPayload {
+  count: number;
+  types: QuestionType[];
+  avoid: string[];
+  focus: string | null;
+}
+export interface GeneratedQuestions {
+  questions: QuestionPayload[];
+  rejected: number;
+  model: string;
+}
+
 export const trainerQuizApi = {
+  draftQuestions: (moduleId: number, payload: GenerateQuestionsPayload) =>
+    api
+      .post<GeneratedQuestions>(`/trainer/modules/${moduleId}/quiz-drafts`, payload, { timeout: 5 * 60_000 })
+      .then((r) => r.data),
   get: (quizId: number) => api.get<QuizEditor>(`/trainer/quizzes/${quizId}`).then((r) => r.data),
   create: (moduleId: number, payload: QuizPayload) =>
     api.post<QuizEditor>(`/trainer/modules/${moduleId}/quizzes`, payload).then((r) => r.data),

@@ -2,7 +2,7 @@
 import re, datetime
 T={"id":2,"firstName":"Sami","lastName":"Ben Ali","bio":"Développeur front-end depuis dix ans, formateur à l'ESPRIT."}
 def summ(i,title,slug,status="PUBLISHED",cat=("Développement Web","developpement-web"),lessons=5,secs=3600,enr=12,thumb=None):
-    return {"id":i,"title":title,"slug":slug,"shortDescription":"Les bases de React : composants, props, état et hooks, avec des exercices pratiques.","level":"BEGINNER","status":status,"language":"fr","estimatedDurationMinutes":90,"category":{"id":1,"name":cat[0],"slug":cat[1]},"trainer":T,"thumbnailUrl":thumb,"moduleCount":2,"lessonCount":lessons,"totalDurationSeconds":secs,"enrollmentCount":enr,"publishedAt":"2026-10-20T10:00:00Z","updatedAt":"2026-10-28T10:00:00Z"}
+    return {"id":i,"title":title,"slug":slug,"shortDescription":"Les bases de React : composants, props, état et hooks, avec des exercices pratiques.","level":"BEGINNER","status":status,"language":"fr","estimatedDurationMinutes":90,"category":{"id":1,"name":cat[0],"slug":cat[1]},"trainer":T,"thumbnailUrl":thumb,"moduleCount":2,"lessonCount":lessons,"totalDurationSeconds":secs,"enrollmentCount":enr,"publishedAt":"2026-10-20T10:00:00Z","updatedAt":"2026-10-28T10:00:00Z","ratingAverage":4.5,"ratingCount":4}
 courses=[summ(1,"Introduction à React","introduction-a-react"),summ(2,"Spring Boot et JAX-RS","spring-boot-jax-rs",cat=("Développement Web","developpement-web"),lessons=8,secs=7200),summ(3,"Analyse de données avec Python","python-data",cat=("Data & IA","data-ia"),lessons=12,secs=12600),summ(4,"Design d'interfaces accessibles","design-accessible",cat=("Design","design"),lessons=6,secs=2700)]
 modules=[{"id":10,"title":"Les fondamentaux","description":"Composants, JSX et props","position":0,"lessons":[
  {"id":100,"title":"Qu'est-ce que React ?","type":"TEXT","position":0,"durationSeconds":300,"preview":True,"hasMedia":False},
@@ -13,7 +13,7 @@ modules=[{"id":10,"title":"Les fondamentaux","description":"Composants, JSX et p
  {"id":103,"title":"useState","type":"TEXT","position":0,"durationSeconds":900,"preview":False,"hasMedia":False},
  {"id":104,"title":"useEffect","type":"TEXT","position":1,"durationSeconds":900,"preview":False,"hasMedia":False}],"quizzes":[]}]
 def detail(enrolled=False,canEdit=False,status="PUBLISHED"):
-    return {"summary":summ(1,"Introduction à React","introduction-a-react",status=status),"description":"Une formation pratique pour construire vos premières interfaces avec React.\n\nPrérequis : bases de JavaScript.","thumbnailId":None,"modules":modules,"enrolled":enrolled,"canEdit":canEdit}
+    return {"summary":summ(1,"Introduction à React","introduction-a-react",status=status),"description":"Une formation pratique pour construire vos premières interfaces avec React.\n\nPrérequis : bases de JavaScript.","thumbnailId":None,"modules":modules,"enrolled":enrolled,"canEdit":canEdit,"progress":None,"objectives":["Créer des composants React","Gérer l'état avec useState"],"skills":["React","JavaScript"],"trainerStats":{"courses":2,"learners":24}}
 lesson={"id":103,"title":"useState","type":"TEXT","content":"useState ajoute une variable d'état locale à un composant fonctionnel.\n\nAppelez-le en haut du composant : const [count, setCount] = useState(0).","durationSeconds":900,"preview":False,"position":0,"moduleId":11,"courseId":1,"courseSlug":"introduction-a-react","media":None}
 now=datetime.datetime.now(datetime.timezone.utc)
 iso=lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -34,7 +34,7 @@ results={"quizId":5,"title":"Quiz : les fondamentaux","courseId":1,"courseTitle"
 certs=[{"code":"LH-2026-7KQ2MX9A","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","trainerName":"Sami Ben Ali","issuedAt":"2026-10-30T10:00:00Z","finalScore":91.7,"pdfUrl":"/certificates/LH-2026-7KQ2MX9A/pdf","verificationUrl":"http://localhost:3000/certificates/verify/LH-2026-7KQ2MX9A"}]
 ver={"code":"LH-2026-7KQ2MX9A","learnerName":"Amira Trabelsi","courseTitle":"Introduction à React","trainerName":"Sami Ben Ali","issuedAt":"2026-10-30T10:00:00Z","finalScore":91.7}
 T={"id":2,"firstName":"Sami","lastName":"Ben Ali","bio":None}
-def summ6(i,t,slug): return {"id":i,"title":t,"slug":slug,"shortDescription":None,"level":"BEGINNER","status":"PUBLISHED","language":"fr","estimatedDurationMinutes":90,"category":None,"trainer":T,"thumbnailUrl":None,"moduleCount":2,"lessonCount":5,"totalDurationSeconds":3600,"enrollmentCount":12,"publishedAt":"2026-10-20T10:00:00Z","updatedAt":"2026-10-28T10:00:00Z"}
+def summ6(i,t,slug): return {"id":i,"title":t,"slug":slug,"shortDescription":None,"level":"BEGINNER","status":"PUBLISHED","language":"fr","estimatedDurationMinutes":90,"category":None,"trainer":T,"thumbnailUrl":None,"moduleCount":2,"lessonCount":5,"totalDurationSeconds":3600,"enrollmentCount":12,"publishedAt":"2026-10-20T10:00:00Z","updatedAt":"2026-10-28T10:00:00Z","ratingAverage":4.5,"ratingCount":4}
 enr=lambda i,t,slug,p: {"id":i,"course":summ6(i,t,slug),"status":"ACTIVE","progressPercent":p,"enrolledAt":"2026-10-20T10:00:00Z","lastAccessedAt":None,"completedAt":None,"resumeLessonId":3}
 weeks=[{"weekStart":d,"count":c} for d,c in zip(["2026-10-05","2026-10-12","2026-10-19","2026-10-26","2026-11-02","2026-11-09","2026-11-16","2026-11-23"],[2,5,3,8,6,11,9,4])]
 notifs={"items":[{"id":3,"type":"QUIZ_SUBMITTED","title":"Quiz réussi","message":"Amira Trabelsi a obtenu 100 % à « Quiz : les fondamentaux »","data":{},"read":False,"timestamp":"2026-11-27T09:12:00Z"},{"id":2,"type":"COURSE_COMPLETED","title":"Cours terminé","message":"Youssef Gharbi a terminé « Spring Boot et JAX-RS »","data":{},"read":True,"timestamp":"2026-11-26T16:40:00Z"},{"id":1,"type":"ENROLLMENT_CREATED","title":"Nouvelle inscription","message":"Lina Mansour s'est inscrit à « Introduction à React »","data":{},"read":True,"timestamp":"2026-11-25T08:05:00Z"}],"unreadCount":1}
@@ -50,4 +50,48 @@ trainer={"totals":{"courses":3,"publishedCourses":2,"learners":24,"enrollments":
 admin={"learners":42,"trainers":5,"admins":1,"disabledUsers":1,"publishedCourses":6,"draftCourses":2,"enrollments":87,"completions":19,"certificates":17,"quizAttempts":143,"signupsPerWeek":weeks,"enrollmentsPerWeek":weeks}
 users={"content":[{"id":1,"email":"admin@learnhub.local","firstName":"Admin","lastName":"LearnHub","role":"ADMIN","enabled":True,"createdAt":"2026-10-28T10:00:00Z"},{"id":2,"email":"formateur@learnhub.local","firstName":"Sami","lastName":"Ben Ali","role":"FORMATEUR","enabled":True,"createdAt":"2026-10-28T10:00:00Z"},{"id":3,"email":"apprenant@learnhub.local","firstName":"Amira","lastName":"Trabelsi","role":"APPRENANT","enabled":False,"createdAt":"2026-10-28T10:00:00Z"}],"page":0,"size":20,"totalElements":3,"totalPages":1}
 learners=[{"learnerId":3,"name":"Amira Trabelsi","email":"apprenant@learnhub.local","enrolledAt":"2026-10-20T10:00:00Z","lastAccessedAt":"2026-11-26T10:00:00Z","status":"COMPLETED","progressPercent":100.0,"completedLessons":5,"totalLessons":5,"passedQuizzes":1,"totalQuizzes":1,"timeSpentSeconds":5400,"averageQuizScore":100.0,"certificateCode":"LH-2026-M6WJTVH5"},{"learnerId":4,"name":"Youssef Gharbi","email":"y@t.tn","enrolledAt":"2026-10-21T10:00:00Z","lastAccessedAt":"2026-11-10T10:00:00Z","status":"ACTIVE","progressPercent":33.3,"completedLessons":2,"totalLessons":5,"passedQuizzes":0,"totalQuizzes":1,"timeSpentSeconds":1500,"averageQuizScore":50.0,"certificateCode":None}]
-dash_detail={"summary":{**summ6(1,"Introduction à React","introduction-a-react"),"status":"PUBLISHED"},"description":None,"thumbnailId":None,"modules":[],"enrolled":False,"canEdit":True,"progress":None}
+dash_detail={"summary":{**summ6(1,"Introduction à React","introduction-a-react"),"status":"PUBLISHED"},"description":None,"thumbnailId":None,"modules":[],"enrolled":False,"canEdit":True,"progress":None}# Payments: a paid course, the simulated checkout, Premium and purchase history
+for i, c in enumerate(courses): c["priceCents"] = 1900 if i % 2 else None
+trainer["totals"].update(sales=12, revenueCents=22800)
+admin.update(revenueCents=41580, premiumSubscribers=3)
+pay_config={"provider":"simulated","currency":"eur","premiumMonthlyCents":990}
+purchase={"id":7,"type":"COURSE","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","amountCents":1900,"currency":"eur","provider":"simulated","status":"PENDING","createdAt":"2026-11-27T10:00:00Z","paidAt":None}
+paid={**purchase,"status":"PAID","paidAt":"2026-11-27T10:01:00Z"}
+purchases=[paid,{**paid,"id":8,"type":"PREMIUM","courseId":None,"courseTitle":None,"courseSlug":None,"amountCents":990}]
+subscription={"active":True,"cancelAtPeriodEnd":False,"currentPeriodEnd":"2026-12-27T10:00:00Z","monthlyCents":990,"currency":"eur","provider":"simulated"}
+_detail=detail
+def detail(enrolled=False,canEdit=False,status="PUBLISHED"):
+    d=_detail(enrolled,canEdit,status)
+    d["summary"]["priceCents"]=1900
+    d["offer"]={"paid":True,"priceCents":1900,"purchased":enrolled,"premium":False,"canLearn":enrolled or canEdit}
+    return d
+# Lesson Q&A and the trainer's inbox
+_tr={"name":"Sami Ben Ali","badge":"TRAINER"}
+qa_list={"canAsk":True,"canModerate":False,"items":[
+ {"id":31,"lessonId":103,"title":"Pourquoi mon composant ne se met pas à jour ?","body":"J'appelle `setCount(count + 1)` deux fois de suite mais le compteur n'augmente que de 1.","author":{"name":"Amira T.","badge":None},"createdAt":"2026-11-27T09:00:00Z","votes":3,"voted":False,"mine":True,"canDelete":True,"canAccept":True,"resolved":True,"answeredByTrainer":True,
+  "answers":[{"id":41,"body":"Les mises à jour sont regroupées : utilisez la forme fonction `setCount(c => c + 1)`.","author":_tr,"createdAt":"2026-11-27T09:20:00Z","accepted":True,"mine":False,"canDelete":False},
+             {"id":42,"body":"Merci, ça marche !","author":{"name":"Youssef G.","badge":None},"createdAt":"2026-11-27T09:40:00Z","accepted":False,"mine":False,"canDelete":False}]},
+ {"id":32,"lessonId":103,"title":"Peut-on utiliser useState dans une boucle ?","body":"Je veux un état par élément de ma liste.","author":{"name":"Youssef G.","badge":None},"createdAt":"2026-11-26T15:00:00Z","votes":1,"voted":True,"mine":False,"canDelete":False,"canAccept":False,"resolved":False,"answeredByTrainer":False,"answers":[]}]}
+qa_inbox=[{"questionId":32,"title":"Peut-on utiliser useState dans une boucle ?","body":"Je veux un état par élément de ma liste.","authorName":"Youssef G.","createdAt":"2026-11-26T15:00:00Z","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","lessonId":103,"lessonTitle":"useState","answerCount":0,"answered":False}]
+# AI quiz drafts
+tutor_status={"enabled":True,"provider":"ollama","model":"qwen2.5:3b","maxQuestionLength":2000}
+quiz_drafts={"model":"qwen2.5:3b","rejected":1,"questions":[
+ {"id":None,"text":"Que renvoie useState ?","type":"SINGLE_CHOICE","points":1,"explanation":"useState renvoie la valeur courante et une fonction pour la modifier.","choices":[
+   {"id":None,"text":"Un tableau [valeur, fonction de mise à jour]","correct":True},{"id":None,"text":"Un objet avec get et set","correct":False},
+   {"id":None,"text":"Une promesse","correct":False},{"id":None,"text":"La valeur seule","correct":False}]},
+ {"id":None,"text":"Appeler un hook dans une condition est autorisé.","type":"TRUE_FALSE","points":1,"explanation":"Les hooks doivent être appelés dans le même ordre à chaque rendu.","choices":[
+   {"id":None,"text":"Vrai","correct":False},{"id":None,"text":"Faux","correct":True}]}]}
+# Trainer page, announcements, review moderation
+trainer_profile={"id":2,"firstName":"Sami","lastName":"Ben Ali","bio":"Développeur front-end depuis dix ans, formateur à l'ESPRIT.\nJ'aime les interfaces accessibles et le code lisible.","memberSince":"2026-09-01T00:00:00Z",
+ "courseCount":3,"learners":42,"ratingAverage":4.6,"ratingCount":18,"skills":["React","JavaScript","Accessibilité","Hooks","Tests"],
+ "courses":courses[:3],"reviews":[{"review":{"id":1,"authorName":"Amira T.","rating":5,"comment":"Très clair, exemples concrets.","createdAt":"2026-11-20T10:00:00Z","updatedAt":"2026-11-20T10:00:00Z","mine":False},"courseTitle":"Introduction à React","courseSlug":"introduction-a-react"},
+  {"review":{"id":2,"authorName":"Youssef G.","rating":4,"comment":"Le module sur les hooks m'a débloqué.","createdAt":"2026-11-18T10:00:00Z","updatedAt":"2026-11-18T10:00:00Z","mine":False},"courseTitle":"Introduction à React","courseSlug":"introduction-a-react"}]}
+announcements={"canPost":False,"items":[{"id":1,"title":"Session en direct jeudi à 18 h","body":"Je réponds à vos questions sur **useEffect**. Lien envoyé par e-mail.","authorName":"Sami Ben Ali","createdAt":"2026-11-26T09:00:00Z","recipients":None,"emailed":True}]}
+announcements_editor={**announcements,"canPost":True,"items":[{**announcements["items"][0],"recipients":18}]}
+admin_reviews={"content":[{"id":1,"rating":1,"comment":"Nul, achetez plutôt mon cours sur www.exemple.tn !!!","authorName":"Karim Spam","authorEmail":"spam@test.tn","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","updatedAt":"2026-11-27T08:00:00Z"},
+ {"id":2,"rating":5,"comment":"Très clair.","authorName":"Amira Trabelsi","authorEmail":"apprenant@learnhub.local","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","updatedAt":"2026-11-20T10:00:00Z"}],"page":0,"size":20,"totalElements":2,"totalPages":1}
+
+# Lesson notes and similar courses
+note={"lessonId":103,"lessonTitle":"useState","content":"[2:15] setCount avec une fonction\nÀ revoir : le regroupement des mises à jour.","updatedAt":"2026-11-27T09:00:00Z"}
+notes=[note]
+related=courses[1:4]

@@ -16,6 +16,8 @@ import com.learnhub.repository.CategoryRepository;
 import com.learnhub.repository.CertificateRepository;
 import com.learnhub.repository.CourseRepository;
 import com.learnhub.repository.EnrollmentRepository;
+import com.learnhub.repository.PremiumSubscriptionRepository;
+import com.learnhub.repository.PurchaseRepository;
 import com.learnhub.repository.QuizAttemptRepository;
 import com.learnhub.repository.UserRepository;
 import com.learnhub.security.AppUserPrincipal;
@@ -40,15 +42,20 @@ public class AdminService {
     private final CertificateRepository certificates;
     private final QuizAttemptRepository quizAttempts;
     private final CategoryRepository categories;
+    private final PurchaseRepository purchases;
+    private final PremiumSubscriptionRepository subscriptions;
 
     public AdminService(UserRepository users, CourseRepository courses, EnrollmentRepository enrollments,
-                        CertificateRepository certificates, QuizAttemptRepository quizAttempts, CategoryRepository categories) {
+                        CertificateRepository certificates, QuizAttemptRepository quizAttempts, CategoryRepository categories,
+                        PurchaseRepository purchases, PremiumSubscriptionRepository subscriptions) {
         this.users = users;
         this.courses = courses;
         this.enrollments = enrollments;
         this.certificates = certificates;
         this.quizAttempts = quizAttempts;
         this.categories = categories;
+        this.purchases = purchases;
+        this.subscriptions = subscriptions;
     }
 
     @Transactional(readOnly = true)
@@ -66,7 +73,9 @@ public class AdminService {
                 certificates.count(),
                 quizAttempts.count(),
                 DashboardService.perWeek(users.findByCreatedAtAfter(since).stream().map(User::getCreatedAt), DashboardService.WEEKS),
-                DashboardService.perWeek(enrollments.findByCreatedAtAfter(since).stream().map(Enrollment::getCreatedAt), DashboardService.WEEKS));
+                DashboardService.perWeek(enrollments.findByCreatedAtAfter(since).stream().map(Enrollment::getCreatedAt), DashboardService.WEEKS),
+                purchases.totalRevenue(),
+                subscriptions.countActive(java.time.Instant.now()));
     }
 
     /** Accounts, newest first, filtered by name or email and by role. */

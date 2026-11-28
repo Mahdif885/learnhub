@@ -56,6 +56,12 @@ api.interceptors.response.use(
   },
 );
 
+/** The machine-readable reason of an API failure (the {@code error} field), e.g. EMAIL_NOT_VERIFIED. */
+export function apiErrorCode(error: unknown): string | null {
+  if (!axios.isAxiosError(error)) return null;
+  return (error.response?.data as Partial<ApiError> | undefined)?.error ?? null;
+}
+
 /** Extracts a readable message (and field errors) from any API failure. */
 export function parseApiError(error: unknown): { message: string; fieldErrors: Record<string, string> } {
   if (axios.isAxiosError(error)) {

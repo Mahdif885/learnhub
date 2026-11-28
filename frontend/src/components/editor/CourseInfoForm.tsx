@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { parseApiError } from '../../api/client';
 import { catalogApi } from '../../api/courses';
 import { LANGUAGE_LABELS, LEVEL_LABELS } from '../../lib/format';
+import { usePaymentConfig } from '../../lib/usePaymentConfig';
 import type { CourseDetail, CourseLevel, CoursePayload, MediaFile } from '../../types/course';
 import { CourseCover } from '../course/CourseCover';
 import { FileUploadField } from './FileUploadField';
@@ -21,8 +22,28 @@ const schema = z.object({
   estimatedDurationMinutes: z
     .string()
     .refine((v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= 10000), 'Entre 1 et 10 000 minutes'),
+  price: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^\d+([.,]\d{1,2})?$/.test(v), 'Un montant, par exemple 19,90')
+    .refine((v) => {
+      const n = toCents(v);
+      return n === 0 || (n >= 50 && n <= 100000);
+    }, '0 pour un cours gratuit, sinon entre 0,50 et 1 000'),
+  objectives: z
+    .string()
+    .refine((v) => lines(v).length <= 8, '8 objectifs au maximum')
+    .refine((v) => lines(v).every((l) => l.length <= 200), '200 caractères au maximum par objectif'),
+  skills: z
+    .string()
+    .refine((v) => skillList(v).length <= 12, '12 compétences au maximum')
+    .refine((v) => skillList(v).every((s) => s.length <= 40), '40 caractères au maximum par compétence'),
 });
 type FormValues = z.infer<typeof schema>;
+
+const toCents = (text: string) => (text.trim() === '' ? 0 : Math.round(Number(text.trim().replace(',', '.')) * 100));
+const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
+const skillList = (text: string) => text.split(',').map((s) => s.trim()).filter(Boolean);
 
 function toValues(course: CourseDetail): FormValues {
   const s = course.summary;
@@ -34,6 +55,9 @@ function toValues(course: CourseDetail): FormValues {
     language: s.language,
     categoryId: s.category ? String(s.category.id) : '',
     estimatedDurationMinutes: s.estimatedDurationMinutes ? String(s.estimatedDurationMinutes) : '',
+    price: s.priceCents ? (s.priceCents / 100).toFixed(2).replace('.', ',') : '',
+    objectives: course.objectives.join('\n'),
+    skills: course.skills.join(', '),
   };
 }
 
@@ -53,6 +77,7 @@ export function CourseInfoForm({
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  const config = usePaymentConfig();
   const {
     register,
     control,
@@ -75,6 +100,9 @@ export function CourseInfoForm({
         categoryId: values.categoryId ? Number(values.categoryId) : null,
         estimatedDurationMinutes: values.estimatedDurationMinutes ? Number(values.estimatedDurationMinutes) : null,
         thumbnailId: thumbnail.id,
+        priceCents: toCents(values.price),
+        objectives: lines(values.objectives),
+        skills: skillList(values.skills),
       });
       reset(values);
       setMessage({ type: 'success', text: 'Modifications enregistrées.' });
@@ -107,7 +135,23 @@ export function CourseInfoForm({
             multiline
             minRows={6}
             {...register('description')}
-            helperText="Objectifs, prérequis, public visé. Affichée sur la page du cours."
+            helperText="Prérequis, public visé, déroulé. Affichée sur la page du cours ; la mise en forme Markdown est acceptée."
+          />
+          <TextField
+            label="Ce que les apprenants vont apprendre"
+            multiline
+            minRows={4}
+            {...register('objectives')}
+            error={Boolean(errors.objectives)}
+            helperText={errors.objectives?.message ?? 'Un objectif par ligne, 8 au maximum. Ex. : Écrire une requête SQL avec jointure'}
+            slotProps={{ htmlInput: { 'data-testid': 'course-objectives-input' } }}
+          />
+          <TextField
+            label="Compétences acquises"
+            {...register('skills')}
+            error={Boolean(errors.skills)}
+            helperText={errors.skills?.message ?? 'Séparées par des virgules, 12 au maximum. Ex. : SQL, PostgreSQL, Jointures'}
+            slotProps={{ htmlInput: { 'data-testid': 'course-skills-input' } }}
           />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
             <Controller
@@ -157,11 +201,18 @@ export function CourseInfoForm({
               helperText={errors.estimatedDurationMinutes?.message ?? 'Si les leçons n’ont pas de durée'}
               slotProps={{ htmlInput: { inputMode: 'numeric' } }}
             />
+            <TextField
+              label={`Prix${config.data ? ` (${config.data.currency.toUpperCase()})` : ''}`}
+              {...register('price')}
+              error={Boolean(errors.price)}
+              helperText={errors.price?.message ?? 'Vide ou 0 : cours gratuit. Un cours payant est aussi inclus dans Premium.'}
+              slotProps={{ htmlInput: { inputMode: 'decimal', 'data-testid': 'course-price-input' } }}
+            />
           </Box>
         </Stack>
 
         <Stack spacing={2}>
-          <CourseCover id={course.summary.id} title={course.summary.title} thumbnailUrl={thumbnail.url} height={180} radius={12} />
+          <CourseCover id={course.summary.id} title={course.summary.title} thumbnailUrl={thumbnail.url} category={course.summary.category?.slug} height={180} radius={12} />
           <FileUploadField
             label="Image de couverture"
             hint="PNG, JPEG ou WebP, idéalement 1200 × 675."

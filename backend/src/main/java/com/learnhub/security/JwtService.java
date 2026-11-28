@@ -16,7 +16,8 @@ import java.util.Optional;
 
 /**
  * Issues and validates stateless JWT access tokens (HMAC-SHA256).
- * Subject = user email, extra claims = user id and role.
+ * Subject = user email, extra claims = user id, role and a fingerprint of the password hash: changing the
+ * password makes every token issued before it invalid (other sessions are signed out).
  */
 @Service
 public class JwtService {
@@ -36,6 +37,7 @@ public class JwtService {
                 .subject(user.email())
                 .claim("uid", user.id())
                 .claim("role", user.role().name())
+                .claim("pwd", passwordFingerprint(user.passwordHash()))
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .signWith(key)
@@ -50,6 +52,31 @@ public class JwtService {
             return Optional.ofNullable(claims.getSubject());
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
+        }
+    }
+
+    /** The claims of a valid, unexpired token; empty otherwise. */
+    public Optional<Claims> claims(String token) {
+        try {
+            return Optional.of(Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload());
+        } catch (JwtException | IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** True when the user's password changed after the token was issued. */
+    public boolean isStale(Claims claims, AppUserPrincipal user) {
+        String fingerprint = claims.get("pwd", String.class);
+        return fingerprint != null && !fingerprint.equals(passwordFingerprint(user.passwordHash()));
+    }
+
+    static String passwordFingerprint(String passwordHash) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(String.valueOf(passwordHash).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest, 0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 

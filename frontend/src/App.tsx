@@ -1,4 +1,11 @@
 import { Route, Routes } from 'react-router-dom';
+import { QuestionsInboxPage } from './pages/QuestionsInboxPage';
+import { TrainerProfilePage } from './pages/TrainerProfilePage';
+import { ForgotPasswordPage } from './pages/account/ForgotPasswordPage';
+import { ProfilePage } from './pages/account/ProfilePage';
+import { ResetPasswordPage } from './pages/account/ResetPasswordPage';
+import { VerifyEmailPage } from './pages/account/VerifyEmailPage';
+import { CheckEmailPage } from './pages/account/CheckEmailPage';
 import { RedirectIfAuthenticated, RequireAuth } from './auth/RequireAuth';
 import { AppLayout } from './layouts/AppLayout';
 import { AuthLayout } from './layouts/AuthLayout';
@@ -17,6 +24,11 @@ import { QuizPage } from './pages/QuizPage';
 import { QuizResultsPage } from './pages/QuizResultsPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { StudioPage } from './pages/StudioPage';
+import { PaymentCancelPage } from './pages/payment/PaymentCancelPage';
+import { PaymentReturnPage } from './pages/payment/PaymentReturnPage';
+import { PremiumPage } from './pages/payment/PremiumPage';
+import { PurchasesPage } from './pages/payment/PurchasesPage';
+import { SimulatedCheckoutPage } from './pages/payment/SimulatedCheckoutPage';
 import { VerifyCertificatePage } from './pages/VerifyCertificatePage';
 
 /**
@@ -33,7 +45,13 @@ export default function App() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
+      </Route>
+      <Route element={<AuthLayout />}>
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/check-email" element={<CheckEmailPage />} />
       </Route>
 
       <Route element={<RequireAuth />}>
@@ -41,9 +59,16 @@ export default function App() {
           <Route index element={<DashboardPage />} />
           <Route path="catalog" element={<CatalogPage />} />
           <Route path="catalog/:slug" element={<CourseDetailPage />} />
+          <Route path="trainers/:id" element={<TrainerProfilePage />} />
           <Route path="learn/:slug/:lessonId" element={<LessonPage />} />
           <Route path="learn/:slug/quiz/:quizId" element={<QuizPage />} />
           <Route path="forbidden" element={<ForbiddenPage />} />
+          <Route path="premium" element={<PremiumPage />} />
+          <Route path="purchases" element={<PurchasesPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="checkout/simulated/:purchaseId" element={<SimulatedCheckoutPage />} />
+          <Route path="payment/return" element={<PaymentReturnPage />} />
+          <Route path="payment/cancel" element={<PaymentCancelPage />} />
 
           <Route element={<RequireAuth roles={['APPRENANT']} />}>
             <Route path="my-courses" element={<MyCoursesPage />} />
@@ -54,6 +79,7 @@ export default function App() {
             <Route path="studio/courses/:id" element={<CourseEditorPage />} />
             <Route path="studio/quizzes/:quizId" element={<QuizEditorPage />} />
             <Route path="studio/quizzes/:quizId/results" element={<QuizResultsPage />} />
+            <Route path="studio/questions" element={<QuestionsInboxPage />} />
           </Route>
           <Route element={<RequireAuth roles={['ADMIN']} />}>
             <Route path="admin" element={<AdminPage />} />

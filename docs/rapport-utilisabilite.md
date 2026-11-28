@@ -114,6 +114,8 @@ Ce qu'ils montrent :
 
 ## 4. Protocole de test utilisateur
 
+Tout le matériel est prêt dans [`docs/tests-utilisateurs`](tests-utilisateurs/README.md) : le kit à imprimer (consentement, cartes des tâches, grilles d'observation, questionnaire SUS) et les fichiers vidéo et PDF de la tâche F2.
+
 ### Objectifs
 
 - vérifier qu'un apprenant trouve un cours, le suit jusqu'au certificat et le fait vérifier, **sans aide** ;
@@ -155,9 +157,9 @@ Avant chaque séance : base réinitialisée (`docker compose down -v` puis `dock
 | # | Tâche lue au participant | Réussite si |
 |---|---|---|
 | F1 | Créez un cours « Initiation à Git » avec un module « Les bases ». | cours et module créés |
-| F2 | Ajoutez une leçon vidéo et une leçon PDF (fichiers fournis). | deux leçons avec leur fichier |
+| F2 | Ajoutez une leçon vidéo et une leçon PDF avec les fichiers fournis (`lecon-git-init.mp4`, `commandes-git.pdf`). | deux leçons avec leur fichier |
 | F3 | Mettez la leçon PDF avant la vidéo. | ordre changé |
-| F4 | Ajoutez un quiz de deux questions, dont une à plusieurs bonnes réponses, avec un seuil de réussite de 70 %. | quiz enregistré, sans erreur restante |
+| F4 | Ajoutez le quiz décrit sur la carte des tâches (deux questions, dont une à plusieurs bonnes réponses), avec un seuil de réussite de 70 %. | quiz enregistré, sans erreur restante |
 | F5 | Publiez le cours. | statut « Publié » |
 | F6 | (après qu'un apprenant a suivi le cours) Dites-moi qui n'a pas terminé et quelle question du quiz a été la plus ratée. | répond juste, avec l'onglet Apprenants et les résultats du quiz |
 

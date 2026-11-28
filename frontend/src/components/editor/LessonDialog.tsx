@@ -21,6 +21,7 @@ import {
 } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { RichText } from '../content/RichText';
 import { parseApiError } from '../../api/client';
 import { trainerApi } from '../../api/courses';
 import { formatDuration } from '../../lib/format';
@@ -84,6 +85,7 @@ function LessonForm({
   const [type, setType] = useState<LessonType>(initial?.type ?? 'VIDEO');
   const [title, setTitle] = useState(initial?.title ?? '');
   const [content, setContent] = useState(initial?.content ?? '');
+  const [showPreview, setShowPreview] = useState(false);
   const [media, setMedia] = useState<MediaFile | null>(initial?.media ?? null);
   const [videoSeconds, setVideoSeconds] = useState<number | null>(
     initial?.type === 'VIDEO' ? (initial.durationSeconds ?? null) : null,
@@ -220,16 +222,42 @@ function LessonForm({
             </Box>
           )}
 
-          <TextField
-            label={type === 'TEXT' ? 'Contenu' : 'Notes pour les apprenants (facultatif)'}
-            multiline
-            minRows={type === 'TEXT' ? 8 : 3}
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            error={Boolean(show(errors.content))}
-            helperText={show(errors.content) ?? (type === 'TEXT' ? 'Laissez une ligne vide entre deux paragraphes.' : undefined)}
-            slotProps={{ htmlInput: { 'data-testid': 'lesson-content' } }}
-          />
+          <Box>
+            <ToggleButtonGroup
+              size="small"
+              exclusive
+              value={showPreview ? 'preview' : 'write'}
+              onChange={(_, value: string | null) => value && setShowPreview(value === 'preview')}
+              aria-label="Mode d'édition du contenu"
+              sx={{ mb: 1 }}
+            >
+              <ToggleButton value="write">Écrire</ToggleButton>
+              <ToggleButton value="preview" disabled={!content.trim()} data-testid="lesson-preview">
+                Aperçu
+              </ToggleButton>
+            </ToggleButtonGroup>
+            {showPreview ? (
+              <Box sx={{ border: 1, borderColor: 'divider', borderRadius: '8px', p: 2, maxHeight: 420, overflowY: 'auto' }}>
+                <RichText text={content} />
+              </Box>
+            ) : (
+              <TextField
+                label={type === 'TEXT' ? 'Contenu' : 'Notes pour les apprenants (facultatif)'}
+                multiline
+                minRows={type === 'TEXT' ? 8 : 3}
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+                error={Boolean(show(errors.content))}
+                helperText={
+                  show(errors.content) ??
+                  (type === 'VIDEO'
+                    ? 'Un résumé de la vidéo ici permet aussi au tuteur IA d’en parler.'
+                    : 'Mise en forme Markdown : ## Titre, **gras**, - liste, `code`, et ``` pour un bloc de code.')
+                }
+                slotProps={{ htmlInput: { 'data-testid': 'lesson-content' } }}
+              />
+            )}
+          </Box>
 
           {type !== 'VIDEO' && (
             <TextField

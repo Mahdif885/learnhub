@@ -48,4 +48,9 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
             + "where a.user.id = :userId and a.quiz.module.course.id = :courseId and a.percentage is not null "
             + "group by a.quiz.id")
     List<Object[]> bestPercentages(@Param("userId") Long userId, @Param("courseId") Long courseId);
+
+    /** Attempts still marked as running for a user in one course (deadlines are checked by the caller). */
+    @Query("select a from QuizAttempt a where a.user.id = :userId and a.quiz.module.course.id = :courseId and a.status = :status")
+    List<QuizAttempt> findByUserAndCourseAndStatus(@Param("userId") Long userId, @Param("courseId") Long courseId,
+                                                   @Param("status") AttemptStatus status);
 }

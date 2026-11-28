@@ -1,5 +1,6 @@
 package com.learnhub.security;
 
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,15 +41,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String token = extractToken(request);
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            jwtService.validateAndGetSubject(token).ifPresent(email -> authenticate(email, request));
+            jwtService.claims(token).ifPresent(claims -> authenticate(claims, request));
         }
         chain.doFilter(request, response);
     }
 
-    private void authenticate(String email, HttpServletRequest request) {
+    private void authenticate(Claims claims, HttpServletRequest request) {
+        if (claims.getSubject() == null) {
+            return;
+        }
         try {
-            AppUserPrincipal principal = userDetailsService.loadUserByUsername(email);
-            if (!principal.isEnabled()) {
+            AppUserPrincipal principal = userDetailsService.loadUserByUsername(claims.getSubject());
+            // Disabled account, or token issued before the last password change
+            if (!principal.isEnabled() || jwtService.isStale(claims, principal)) {
                 return;
             }
             var authentication = new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());

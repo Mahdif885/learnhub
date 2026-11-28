@@ -18,12 +18,15 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 /**
  * Public catalog and enrollment.
  *
  * <pre>
  * GET  /api/courses?q=&amp;category=&amp;level=&amp;page=0&amp;size=12  -> PageDto&lt;CourseSummaryDto&gt;  (public)
  * GET  /api/courses/{slug}                                -> CourseDetailDto            (public; drafts for editors)
+ * GET  /api/courses/{slug}/related                        -> up to 3 similar published courses (public)
  * POST /api/courses/{id}/enroll                           -> 201 EnrollmentDto, 200 if already enrolled (learners)
  * </pre>
  * Course editing lives under /api/trainer (see {@link TrainerCourseResource}).
@@ -47,15 +50,23 @@ public class CourseResource {
     public PageDto<CourseSummaryDto> search(@QueryParam("q") String query,
                                             @QueryParam("category") String category,
                                             @QueryParam("level") String level,
+                                            @QueryParam("price") String price,
+                                            @QueryParam("sort") String sort,
                                             @QueryParam("page") @DefaultValue("0") int page,
                                             @QueryParam("size") @DefaultValue("12") int size) {
-        return catalog.search(query, category, level, page, size);
+        return catalog.search(query, category, level, price, sort, page, size);
     }
 
     @GET
     @Path("/{slug}")
     public CourseDetailDto bySlug(@PathParam("slug") String slug) {
         return catalog.bySlug(slug, currentUser.optional().orElse(null));
+    }
+
+    @GET
+    @Path("/{slug}/related")
+    public List<CourseSummaryDto> related(@PathParam("slug") String slug) {
+        return catalog.related(slug, 3);
     }
 
     @POST

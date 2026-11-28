@@ -23,6 +23,7 @@ import com.learnhub.repository.LessonProgressRepository;
 import com.learnhub.repository.LessonRepository;
 import com.learnhub.repository.MediaFileRepository;
 import com.learnhub.repository.QuizAttemptRepository;
+import com.learnhub.repository.TutorMessageRepository;
 import com.learnhub.repository.UserRepository;
 import com.learnhub.security.AppUserPrincipal;
 import org.springframework.stereotype.Service;
@@ -54,13 +55,15 @@ public class CourseAuthoringService {
     private final EnrollmentRepository enrollments;
     private final LessonProgressRepository lessonProgress;
     private final QuizAttemptRepository quizAttempts;
+    private final TutorMessageRepository tutorMessages;
     private final CourseAccess access;
     private final CourseMapper mapper;
 
     public CourseAuthoringService(CourseRepository courses, CourseModuleRepository modules, LessonRepository lessons,
                                   CategoryRepository categories, MediaFileRepository mediaFiles, UserRepository users,
                                   EnrollmentRepository enrollments, LessonProgressRepository lessonProgress,
-                                  QuizAttemptRepository quizAttempts, CourseAccess access, CourseMapper mapper) {
+                                  QuizAttemptRepository quizAttempts, TutorMessageRepository tutorMessages,
+                                  CourseAccess access, CourseMapper mapper) {
         this.courses = courses;
         this.modules = modules;
         this.lessons = lessons;
@@ -70,6 +73,7 @@ public class CourseAuthoringService {
         this.enrollments = enrollments;
         this.lessonProgress = lessonProgress;
         this.quizAttempts = quizAttempts;
+        this.tutorMessages = tutorMessages;
         this.access = access;
         this.mapper = mapper;
     }
@@ -135,6 +139,7 @@ public class CourseAuthoringService {
         if (enrollments.existsByCourseId(courseId) || quizAttempts.existsForCourse(courseId)) {
             throw ApiException.conflict("Des apprenants suivent ce cours : dépubliez-le plutôt que de le supprimer");
         }
+        tutorMessages.deleteByCourseId(courseId); // the trainer's own test conversations
         courses.delete(course);
     }
 
@@ -222,6 +227,18 @@ public class CourseAuthoringService {
         course.setLevel(request.level());
         course.setLanguage(request.language() == null || request.language().isBlank() ? "fr" : request.language());
         course.setEstimatedDurationMinutes(request.estimatedDurationMinutes());
+        if (request.objectives() != null) {
+            course.setObjectives(CourseTexts.joinLines(request.objectives()));
+        }
+        if (request.skills() != null) {
+            course.setSkills(CourseTexts.joinSkills(request.skills()));
+        }
+        if (request.priceCents() != null) {
+            if (request.priceCents() > 0 && request.priceCents() < 50) {
+                throw ApiException.badRequest("Un cours payant coûte au moins 0,50 (minimum des paiements par carte)");
+            }
+            course.setPriceCents(request.priceCents() == 0 ? null : request.priceCents());
+        }
         course.setCategory(request.categoryId() == null ? null
                 : categories.findById(request.categoryId()).orElseThrow(() -> ApiException.badRequest("Catégorie inconnue")));
         if (request.thumbnailId() == null) {

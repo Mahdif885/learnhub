@@ -28,5 +28,8 @@ public record CourseSummaryDto(
         int totalDurationSeconds,
         long enrollmentCount,
         Instant publishedAt,
-        Instant updatedAt
+        Instant updatedAt,
+        Double ratingAverage,
+        long ratingCount,
+        Integer priceCents
 ) {}

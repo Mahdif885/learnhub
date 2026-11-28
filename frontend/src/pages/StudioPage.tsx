@@ -88,7 +88,7 @@ export function StudioPage() {
                 '&:hover': { bgcolor: 'action.hover' },
               }}
             >
-              <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} height="100%" />
+              <CourseCover id={course.id} title={course.title} thumbnailUrl={course.thumbnailUrl} category={course.category?.slug} height="100%" />
               <Box sx={{ p: 2, minWidth: 0 }}>
                 <Typography variant="h5" component="h2" noWrap>
                   {course.title}

@@ -1,5 +1,7 @@
 import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
+import DiamondOutlined from '@mui/icons-material/DiamondOutlined';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import ExploreOutlined from '@mui/icons-material/ExploreOutlined';
 import WorkspacePremiumOutlined from '@mui/icons-material/WorkspacePremiumOutlined';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
@@ -7,12 +9,14 @@ import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import MenuBookOutlined from '@mui/icons-material/MenuBookOutlined';
 import VideoLibraryOutlined from '@mui/icons-material/VideoLibraryOutlined';
+import QuestionAnswerOutlined from '@mui/icons-material/QuestionAnswerOutlined';
 import {
   AppBar,
   Avatar,
   Box,
   Divider,
   Drawer,
+  Button,
   IconButton,
   List,
   ListItemButton,
@@ -26,7 +30,8 @@ import {
   useColorScheme,
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link as RouterLink, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { VerifyEmailBanner } from '../components/VerifyEmailBanner';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
 import { NotificationBell } from '../components/dashboard/NotificationBell';
@@ -47,7 +52,10 @@ const NAV: NavItem[] = [
   { to: '/catalog', label: 'Catalogue', icon: <ExploreOutlined /> },
   { to: '/my-courses', label: 'Mes cours', icon: <MenuBookOutlined />, roles: ['APPRENANT'] },
   { to: '/certificates', label: 'Mes certificats', icon: <WorkspacePremiumOutlined />, roles: ['APPRENANT'] },
+  { to: '/premium', label: 'Premium', icon: <DiamondOutlined />, roles: ['APPRENANT'] },
+  { to: '/purchases', label: 'Mes achats', icon: <ReceiptLongOutlined />, roles: ['APPRENANT'] },
   { to: '/studio', label: 'Mes formations', icon: <VideoLibraryOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
+  { to: '/studio/questions', label: 'Questions', icon: <QuestionAnswerOutlined />, roles: ['FORMATEUR', 'ADMIN'] },
   { to: '/admin', label: 'Administration', icon: <AdminPanelSettingsOutlined />, roles: ['ADMIN'] },
 ];
 
@@ -58,9 +66,15 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
-  if (!user) return null;
-  const items = NAV.filter((item) => !item.roles || item.roles.includes(user.role));
+  // Visitors can browse the catalog and course pages: a reduced menu and sign-in buttons
+  const items = user
+    ? NAV.filter((item) => !item.roles || item.roles.includes(user.role))
+    : [{ to: '/', label: 'Accueil', icon: <HomeOutlined /> }, NAV[1]!, { to: '/premium', label: 'Premium', icon: <DiamondOutlined /> }];
   const effectiveMode = mode === 'system' ? systemMode : mode;
+  // The most specific item wins: /studio/questions highlights "Questions", not "Mes formations"
+  const activeTo = items
+    .filter((item) => (item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to)))
+    .sort((a, b) => b.to.length - a.to.length)[0]?.to;
 
   const navigation = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
@@ -69,7 +83,7 @@ export function AppLayout() {
       </Toolbar>
       <List component="nav" aria-label="Navigation principale" sx={{ px: 1.5, py: 1 }}>
         {items.map((item) => {
-          const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+          const active = item.to === activeTo;
           return (
             <ListItemButton
               key={item.to}
@@ -138,8 +152,8 @@ export function AppLayout() {
             <MenuIcon />
           </IconButton>
           <Box sx={{ flex: 1 }} />
-          <RealtimeStatus />
-          <NotificationBell />
+          {user && <RealtimeStatus />}
+          {user && <NotificationBell />}
           <Tooltip title={effectiveMode === 'dark' ? 'Thème clair' : 'Thème sombre'}>
             <IconButton
               aria-label="Changer de thème"
@@ -148,40 +162,56 @@ export function AppLayout() {
               {effectiveMode === 'dark' ? <LightModeOutlined /> : <DarkModeOutlined />}
             </IconButton>
           </Tooltip>
-          <IconButton
-            data-testid="user-menu"
-            aria-label="Mon compte"
-            aria-haspopup="menu"
-            onClick={(event) => setMenuAnchor(event.currentTarget)}
-          >
-            <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: '0.9rem' }}>
-              {user.firstName[0]}
-              {user.lastName[0]}
-            </Avatar>
-          </IconButton>
-          <Menu
-            anchorEl={menuAnchor}
-            open={Boolean(menuAnchor)}
-            onClose={() => setMenuAnchor(null)}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-            transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-          >
-            <Box sx={{ px: 2, py: 1 }}>
-              <Typography sx={{ fontWeight: 600 }}>
-                {user.firstName} {user.lastName}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {user.email}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {ROLE_LABELS[user.role]}
-              </Typography>
-            </Box>
-            <Divider />
-            <MenuItem data-testid="logout" onClick={logout}>
-              Se déconnecter
-            </MenuItem>
-          </Menu>
+          {user ? (
+            <>
+            <IconButton
+              data-testid="user-menu"
+              aria-label="Mon compte"
+              aria-haspopup="menu"
+              onClick={(event) => setMenuAnchor(event.currentTarget)}
+            >
+              <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: '0.9rem' }}>
+                {user.firstName[0]}
+                {user.lastName[0]}
+              </Avatar>
+            </IconButton>
+            <Menu
+              anchorEl={menuAnchor}
+              open={Boolean(menuAnchor)}
+              onClose={() => setMenuAnchor(null)}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+            >
+              <Box sx={{ px: 2, py: 1 }}>
+                <Typography sx={{ fontWeight: 600 }}>
+                  {user.firstName} {user.lastName}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {user.email}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {ROLE_LABELS[user.role]}
+                </Typography>
+              </Box>
+              <Divider />
+              <MenuItem component={RouterLink} to="/profile" onClick={() => setMenuAnchor(null)} data-testid="profile-link">
+                Mon profil
+              </MenuItem>
+              <MenuItem data-testid="logout" onClick={logout}>
+                Se déconnecter
+              </MenuItem>
+            </Menu>
+            </>
+          ) : (
+            <>
+              <Button component={RouterLink} to="/login" state={{ from: location.pathname }} data-testid="guest-login">
+                Se connecter
+              </Button>
+              <Button component={RouterLink} to="/register" variant="contained" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+                Créer un compte
+              </Button>
+            </>
+          )}
         </Toolbar>
       </AppBar>
 
@@ -208,6 +238,7 @@ export function AppLayout() {
 
       <Box component="main" id="main-content" tabIndex={-1} sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 4 }, py: 3, '&:focus': { outline: 'none' } }}>
         <Toolbar />
+        <VerifyEmailBanner />
         <Outlet />
       </Box>
     </Box>

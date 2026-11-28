@@ -53,6 +53,9 @@ export interface TrainerDashboard {
     completions: number;
     averageProgress: number | null;
     quizPassRate: number | null;
+    /** Paid purchases of these courses and their total, in cents */
+    sales: number;
+    revenueCents: number;
   };
   courses: CourseStats[];
   inactiveLearners: {
@@ -97,6 +100,9 @@ export interface AdminStats {
   quizAttempts: number;
   signupsPerWeek: WeekCount[];
   enrollmentsPerWeek: WeekCount[];
+  /** All paid purchases, in cents */
+  revenueCents: number;
+  premiumSubscribers: number;
 }
 
 export interface AdminUser {

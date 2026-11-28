@@ -1,9 +1,12 @@
 package com.learnhub.config;
 
 import com.learnhub.domain.Role;
+import io.jsonwebtoken.Claims;
 import com.learnhub.security.AppUserDetailsService;
 import com.learnhub.security.AppUserPrincipal;
 import com.learnhub.security.JwtService;
+import com.learnhub.service.QaService;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.MessageDeliveryException;
@@ -15,23 +18,31 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.stereotype.Component;
 
 import java.security.Principal;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Authenticates WebSocket sessions with the same JWT as the REST API.
  *
  * <p>The client sends {@code Authorization: Bearer <token>} as a STOMP CONNECT header
  * (browsers cannot set headers on the WebSocket handshake itself). Subscriptions to
- * dashboard topics are restricted by role.</p>
+ * dashboard topics are restricted by role; lesson Q&A topics to users who may open the lesson.</p>
  */
 @Component
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
     private final JwtService jwtService;
-    private final AppUserDetailsService userDetailsService;
+    private static final Pattern LESSON_QUESTIONS = Pattern.compile("^/topic/lessons/(\\d+)/questions$");
 
-    public StompAuthChannelInterceptor(JwtService jwtService, AppUserDetailsService userDetailsService) {
+    private final AppUserDetailsService userDetailsService;
+    // Lazy: QaService sends WebSocket messages, so it depends on the broker this interceptor is part of
+    private final ObjectProvider<QaService> qa;
+
+    public StompAuthChannelInterceptor(JwtService jwtService, AppUserDetailsService userDetailsService,
+                                       ObjectProvider<QaService> qa) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.qa = qa;
     }
 
     @Override
@@ -52,9 +63,13 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         if (header == null || !header.startsWith("Bearer ")) {
             throw new MessageDeliveryException("Missing bearer token");
         }
-        String email = jwtService.validateAndGetSubject(header.substring(7))
+        Claims claims = jwtService.claims(header.substring(7))
+                .filter(c -> c.getSubject() != null)
                 .orElseThrow(() -> new MessageDeliveryException("Invalid or expired token"));
-        AppUserPrincipal principal = userDetailsService.loadUserByUsername(email);
+        AppUserPrincipal principal = userDetailsService.loadUserByUsername(claims.getSubject());
+        if (!principal.isEnabled() || jwtService.isStale(claims, principal)) {
+            throw new MessageDeliveryException("Session ended");
+        }
         return new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities());
     }
 
@@ -69,12 +84,22 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         if (destination.startsWith("/topic/courses/") && role == Role.APPRENANT) {
             throw new MessageDeliveryException("Course activity is reserved to trainers");
         }
+        if (destination.startsWith("/topic/lessons/")) {
+            Matcher m = LESSON_QUESTIONS.matcher(destination);
+            if (!m.matches() || !qa.getObject().canWatch(Long.valueOf(m.group(1)), principal(user))) {
+                throw new MessageDeliveryException("Lesson not accessible");
+            }
+        }
     }
 
     private Role roleOf(Principal user) {
+        return principal(user).role();
+    }
+
+    private AppUserPrincipal principal(Principal user) {
         if (user instanceof UsernamePasswordAuthenticationToken token
                 && token.getPrincipal() instanceof AppUserPrincipal principal) {
-            return principal.role();
+            return principal;
         }
         throw new MessageDeliveryException("Not authenticated");
     }

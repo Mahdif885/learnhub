@@ -70,6 +70,23 @@ erDiagram
 
 Le schéma est généré par Hibernate (`ddl-auto=update`) pendant le développement. Quand le modèle sera stabilisé, il passera sous migrations Flyway avec `ddl-auto=validate`.
 
+## Tuteur IA
+
+```
+Leçon (React) ── POST /api/tutor/courses/{id}/messages ──> TutorService ── 202 {replyId}
+                                                              │ règles : inscrit, pas de quiz en cours, limite horaire
+                                                              │ contexte : TutorContextBuilder (texte des leçons, PDF via PDFBox)
+                                                              ▼ après commit, thread virtuel
+                                                       ChatModelClient ── OllamaClient (local, défaut)
+                                                              │          └ ClaudeClient (API Claude)
+          /user/queue/tutor  <── DELTA … DELTA, DONE ─────────┘ réponse enregistrée (tutor_messages)
+```
+
+- Le modèle est derrière une interface (`ChatModelClient`) : changer de fournisseur est une variable d'environnement.
+- La réponse est diffusée morceau par morceau sur la connexion WebSocket déjà utilisée pour les notifications.
+- Le contenu du cours est limité (16 000 caractères pour le modèle local, 120 000 pour Claude) ; avec Claude, il est mis en cache entre deux questions.
+- Les quiz ne sont jamais envoyés au modèle ; le tuteur est refusé pendant une tentative en cours.
+
 ## Temps réel (STOMP)
 
 | Destination | Abonnés | Contenu |

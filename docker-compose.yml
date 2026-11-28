@@ -57,8 +57,39 @@ services:
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173,http://frontend}
       CERT_VERIFY_BASE_URL: ${PUBLIC_URL:-http://localhost:3000}/certificates/verify
       SEED_DATA: ${SEED_DATA:-true}
+      # AI tutor: a free local model by default (start it with --profile ai), or Claude with an API key
+      TUTOR_PROVIDER: ${TUTOR_PROVIDER:-ollama}
+      TUTOR_MODEL: ${TUTOR_MODEL:-}
+      OLLAMA_URL: http://ollama:11434
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TUTOR_MESSAGES_PER_HOUR: ${TUTOR_MESSAGES_PER_HOUR:-30}
+      # Payments: simulated checkout by default, Stripe (test mode) when a secret key is set
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      PAYMENT_CURRENCY: ${PAYMENT_CURRENCY:-eur}
+      PREMIUM_MONTHLY_CENTS: ${PREMIUM_MONTHLY_CENTS:-990}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      # Account e-mails (verification, password reset): caught by Mailpit, read them at http://localhost:8025
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-LearnHub <no-reply@learnhub.local>}
+      # New accounts must confirm their e-mail address before logging in (false to let them in at once)
+      REQUIRE_EMAIL_VERIFICATION: ${REQUIRE_EMAIL_VERIFICATION:-true}
     ports:
       - "8080:8080"
+
+  # Development mail server: catches every e-mail the backend sends and shows them in a web inbox.
+  # Nothing leaves the machine.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # web inbox
 
   frontend:
     build: ./frontend
@@ -68,6 +99,34 @@ services:
         condition: service_healthy
     ports:
       - "3000:80"
+
+  # Local language model for the AI tutor, free and offline. Started only with --profile ai.
+  # The first start downloads the model (about 2 GB, kept in the ollama-models volume).
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+    ports:
+      - "11434:11434"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ollama serve &
+        until ollama list > /dev/null 2>&1; do sleep 1; done
+        ollama pull "${TUTOR_MODEL:-qwen2.5:3b}"
+        wait
+
+  # Forwards Stripe test events to the backend webhook. Optional (the app also checks payments itself).
+  # Started only with --profile stripe; copy the "whsec_..." secret it prints into STRIPE_WEBHOOK_SECRET.
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    command: ["listen", "--api-key", "${STRIPE_SECRET_KEY:-}", "--forward-to", "http://backend:8080/api/payments/webhook"]
+    depends_on:
+      backend:
+        condition: service_healthy
 
   # Browser used by the Selenium end-to-end tests (e2e/). Started only with --profile e2e.
   selenium:
@@ -89,3 +148,4 @@ services:
 volumes:
   postgres-data:
   minio-data:
+  ollama-models:
