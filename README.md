@@ -163,6 +163,7 @@ Voir [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) : `main` (versions stables), `
 - [Référence de l'API](docs/API.md)
 - [Guides utilisateurs](docs/guides/README.md) : formateur, apprenant, administrateur
 - [Rapport d'utilisabilité et de retours](docs/rapport-utilisabilite.md)
+- [Script de démonstration](docs/script-demo.md) : déroulé de 12 minutes, plans B et questions probables du jury
 
 ## Livrables du projet
 
