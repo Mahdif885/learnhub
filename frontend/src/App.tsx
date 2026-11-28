@@ -30,6 +30,9 @@ import { PremiumPage } from './pages/payment/PremiumPage';
 import { PurchasesPage } from './pages/payment/PurchasesPage';
 import { SimulatedCheckoutPage } from './pages/payment/SimulatedCheckoutPage';
 import { VerifyCertificatePage } from './pages/VerifyCertificatePage';
+import { LiveHostPage } from './pages/live/LiveHostPage';
+import { LiveJoinPage } from './pages/live/LiveJoinPage';
+import { LivePlayPage } from './pages/live/LivePlayPage';
 
 /**
  * Route map. Each feature branch adds its pages here.
@@ -40,6 +43,12 @@ export default function App() {
       {/* Public: opened from the QR code of a certificate, no account needed */}
       <Route path="/certificates/verify" element={<VerifyCertificatePage />} />
       <Route path="/certificates/verify/:code" element={<VerifyCertificatePage />} />
+      {/* Live classroom quiz: phones join without an account; the trainer's screen has no app frame (projected) */}
+      <Route path="/live" element={<LiveJoinPage />} />
+      <Route path="/live/:code" element={<LivePlayPage />} />
+      <Route element={<RequireAuth roles={['FORMATEUR', 'ADMIN']} />}>
+        <Route path="/studio/live/:code" element={<LiveHostPage />} />
+      </Route>
 
       <Route element={<RedirectIfAuthenticated />}>
         <Route element={<AuthLayout />}>

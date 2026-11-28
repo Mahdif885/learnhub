@@ -5,6 +5,7 @@ import io.jsonwebtoken.Claims;
 import com.learnhub.security.AppUserDetailsService;
 import com.learnhub.security.AppUserPrincipal;
 import com.learnhub.security.JwtService;
+import com.learnhub.live.LiveQuizService;
 import com.learnhub.service.QaService;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.messaging.Message;
@@ -26,7 +27,8 @@ import java.util.regex.Pattern;
  *
  * <p>The client sends {@code Authorization: Bearer <token>} as a STOMP CONNECT header
  * (browsers cannot set headers on the WebSocket handshake itself). Subscriptions to
- * dashboard topics are restricted by role; lesson Q&amp;A and presence topics to users who may open the lesson.</p>
+ * dashboard topics are restricted by role; lesson Q&amp;A and presence topics to users who may open the lesson;
+ * a live quiz topic to the trainer running it.</p>
  */
 @Component
 public class StompAuthChannelInterceptor implements ChannelInterceptor {
@@ -38,12 +40,14 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
     private final AppUserDetailsService userDetailsService;
     // Lazy: QaService sends WebSocket messages, so it depends on the broker this interceptor is part of
     private final ObjectProvider<QaService> qa;
+    private final ObjectProvider<LiveQuizService> live;
 
     public StompAuthChannelInterceptor(JwtService jwtService, AppUserDetailsService userDetailsService,
-                                       ObjectProvider<QaService> qa) {
+                                       ObjectProvider<QaService> qa, ObjectProvider<LiveQuizService> live) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
         this.qa = qa;
+        this.live = live;
     }
 
     @Override
@@ -84,6 +88,10 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         }
         if (destination.startsWith("/topic/courses/") && role == Role.APPRENANT) {
             throw new MessageDeliveryException("Course activity is reserved to trainers");
+        }
+        if (destination.startsWith("/topic/live/")
+                && !live.getObject().isHost(destination.substring("/topic/live/".length()), principal(user).id())) {
+            throw new MessageDeliveryException("Live session reserved to its trainer");
         }
         if (destination.startsWith("/topic/lessons/")) {
             Matcher m = LESSON_QUESTIONS.matcher(destination);

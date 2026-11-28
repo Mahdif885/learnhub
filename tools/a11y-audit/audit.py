@@ -27,6 +27,10 @@ def routes(role, det, verified=True):
         ('/public/trainers/', M.trainer_profile),
         ('/announcements', M.announcements_editor if role in ('FORMATEUR', 'ADMIN') else M.announcements),
         ('/tutor/status', M.tutor_status), ('/study-aid', M.study_aid), ('/me/notes', M.notes), ('/note', M.note), ('/related', M.related), ('/quiz-drafts', M.quiz_drafts),
+        ('/live/sessions/111111', M.live_host('LOBBY')), ('/live/sessions/222222', M.live_host('QUESTION')),
+        ('/live/sessions/333333', M.live_host('REVEAL')), ('/live/sessions/444444', M.live_host('ENDED')),
+        ('/live/play/555555', M.live_play('LOBBY')), ('/live/play/666666', M.live_play('QUESTION')),
+        ('/live/play/777777', M.live_play('REVEAL')), ('/live/play/888888', M.live_play('LOBBY', joined=False)),
         ('/questions/inbox', M.qa_inbox), ('/questions', M.qa_list),
         ('/api/lessons/', M.lesson), ('/api/trainer/courses/', det), ('/api/courses/', det),
     ]
@@ -60,6 +64,10 @@ PAGES = [
     ('quiz-editor', 'FORMATEUR', '/studio/quizzes/new?module=10&course=1'),
     ('quiz-results', 'FORMATEUR', '/studio/quizzes/5/results'),
     ('questions-inbox', 'FORMATEUR', '/studio/questions'),
+    ('live-host-lobby', 'FORMATEUR', '/studio/live/111111'), ('live-host-question', 'FORMATEUR', '/studio/live/222222'),
+    ('live-host-reveal', 'FORMATEUR', '/studio/live/333333'), ('live-host-ended', 'FORMATEUR', '/studio/live/444444'),
+    ('live-join', None, '/live'), ('live-nickname', None, '/live/888888'), ('live-lobby', None, '/live/555555'),
+    ('live-question', None, '/live/666666'), ('live-reveal', None, '/live/777777'),
     ('admin-dashboard', 'ADMIN', '/'), ('admin-users', 'ADMIN', '/admin'), ('admin-categories', 'ADMIN', '/admin?tab=categories'),
 ]
 
