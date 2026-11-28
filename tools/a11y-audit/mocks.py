@@ -103,3 +103,9 @@ funnel={"courseId":1,"courseTitle":"Introduction à React","enrolled":24,"finish
  {"kind":"QUIZ","id":1,"title":"Quiz des bases","moduleTitle":"Les bases","reached":16,"completed":12,"averageSeconds":None,"stoppedHere":3},
  {"kind":"LESSON","id":4,"title":"L'état avec useState","moduleTitle":"L'interactivité","reached":11,"completed":9,"averageSeconds":1320,"stoppedHere":1},
  {"kind":"LESSON","id":5,"title":"Les effets","moduleTitle":"L'interactivité","reached":8,"completed":7,"averageSeconds":1080,"stoppedHere":0}]}
+
+study_aid={"lessonId":103,"available":True,"stale":False,"canGenerate":True,
+ "summary":"Les props sont les paramètres d'un composant React : le parent les transmet, l'enfant les lit sans jamais les modifier. Elles rendent un composant réutilisable dans plusieurs contextes.",
+ "keyPoints":["Les props circulent du parent vers l'enfant.","Une prop est en lecture seule.","children contient ce qui est placé entre les balises du composant.","Des valeurs par défaut se donnent dans la déstructuration."],
+ "flashcards":[{"question":"Qui transmet les props à un composant ?","answer":"Son composant parent, comme des attributs JSX."},{"question":"Un composant peut-il modifier ses props ?","answer":"Non : elles sont en lecture seule. Pour une valeur qui change, on utilise l'état."},{"question":"Que contient la prop children ?","answer":"Ce qui est placé entre la balise ouvrante et la balise fermante du composant."}],
+ "model":"qwen2.5:3b","generatedAt":"2026-11-27T10:00:00Z"}

@@ -3,6 +3,8 @@ package com.learnhub.api;
 import com.learnhub.dto.note.NoteDto;
 import com.learnhub.dto.note.NoteRequest;
 import com.learnhub.service.NoteService;
+import com.learnhub.service.StudyAidService;
+import com.learnhub.dto.study.StudyAidDto;
 import com.learnhub.dto.course.LessonDto;
 import com.learnhub.dto.course.ProgressUpdateDto;
 import com.learnhub.dto.course.ProgressUpdateRequest;
@@ -13,6 +15,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -36,9 +39,12 @@ public class LessonResource {
     private final LearningService learning;
     private final ProgressService progress;
     private final NoteService notes;
+    private final StudyAidService studyAids;
     private final CurrentUser currentUser;
 
-    public LessonResource(LearningService learning, ProgressService progress, NoteService notes, CurrentUser currentUser) {
+    public LessonResource(LearningService learning, ProgressService progress, NoteService notes, StudyAidService studyAids,
+                          CurrentUser currentUser) {
+        this.studyAids = studyAids;
         this.notes = notes;
         this.learning = learning;
         this.progress = progress;
@@ -69,5 +75,19 @@ public class LessonResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public NoteDto saveNote(@PathParam("id") Long id, @Valid @NotNull NoteRequest request) {
         return notes.save(id, request, currentUser.get());
+    }
+
+    /** AI revision material of the lesson (summary, key points, flashcards); {@code available: false} until generated. */
+    @GET
+    @Path("/{id}/study-aid")
+    public StudyAidDto studyAid(@PathParam("id") Long id) {
+        return studyAids.get(id, currentUser.get());
+    }
+
+    /** Generates it (or refreshes it if the lesson changed); returns the existing one when up to date. */
+    @POST
+    @Path("/{id}/study-aid")
+    public StudyAidDto generateStudyAid(@PathParam("id") Long id) {
+        return studyAids.generate(id, currentUser.get());
     }
 }

@@ -70,6 +70,8 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 |---|---|
 | Bouton **Tuteur IA** : « Explique-moi les props avec un exemple » | « Un tuteur répond à partir du contenu du cours. Il tourne en local avec un modèle open source gratuit, Ollama ; on peut basculer sur l'API Claude avec une clé. Il ne voit jamais les questions des quiz et se coupe pendant un quiz. » |
 
+| Onglet **Révision** sous la leçon : **Créer le résumé et les fiches**, puis retourner quelques fiches | « L'IA tire de la leçon un résumé, les points à retenir et des fiches question-réponse. C'est créé une fois et partagé : l'apprenant suivant l'a instantanément, et si le formateur modifie la leçon, les fiches sont signalées comme à mettre à jour. » |
+
 ### 6. Quiz et certificat (2 min)
 
 | Action | À dire |

@@ -57,6 +57,8 @@ Toutes les erreurs ont la même forme :
 | PUT | `/lessons/{id}/progress` | apprenant inscrit | `{positionSeconds, secondsSpent, completed}` (tous facultatifs) → progression de la leçon et du cours |
 | GET | `/lessons/{id}/note` | qui peut ouvrir la leçon | ma note privée sur la leçon (`content` vide s'il n'y en a pas) |
 | PUT | `/lessons/{id}/note` | idem | `{content}` (10 000 caractères au plus) ; un contenu vide supprime la note |
+| GET | `/lessons/{id}/study-aid` | qui peut ouvrir la leçon | fiches de révision par IA : `{available, stale, canGenerate, summary, keyPoints[], flashcards[{question, answer}], model, generatedAt}`. `available: false` tant que personne ne les a créées ; `stale` si la leçon a changé depuis |
+| POST | `/lessons/{id}/study-aid` | qui peut ouvrir la leçon | crée (ou met à jour si la leçon a changé) le résumé, les points clés et les fiches à partir du seul texte de la leçon ; partagé par tous les apprenants. 400 si la leçon a moins de 300 caractères de texte, 409 si une création est en cours pour cette leçon, 429 au-delà de 10 par heure, 503 si le modèle est arrêté |
 | GET | `/me/notes?courseId=` | connecté | mes notes d'un cours, dans l'ordre du programme |
 | GET | `/me/enrollments` | connecté | mes cours, le plus récemment ouvert d'abord, avec `progressPercent`, `status` et `resumeLessonId` |
 
