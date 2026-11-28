@@ -201,6 +201,7 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 | POST | `/payments/purchases/{id}/pay` | acheteur | paiement simulé ; 403 si Stripe est actif |
 | POST | `/payments/purchases/{id}/cancel` | acheteur | abandon de la page de paiement → 204 |
 | GET | `/payments/mine` | connecté | mes achats payés, le plus récent d'abord (cours et mois de Premium) |
+| GET | `/payments/purchases/{id}/invoice` | acheteur | facture PDF (PDFBox) d'un achat payé : numéro `LH-<année>-<id>`, acheteur, désignation, montant. Bandeau « Document de démonstration » : paiements en mode test, sans valeur fiscale. 409 tant que le paiement n'est pas confirmé, 404 pour un autre utilisateur |
 | GET | `/payments/subscription` | connecté | `{active, cancelAtPeriodEnd, currentPeriodEnd, monthlyCents, currency, provider}` |
 | POST | `/payments/subscription/cancel` | connecté | arrêter le renouvellement : Premium reste actif jusqu'à `currentPeriodEnd` |
 | POST | `/payments/subscription/resume` | connecté | reprendre le renouvellement |
