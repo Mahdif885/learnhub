@@ -52,8 +52,15 @@ class LearningExtrasIT {
 
         // Not enrolled: the lesson is closed, so is its note
         assertThat(call(HttpMethod.GET, "/api/lessons/" + second + "/note", learner, null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(call(HttpMethod.GET, "/api/lessons/" + second + "/study-aid", learner, null).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
         call(HttpMethod.POST, "/api/courses/" + courseId + "/enroll", learner, null);
         call(HttpMethod.POST, "/api/courses/" + courseId + "/enroll", other, null);
+
+        // Revision material: none yet, and a lesson this short cannot have any
+        assertThat(call(HttpMethod.GET, "/api/lessons/" + first + "/study-aid", learner, null).getBody())
+                .containsEntry("available", false).containsEntry("canGenerate", false);
+        assertThat(call(HttpMethod.POST, "/api/lessons/" + first + "/study-aid", learner, null).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
 
         assertThat(call(HttpMethod.GET, "/api/lessons/" + first + "/note", learner, null).getBody()).containsEntry("content", "");
         call(HttpMethod.PUT, "/api/lessons/" + second + "/note", learner, Map.of("content", "[02:15] revoir les jointures"));

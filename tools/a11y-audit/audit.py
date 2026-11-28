@@ -26,7 +26,7 @@ def routes(role, det, verified=True):
         ('/api/payments/confirm', M.paid), ('/api/payments/purchases/7', M.purchase),
         ('/public/trainers/', M.trainer_profile),
         ('/announcements', M.announcements_editor if role in ('FORMATEUR', 'ADMIN') else M.announcements),
-        ('/tutor/status', M.tutor_status), ('/me/notes', M.notes), ('/note', M.note), ('/related', M.related), ('/quiz-drafts', M.quiz_drafts),
+        ('/tutor/status', M.tutor_status), ('/study-aid', M.study_aid), ('/me/notes', M.notes), ('/note', M.note), ('/related', M.related), ('/quiz-drafts', M.quiz_drafts),
         ('/questions/inbox', M.qa_inbox), ('/questions', M.qa_list),
         ('/api/lessons/', M.lesson), ('/api/trainer/courses/', det), ('/api/courses/', det),
     ]
@@ -43,6 +43,7 @@ PAGES = [
     ('lesson', 'APPRENANT', '/learn/introduction-a-react/103'),
     ('lesson-qa-open', 'APPRENANT', '/learn/introduction-a-react/103#question-31'),
     ('lesson-notes', 'APPRENANT', '/learn/introduction-a-react/103#notes'),
+    ('lesson-review', 'APPRENANT', '/learn/introduction-a-react/103#revision'),
     ('quiz-intro', 'APPRENANT', '/learn/introduction-a-react/quiz/5'),
     ('quiz-run', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=41'),
     ('quiz-result', 'APPRENANT', '/learn/introduction-a-react/quiz/5?attempt=40'),
