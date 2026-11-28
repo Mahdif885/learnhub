@@ -46,7 +46,7 @@ class TutorContextBuilderTest {
 
         // Too little room left for the long lesson: listed as not provided
         String small = builder.build(course, hooks, 2_200);
-        assertThat(small).contains("useState ajoute un état local", "non fourni (cours trop long) : Les props");
+        assertThat(small).contains("useState ajoute un état local", "n'est pas fourni (cours trop long) : Les props");
         assertThat(small).doesNotContain("Les props sont en lecture seule");
         assertThat(small.length()).isLessThan(2_400);
 
