@@ -16,7 +16,8 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={theme} defaultMode="system">
+    {/* Light by default; the toggle in the top bar switches, and the choice is remembered (new key: older visits stored "system") */}
+    <ThemeProvider theme={theme} defaultMode="light" modeStorageKey="learnhub-mode">
       <CssBaseline enableColorScheme />
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
