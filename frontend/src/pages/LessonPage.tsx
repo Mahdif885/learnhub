@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import CheckCircle from '@mui/icons-material/CheckCircle';
 import DownloadOutlined from '@mui/icons-material/DownloadOutlined';
@@ -27,6 +28,7 @@ import type { CourseDetail, Lesson } from '../types/course';
 
 /** Lesson player: outline on the side, the video, document or text in the main area. */
 export function LessonPage() {
+  const { t } = useTranslation();
   const { slug = '', lessonId = '' } = useParams();
   const id = Number(lessonId);
   const theme = useTheme();
@@ -61,7 +63,7 @@ export function LessonPage() {
           <LinearProgress
             variant="determinate"
             value={detail.progress.percent}
-            aria-label={`Progression du cours : ${formatPercent(detail.progress.percent)}`}
+            aria-label={t('Progression du cours : {{percent}}', { percent: formatPercent(detail.progress.percent) })}
             sx={{ bgcolor: 'action.hover', '& .MuiLinearProgress-bar': { bgcolor: tokens.saffron } }}
           />
         </Box>
@@ -93,12 +95,12 @@ export function LessonPage() {
       <Box sx={{ minWidth: 0 }}>
         <Stack direction="row" spacing={2} sx={{ mb: 2, alignItems: 'center', justifyContent: 'space-between' }}>
           <Link component={RouterLink} to={`/catalog/${slug}`} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-            <ArrowBack fontSize="small" /> Page du cours
+            <ArrowBack fontSize="small" /> {t('Page du cours')}
           </Link>
           {lesson.data && <LessonPresence lessonId={lesson.data.id} />}
           {!wide && (
             <Button startIcon={<ListAlt />} onClick={() => setOutlineOpen(true)}>
-              Programme
+              {t("Programme")}
             </Button>
           )}
         </Stack>
@@ -128,10 +130,10 @@ export function LessonPage() {
             )}
             <Typography sx={{ flex: 1, minWidth: 200 }}>
               {tracking.completed
-                ? 'Leçon terminée.'
+                ? t('Leçon terminée.')
                 : lesson.data.type === 'VIDEO'
-                  ? 'La leçon sera marquée terminée quand vous aurez regardé presque toute la vidéo.'
-                  : 'Marquez la leçon comme terminée une fois lue.'}
+                  ? t('La leçon sera marquée terminée quand vous aurez regardé presque toute la vidéo.')
+                  : t('Marquez la leçon comme terminée une fois lue.')}
             </Typography>
             <Button
               variant={tracking.completed ? 'text' : 'contained'}
@@ -139,7 +141,7 @@ export function LessonPage() {
               onClick={() => tracking.setCompleted(!tracking.completed)}
               data-testid="toggle-complete"
             >
-              {tracking.completed ? 'Marquer comme non terminée' : 'Marquer comme terminée'}
+              {tracking.completed ? t('Marquer comme non terminée') : t('Marquer comme terminée')}
             </Button>
           </Paper>
         )}
@@ -184,6 +186,7 @@ function LessonContent({
   resumeAt: number;
   onVideoTime: (current: number, duration: number) => void;
 }) {
+  const { t } = useTranslation();
   // Notes can ask to replay a moment: "[02:15]"
   const videoRef = useRef<HTMLVideoElement>(null);
   useEffect(() => {
@@ -228,7 +231,7 @@ function LessonContent({
           }
           sx={{ width: '100%', maxHeight: '70vh', bgcolor: '#000', borderRadius: 2, display: 'block' }}
         >
-          Votre navigateur ne peut pas lire cette vidéo.
+          {t("Votre navigateur ne peut pas lire cette vidéo.")}
         </Box>
       )}
 
@@ -244,6 +247,7 @@ function LessonContent({
 }
 
 function DocumentViewer({ lesson }: { lesson: Lesson }) {
+  const { t } = useTranslation();
   const media = lesson.media!;
   const url = mediaUrl(media.contentUrl);
   const isPdf = media.contentType === 'application/pdf';
@@ -262,7 +266,7 @@ function DocumentViewer({ lesson }: { lesson: Lesson }) {
           </Typography>
         </Box>
         <Button variant="outlined" startIcon={<DownloadOutlined />} href={url} download={media.originalName}>
-          Télécharger
+          {t("Télécharger")}
         </Button>
       </Stack>
     </Paper>
@@ -270,6 +274,7 @@ function DocumentViewer({ lesson }: { lesson: Lesson }) {
 }
 
 function LessonError({ error, detail }: { error: unknown; detail: CourseDetail }) {
+  const { t } = useTranslation();
   const status = axios.isAxiosError(error) ? error.response?.status : undefined;
   if (status === 403) {
     return (
@@ -277,11 +282,11 @@ function LessonError({ error, detail }: { error: unknown; detail: CourseDetail }
         severity="info"
         action={
           <Button color="inherit" component={RouterLink} to={`/catalog/${detail.summary.slug}`}>
-            Voir le cours
+            {t("Voir le cours")}
           </Button>
         }
       >
-        Cette leçon est réservée aux inscrits. Inscrivez-vous au cours pour y accéder.
+        {t("Cette leçon est réservée aux inscrits. Inscrivez-vous au cours pour y accéder.")}
       </Alert>
     );
   }

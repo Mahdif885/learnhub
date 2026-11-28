@@ -22,8 +22,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A4 invoice for a paid purchase, drawn with PDFBox. The platform only takes test payments,
- * so every invoice says so in a banner and carries no tax figures: it is a demonstration document.
+ * A4 invoice for a paid purchase, drawn with PDFBox: number, buyer, line, amount excluding tax, VAT and total.
+ * Prices are shown to learners tax included; the VAT is worked out from them at the Tunisian standard rate.
+ * The platform only takes test payments, so every invoice says so in a banner: it is a demonstration document.
  */
 @Component
 public class InvoicePdfGenerator {
@@ -34,6 +35,8 @@ public class InvoicePdfGenerator {
     private static final Color MUTED = new Color(0x55, 0x64, 0x5E);
     private static final Color LINE = new Color(0xD5, 0xDD, 0xDA);
     private static final Color BANNER = new Color(0xFD, 0xF3, 0xDC);
+    /** Standard VAT rate in Tunisia, in percent. */
+    static final int VAT_PERCENT = 19;
     private static final ZoneId ZONE = ZoneId.of("Africa/Tunis");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).withZone(ZONE);
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("d MMMM yyyy 'à' HH:mm", Locale.FRENCH).withZone(ZONE);
@@ -87,11 +90,13 @@ public class InvoicePdfGenerator {
                 fill(cs, new Color(0xF1, 0xF5, 0xF3), left, y - 8, right - left, 26);
                 text(cs, bold, 9.5f, INK, "DÉSIGNATION", left + 10, y);
                 textRight(cs, bold, 9.5f, INK, "QTÉ", qtyX, y);
-                textRight(cs, bold, 9.5f, INK, "MONTANT", priceX - 10, y);
+                textRight(cs, bold, 9.5f, INK, "MONTANT HT", priceX - 10, y);
                 y -= 30;
+                int net = netCents(data.amountCents());
+                int vat = data.amountCents() - net;
                 List<String> lines = wrap(data.description(), regular, 11, qtyX - left - 70);
                 textRight(cs, regular, 11, INK, "1", qtyX, y);
-                textRight(cs, regular, 11, INK, money(data.amountCents(), data.currency()), priceX - 10, y);
+                textRight(cs, regular, 11, INK, money(net, data.currency()), priceX - 10, y);
                 for (String line : lines) {
                     text(cs, regular, 11, INK, line, left + 10, y);
                     y -= 15;
@@ -101,14 +106,14 @@ public class InvoicePdfGenerator {
 
                 // Totals
                 y -= 24;
-                textRight(cs, regular, 10.5f, MUTED, "Sous-total", qtyX, y);
-                textRight(cs, regular, 10.5f, INK, money(data.amountCents(), data.currency()), priceX - 10, y);
+                textRight(cs, regular, 10.5f, MUTED, "Total HT", qtyX, y);
+                textRight(cs, regular, 10.5f, INK, money(net, data.currency()), priceX - 10, y);
                 y -= 18;
-                textRight(cs, regular, 10.5f, MUTED, "TVA", qtyX, y);
-                textRight(cs, regular, 10.5f, INK, "non applicable", priceX - 10, y);
+                textRight(cs, regular, 10.5f, MUTED, "TVA (" + VAT_PERCENT + " %)", qtyX, y);
+                textRight(cs, regular, 10.5f, INK, money(vat, data.currency()), priceX - 10, y);
                 y -= 14;
                 fill(cs, INK, qtyX - 110, y - 26, priceX - (qtyX - 110), 32);
-                text(cs, bold, 11, Color.WHITE, "TOTAL PAYÉ", qtyX - 98, y - 14);
+                text(cs, bold, 11, Color.WHITE, "TOTAL TTC PAYÉ", qtyX - 98, y - 14);
                 textRight(cs, bold, 14, SAFFRON, money(data.amountCents(), data.currency()), priceX - 10, y - 15);
 
                 // Payment details
@@ -131,6 +136,11 @@ public class InvoicePdfGenerator {
         } catch (IOException e) {
             throw new UncheckedIOException("Could not generate the invoice", e);
         }
+    }
+
+    /** Amount excluding VAT from a price that includes it, to the cent: 49,00 € TTC -> 41,18 € HT (and 7,82 € of VAT). */
+    static int netCents(int grossCents) {
+        return (int) Math.round(grossCents * 100.0 / (100 + VAT_PERCENT));
     }
 
     /** "49,00 €" for euros, "49,00 USD" otherwise; plain spaces so the standard fonts can print it. */

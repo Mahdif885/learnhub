@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import AllInclusiveOutlined from '@mui/icons-material/AllInclusiveOutlined';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import AutoAwesome from '@mui/icons-material/AutoAwesome';
@@ -32,6 +33,7 @@ import { usePaymentConfig } from '../lib/usePaymentConfig';
 import { tokens } from '../theme/theme';
 
 export function CourseDetailPage() {
+  const { t } = useTranslation();
   const { slug = '' } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -109,7 +111,7 @@ export function CourseDetailPage() {
   if (detail.canEdit) {
     action = (
       <Button variant="contained" component={RouterLink} to={`/studio/courses/${summary.id}`} data-testid="edit-course">
-        Modifier le cours
+        {t("Modifier le cours")}
       </Button>
     );
   } else if (detail.offer && detail.offer.paid && !detail.offer.canLearn && !(detail.offer.premium && !detail.enrolled)) {
@@ -118,8 +120,7 @@ export function CourseDetailPage() {
       <Box sx={{ maxWidth: 460 }} data-testid="buy-box">
         {detail.enrolled && (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            Vous suiviez ce cours avec Premium, qui est terminé. Votre progression est conservée : achetez le cours ou
-            reprenez Premium pour continuer.
+            {t("Vous suiviez ce cours avec Premium, qui est terminé. Votre progression est conservée : achetez le cours ou reprenez Premium pour continuer.")}
           </Alert>
         )}
         <Typography sx={{ fontFamily: '"Bricolage Grotesque", sans-serif', fontWeight: 700, fontSize: '2rem', mb: 1.5 }}>
@@ -136,7 +137,7 @@ export function CourseDetailPage() {
           </Button>
         </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          Achat unique, accès à vie. Premium ouvre tous les cours payants tant que l'abonnement est actif.
+          {t("Achat unique, accès à vie. Premium ouvre tous les cours payants tant que l'abonnement est actif.")}
         </Typography>
       </Box>
     );
@@ -187,7 +188,7 @@ export function CourseDetailPage() {
         <Button variant="contained" size="large" disabled={enroll.isPending} onClick={() => enroll.mutate(summary.id)} data-testid="enroll">
           {enroll.isPending ? 'Inscription…' : "S'inscrire avec Premium"}
         </Button>
-        <Chip label="Inclus dans votre abonnement Premium" color="secondary" />
+        <Chip label={t("Inclus dans votre abonnement Premium")} color="secondary" />
       </Stack>
     );
   } else if (isLearner) {
@@ -212,7 +213,7 @@ export function CourseDetailPage() {
 
       {summary.status !== 'PUBLISHED' && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Ce cours est un brouillon : seuls vous et les administrateurs pouvez le voir.
+          {t("Ce cours est un brouillon : seuls vous et les administrateurs pouvez le voir.")}
         </Alert>
       )}
 
@@ -239,12 +240,12 @@ export function CourseDetailPage() {
                 <RatingSummary average={summary.ratingAverage} count={summary.ratingCount} size="medium" />
               </Link>
             ) : (
-              <Typography color="text.secondary">Nouveau cours</Typography>
+              <Typography color="text.secondary">{t("Nouveau cours")}</Typography>
             )}
             <Typography color="text.secondary">{plural(summary.enrollmentCount, 'apprenant inscrit', 'apprenants inscrits')}</Typography>
           </Stack>
           <Typography color="text.secondary" sx={{ mb: 1 }}>
-            Par{' '}
+            {t("Par")}{' '}
             <Link component={RouterLink} to={`/trainers/${summary.trainer.id}`} sx={{ fontWeight: 600 }}>
               {summary.trainer.firstName} {summary.trainer.lastName}
             </Link>
@@ -267,9 +268,9 @@ export function CourseDetailPage() {
                 {detail.offer?.paid ? 'Créer un compte pour acheter' : "S'inscrire gratuitement"}
               </Button>
               <Typography color="text.secondary">
-                Déjà un compte ?{' '}
+                {t("Déjà un compte ?")}{' '}
                 <Link component={RouterLink} to="/login" state={{ from: location.pathname }}>
-                  Connectez-vous
+                  {t("Connectez-vous")}
                 </Link>
               </Typography>
             </Stack>
@@ -278,7 +279,7 @@ export function CourseDetailPage() {
         <Paper variant="outlined" sx={{ overflow: 'hidden', alignSelf: 'start' }}>
           <CourseCover id={summary.id} title={summary.title} thumbnailUrl={summary.thumbnailUrl} category={summary.category?.slug} height={180} />
           <Box sx={{ p: 2.5 }}>
-            <Typography sx={{ fontWeight: 600, mb: 1.5 }}>Ce cours comprend</Typography>
+            <Typography sx={{ fontWeight: 600, mb: 1.5 }}>{t("Ce cours comprend")}</Typography>
             <Stack component="ul" spacing={1.25} sx={{ listStyle: 'none', m: 0, p: 0 }}>
               {includes.map((item) => (
                 <Stack component="li" key={item.text} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
@@ -296,7 +297,7 @@ export function CourseDetailPage() {
       {/* Section navigation */}
       <Box
         component="nav"
-        aria-label="Sections du cours"
+        aria-label={t("Sections du cours")}
         sx={{
           position: 'sticky',
           top: 64,
@@ -321,19 +322,19 @@ export function CourseDetailPage() {
         {showAnnouncements && (
           <Box component="section" id="annonces" aria-labelledby="announcements-title">
             <Typography id="announcements-title" variant="h3" component="h2" sx={{ mb: 2.5 }}>
-              Annonces du formateur
+              {t("Annonces du formateur")}
             </Typography>
             <CourseAnnouncements courseId={summary.id} />
           </Box>
         )}
         <Box component="section" id="apropos" aria-labelledby="about-title">
           <Typography id="about-title" variant="h3" component="h2" sx={{ mb: 2.5 }}>
-            À propos de ce cours
+            {t("À propos de ce cours")}
           </Typography>
           {detail.objectives.length > 0 && (
             <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, mb: 3 }}>
               <Typography variant="h4" component="h3" sx={{ mb: 2 }}>
-                Ce que vous allez apprendre
+                {t("Ce que vous allez apprendre")}
               </Typography>
               <Box
                 component="ul"
@@ -352,7 +353,7 @@ export function CourseDetailPage() {
           {detail.skills.length > 0 && (
             <Box sx={{ mb: 3 }}>
               <Typography variant="h4" component="h3" sx={{ mb: 1.5 }}>
-                Compétences acquises
+                {t("Compétences acquises")}
               </Typography>
               <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }} data-testid="course-skills">
                 {detail.skills.map((skill) => (
@@ -374,7 +375,7 @@ export function CourseDetailPage() {
 
         <Box component="section" id="programme" aria-labelledby="program-title">
           <Typography id="program-title" variant="h3" component="h2" sx={{ mb: 1 }}>
-            Programme
+            {t("Programme")}
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 2.5 }}>
             {[plural(summary.moduleCount, 'module'), plural(summary.lessonCount, 'leçon'), quizCount && plural(quizCount, 'quiz', 'quiz'), duration]
@@ -392,7 +393,7 @@ export function CourseDetailPage() {
 
         <Box component="section" id="formateur" aria-labelledby="trainer-title">
           <Typography id="trainer-title" variant="h3" component="h2" sx={{ mb: 2.5 }}>
-            Votre formateur
+            {t("Votre formateur")}
           </Typography>
           <Stack direction="row" spacing={2} sx={{ alignItems: 'flex-start' }}>
             <Avatar sx={{ width: 64, height: 64, bgcolor: 'primary.main', fontSize: '1.4rem' }} aria-hidden>
@@ -411,7 +412,7 @@ export function CourseDetailPage() {
               </Typography>
               {summary.trainer.bio && <Typography sx={{ mb: 1 }}>{summary.trainer.bio}</Typography>}
               <Link component={RouterLink} to={`/trainers/${summary.trainer.id}`} sx={{ fontWeight: 600 }}>
-                Voir tous ses cours et avis
+                {t("Voir tous ses cours et avis")}
               </Link>
             </Box>
           </Stack>
@@ -419,7 +420,7 @@ export function CourseDetailPage() {
 
         <Box component="section" id="avis" aria-labelledby="reviews-title">
           <Typography id="reviews-title" variant="h3" component="h2" sx={{ mb: 2.5 }}>
-            Avis des apprenants
+            {t("Avis des apprenants")}
           </Typography>
           <CourseReviews courseId={summary.id} slug={slug} />
         </Box>
@@ -430,18 +431,18 @@ export function CourseDetailPage() {
       {!detail.enrolled && !detail.canEdit && (isLearner || !user) && !detail.offer?.paid && (
         <Paper sx={{ p: { xs: 3, md: 4 }, borderRadius: '16px', bgcolor: tokens.ink, maxWidth: 820 }}>
           <Typography variant="h3" component="p" sx={{ color: '#F4F7F6', mb: 1 }}>
-            Prêt à commencer ?
+            {t("Prêt à commencer ?")}
           </Typography>
           <Typography sx={{ color: 'rgba(244,247,246,0.75)', mb: 2.5 }}>
-            Inscription gratuite, à votre rythme, avec un certificat à la fin.
+            {t("Inscription gratuite, à votre rythme, avec un certificat à la fin.")}
           </Typography>
           {user ? (
             <Button variant="contained" color="secondary" size="large" disabled={enroll.isPending} onClick={() => enroll.mutate(summary.id)}>
-              S'inscrire gratuitement
+              {t("S'inscrire gratuitement")}
             </Button>
           ) : (
             <Button variant="contained" color="secondary" size="large" component={RouterLink} to="/register">
-              Créer un compte gratuit
+              {t("Créer un compte gratuit")}
             </Button>
           )}
         </Paper>

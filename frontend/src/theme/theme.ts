@@ -3,6 +3,9 @@ import '@fontsource/bricolage-grotesque/500.css';
 import '@fontsource/bricolage-grotesque/700.css';
 import '@fontsource/source-sans-3/400.css';
 import '@fontsource/source-sans-3/600.css';
+import '@fontsource/noto-sans-arabic/400.css';
+import '@fontsource/noto-sans-arabic/600.css';
+import '@fontsource/noto-sans-arabic/700.css';
 
 /**
  * LearnHub design tokens.
@@ -20,10 +23,14 @@ export const tokens = {
   muted: '#55645E',
 };
 
-const headingFont = '"Bricolage Grotesque", "Segoe UI", sans-serif';
-const bodyFont = '"Source Sans 3", "Segoe UI", system-ui, sans-serif';
+// Arabic letters are not in the Latin fonts: the browser takes them from Noto Sans Arabic
+const headingFont = '"Bricolage Grotesque", "Noto Sans Arabic", "Segoe UI", sans-serif';
+const bodyFont = '"Source Sans 3", "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif';
 
-export const theme = createTheme({
+/** The theme for one writing direction: the Arabic interface uses 'rtl'. */
+export const makeTheme = (direction: 'ltr' | 'rtl' = 'ltr') =>
+  createTheme({
+  direction,
   cssVariables: { colorSchemeSelector: 'class' },
   colorSchemes: {
     light: {
@@ -88,3 +95,5 @@ export const theme = createTheme({
     },
   },
 });
+
+export const theme = makeTheme();

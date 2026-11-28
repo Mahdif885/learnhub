@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Alert, Box, Button, Link, Stack, TextField, Typography } from '@mui/material';
 import { useState } from 'react';
@@ -15,6 +16,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,10 +47,10 @@ export function LoginPage() {
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
       <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
-        Connexion
+        {t("Connexion")}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 4 }}>
-        Reprenez là où vous vous étiez arrêté.
+        {t("Reprenez là où vous vous étiez arrêté.")}
       </Typography>
 
       <Stack spacing={2.5}>
@@ -71,45 +73,45 @@ export function LoginPage() {
                     void authApi.resendVerificationTo(unconfirmed);
                   }}
                 >
-                  Renvoyer l'e-mail
+                  {t("Renvoyer l'e-mail")}
                 </Button>
               ) : undefined
             }
           >
-            {resent ? 'Si un nouvel e-mail pouvait être envoyé, il est en route : vérifiez votre boîte de réception.' : error}
+            {resent ? t('Si un nouvel e-mail pouvait être envoyé, il est en route : vérifiez votre boîte de réception.') : error}
           </Alert>
         )}
         <TextField
-          label="Adresse e-mail"
+          label={t("Adresse e-mail")}
           type="email"
           autoComplete="email"
           autoFocus
           {...register('email')}
           error={Boolean(errors.email)}
-          helperText={errors.email?.message}
+          helperText={errors.email?.message && t(errors.email.message)}
           slotProps={{ htmlInput: { 'data-testid': 'login-email' } }}
         />
         <TextField
-          label="Mot de passe"
+          label={t("Mot de passe")}
           type="password"
           autoComplete="current-password"
           {...register('password')}
           error={Boolean(errors.password)}
-          helperText={errors.password?.message}
+          helperText={errors.password?.message && t(errors.password.message)}
           slotProps={{ htmlInput: { 'data-testid': 'login-password' } }}
         />
         <Link component={RouterLink} to="/forgot-password" sx={{ alignSelf: 'flex-end', mt: '-8px !important' }} data-testid="forgot-link">
-          Mot de passe oublié ?
+          {t("Mot de passe oublié ?")}
         </Link>
         <Button type="submit" variant="contained" size="large" disabled={isSubmitting} data-testid="login-submit">
-          {isSubmitting ? 'Connexion…' : 'Se connecter'}
+          {isSubmitting ? t('Connexion…') : t('Se connecter')}
         </Button>
       </Stack>
 
       <Typography sx={{ mt: 3 }} color="text.secondary">
-        Pas encore de compte ?{' '}
+        {t("Pas encore de compte ?")}{' '}
         <Link component={RouterLink} to="/register" sx={{ fontWeight: 600 }}>
-          Créer un compte
+          {t("Créer un compte")}
         </Link>
       </Typography>
     </Box>

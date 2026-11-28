@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import { Box, Button, Stack, Typography } from '@mui/material';
@@ -20,6 +21,7 @@ export function ProgramNav({
   current: Pick<ProgramItem, 'kind' | 'id'>;
   emphasizeNext?: boolean;
 }) {
+  const { t } = useTranslation();
   const items = programItems(course);
   const index = items.findIndex((i) => i.kind === current.kind && i.id === current.id);
   const previous = index > 0 ? items[index - 1] : undefined;
@@ -47,7 +49,7 @@ export function ProgramNav({
           <Box component="span">
             {next!.kind === 'quiz' && (
               <Typography component="span" sx={{ display: 'block', fontSize: '0.8rem', fontWeight: 400, opacity: 0.85 }}>
-                Passer le quiz
+                {t("Passer le quiz")}
               </Typography>
             )}
             {next!.title}

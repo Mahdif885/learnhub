@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@mui/material';
 import { tokens } from '../theme/theme';
 
@@ -13,8 +14,9 @@ const STEPS = [
  * with the saffron line showing how far the learner has come.
  */
 export function LearningPath() {
+  const { t } = useTranslation();
   return (
-    <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, position: 'relative' }} aria-label="Exemple de parcours">
+    <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0, position: 'relative' }} aria-label={t("Exemple de parcours")}>
       {STEPS.map((step, index) => {
         const reached = step.state === 'done' || step.state === 'current';
         const isLast = index === STEPS.length - 1;
@@ -50,8 +52,8 @@ export function LearningPath() {
               )}
             </Box>
             <Box sx={{ pb: isLast ? 0 : 2.5 }}>
-              <Typography sx={{ color: '#F4F7F6', fontWeight: 600, fontSize: '1.05rem' }}>{step.title}</Typography>
-              <Typography sx={{ color: 'rgba(244,247,246,0.65)', fontSize: '0.92rem' }}>{step.detail}</Typography>
+              <Typography sx={{ color: '#F4F7F6', fontWeight: 600, fontSize: '1.05rem' }}>{t(step.title)}</Typography>
+              <Typography sx={{ color: 'rgba(244,247,246,0.65)', fontSize: '0.92rem' }}>{t(step.detail)}</Typography>
             </Box>
           </Box>
         );

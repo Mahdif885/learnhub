@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Typography } from '@mui/material';
 
@@ -38,29 +39,30 @@ const QUESTIONS: { q: string; a: string }[] = [
 
 /** Frequently asked questions, for the public home page. */
 export function FaqSection() {
+  const { t } = useTranslation();
   return (
     <Box component="section" aria-labelledby="faq-title" sx={{ maxWidth: 880, mx: 'auto', px: 2, py: { xs: 6, md: 8 } }} id="faq">
       <Typography variant="h2" id="faq-title" sx={{ mb: 1 }}>
-        Questions fréquentes
+        {t("Questions fréquentes")}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 4, fontSize: '1.05rem' }}>
-        Tout ce qu'il faut savoir avant de commencer.
+        {t("Tout ce qu'il faut savoir avant de commencer.")}
       </Typography>
       <Box data-testid="faq">
         {QUESTIONS.map((item, index) => (
           <Accordion
-            key={item.q}
+            key={t(item.q)}
             disableGutters
             elevation={0}
             sx={{ border: 1, borderColor: 'divider', '&:not(:last-of-type)': { borderBottom: 0 }, '&::before': { display: 'none' }, bgcolor: 'background.paper' }}
           >
             <AccordionSummary expandIcon={<ExpandMore />} aria-controls={`faq-${index}-content`} id={`faq-${index}-header`}>
               <Typography component="h3" sx={{ fontWeight: 600, fontSize: '1.02rem' }}>
-                {item.q}
+                {t(item.q)}
               </Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Typography color="text.secondary">{item.a}</Typography>
+              <Typography color="text.secondary">{t(item.a)}</Typography>
             </AccordionDetails>
           </Accordion>
         ))}

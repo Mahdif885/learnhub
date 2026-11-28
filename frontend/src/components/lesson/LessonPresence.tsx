@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useSubscription } from '../../realtime/RealtimeProvider';
@@ -7,6 +8,7 @@ import { useSubscription } from '../../realtime/RealtimeProvider';
  * shown only when someone else is there. Nothing about who: just the number.
  */
 export function LessonPresence({ lessonId }: { lessonId: number }) {
+  const { t } = useTranslation();
   const [count, setCount] = useState<{ lessonId: number; count: number } | null>(null);
   useSubscription<{ lessonId: number; count: number }>(`/topic/lessons/${lessonId}/presence`, (event) => setCount(event));
   const others = count && count.lessonId === lessonId ? count.count - 1 : 0;
@@ -30,7 +32,7 @@ export function LessonPresence({ lessonId }: { lessonId: number }) {
         }}
       />
       <Typography variant="body2">
-        {others === 1 ? '1 autre personne suit' : `${others} autres personnes suivent`} cette leçon en ce moment
+        {t('{{count}} autre personne suit cette leçon en ce moment', { count: others })}
       </Typography>
     </Box>
   );

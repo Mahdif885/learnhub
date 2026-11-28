@@ -30,9 +30,19 @@ class InvoicePdfGeneratorTest {
                     .contains("amira@example.tn")
                     .contains("Bases de données et SQL")
                     .contains("49,00 €")
+                    .contains("41,18 €")
+                    .contains("TVA (19 %)")
+                    .contains("7,82 €")
                     .contains("Document de démonstration")
                     .contains("20 novembre 2026");
         }
+    }
+
+    @Test
+    void worksOutTheVatFromATaxIncludedPrice() {
+        assertThat(InvoicePdfGenerator.netCents(4900)).isEqualTo(4118);
+        assertThat(InvoicePdfGenerator.netCents(990)).isEqualTo(832);
+        assertThat(InvoicePdfGenerator.netCents(0)).isZero();
     }
 
     @Test

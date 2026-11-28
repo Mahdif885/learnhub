@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import ArticleOutlined from '@mui/icons-material/ArticleOutlined';
 import CheckCircle from '@mui/icons-material/CheckCircle';
 import LockOutlined from '@mui/icons-material/LockOutlined';
@@ -42,13 +43,14 @@ export function CourseOutline({
   passedQuizIds?: number[];
   dense?: boolean;
 }) {
+  const { t } = useTranslation();
   const completed = new Set(completedLessonIds);
   const passed = new Set(passedQuizIds);
   if (modules.length === 0) {
-    return <Typography color="text.secondary">Le programme de ce cours n'est pas encore disponible.</Typography>;
+    return <Typography color="text.secondary">{t("Le programme de ce cours n'est pas encore disponible.")}</Typography>;
   }
   return (
-    <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0 }} aria-label="Programme du cours">
+    <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0 }} aria-label={t("Programme du cours")}>
       {modules.map((module, index) => {
         const isLast = index === modules.length - 1;
         const seconds = module.lessons.reduce((sum, l) => sum + (l.durationSeconds ?? 0), 0);
@@ -60,7 +62,7 @@ export function CourseOutline({
           <Box component="li" key={module.id} sx={{ display: 'grid', gridTemplateColumns: '24px 1fr', columnGap: 1.5 }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <Box
-                aria-label={state === 'done' ? 'Module terminé' : undefined}
+                aria-label={state === 'done' ? t('Module terminé') : undefined}
                 sx={{
                   mt: 0.75,
                   width: 14,
@@ -110,7 +112,7 @@ export function CourseOutline({
                       }}
                     >
                       {isDone ? (
-                        <CheckCircle fontSize="small" sx={{ color: tokens.saffron }} aria-label="Terminée" data-testid="lesson-done" />
+                        <CheckCircle fontSize="small" sx={{ color: tokens.saffron }} aria-label={t("Terminée")} data-testid="lesson-done" />
                       ) : (
                         <Icon fontSize="small" sx={{ color: current ? 'primary.main' : 'text.secondary' }} />
                       )}
@@ -119,13 +121,13 @@ export function CourseOutline({
                       </Typography>
                       {lesson.preview && !dense && (
                         <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600 }}>
-                          Aperçu gratuit
+                          {t("Aperçu gratuit")}
                         </Typography>
                       )}
                       <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
                         {formatDuration(lesson.durationSeconds)}
                       </Typography>
-                      {!open && <LockOutlined fontSize="small" aria-label="Réservé aux inscrits" />}
+                      {!open && <LockOutlined fontSize="small" aria-label={t("Réservé aux inscrits")} />}
                     </Box>
                   );
                   return (
@@ -184,10 +186,10 @@ export function CourseOutline({
                       </Box>
                       {open ? (
                         <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: 'nowrap', color: isPassed ? 'text.secondary' : 'primary.main' }}>
-                          {isPassed ? 'Réussi' : 'Passer le quiz'}
+                          {isPassed ? t('Réussi') : t('Passer le quiz')}
                         </Typography>
                       ) : (
-                        <LockOutlined fontSize="small" aria-label="Réservé aux inscrits" />
+                        <LockOutlined fontSize="small" aria-label={t("Réservé aux inscrits")} />
                       )}
                     </Box>
                   );

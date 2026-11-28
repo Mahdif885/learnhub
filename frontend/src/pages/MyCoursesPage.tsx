@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Button, Chip, LinearProgress, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { tokens } from '../theme/theme';
 
 /** Courses the learner is enrolled in, most recently opened first. */
 export function MyCoursesPage() {
+  const { t } = useTranslation();
   const enrollments = useQuery({ queryKey: ['enrollments'], queryFn: catalogApi.myEnrollments });
   const hasCompleted = enrollments.data?.some((e) => e.status === 'COMPLETED') ?? false;
   const certificates = useQuery({ queryKey: ['certificates'], queryFn: certificateApi.mine, enabled: hasCompleted });
@@ -19,10 +21,10 @@ export function MyCoursesPage() {
   return (
     <Box sx={{ maxWidth: 960 }}>
       <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
-        Mes cours
+        {t("Mes cours")}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 4 }}>
-        Reprenez vos formations là où vous les avez laissées.
+        {t("Reprenez vos formations là où vous les avez laissées.")}
       </Typography>
 
       {enrollments.isLoading && <Loading />}
@@ -31,10 +33,10 @@ export function MyCoursesPage() {
       {enrollments.data?.length === 0 && (
         <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
           <Typography variant="h4" component="p">
-            Vous n'êtes inscrit à aucun cours.
+            {t("Vous n'êtes inscrit à aucun cours.")}
           </Typography>
           <Button variant="contained" component={RouterLink} to="/catalog">
-            Parcourir le catalogue
+            {t("Parcourir le catalogue")}
           </Button>
         </Stack>
       )}
@@ -54,7 +56,7 @@ export function MyCoursesPage() {
                         {course.title}
                       </Typography>
                       {enrollment.status === 'COMPLETED' && (
-                        <Chip size="small" label="Terminé" sx={{ bgcolor: tokens.saffron, color: tokens.ink, fontWeight: 600 }} />
+                        <Chip size="small" label={t("Terminé")} sx={{ bgcolor: tokens.saffron, color: tokens.ink, fontWeight: 600 }} />
                       )}
                     </Stack>
                     <Typography variant="body2" color="text.secondary">
@@ -63,7 +65,7 @@ export function MyCoursesPage() {
                   </Box>
                   <Box>
                     <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
-                      <Typography variant="body2">Progression</Typography>
+                      <Typography variant="body2">{t("Progression")}</Typography>
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>
                         {percent} %
                       </Typography>
@@ -82,13 +84,13 @@ export function MyCoursesPage() {
                       to={enrollment.resumeLessonId ? `/learn/${course.slug}/${enrollment.resumeLessonId}` : `/catalog/${course.slug}`}
                       data-testid="continue-course"
                     >
-                      {enrollment.status === 'COMPLETED' ? 'Revoir le cours' : percent > 0 ? 'Continuer' : 'Commencer'}
+                      {enrollment.status === 'COMPLETED' ? t('Revoir le cours') : percent > 0 ? t('Continuer') : t('Commencer')}
                     </Button>
                     <Button component={RouterLink} to={`/catalog/${course.slug}`} sx={{ ml: 1 }}>
-                      Programme
+                      {t("Programme")}
                     </Button>
                     {certificateFor(course.id) && (
-                      <DownloadCertificateButton certificate={certificateFor(course.id)!} label="Certificat" sx={{ ml: 1 }} />
+                      <DownloadCertificateButton certificate={certificateFor(course.id)!} label={t("Certificat")} sx={{ ml: 1 }} />
                     )}
                   </Box>
                 </Box>

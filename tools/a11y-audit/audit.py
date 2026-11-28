@@ -1,5 +1,5 @@
 # Accessibility audit: renders every screen with mocked API data, runs axe-core, flags horizontal scroll.
-# Usage: python audit.py <width> <light|dark>  (frontend served on http://localhost:4173)
+# Usage: python audit.py <width> <light|dark> [fr|en|ar]  (frontend served on http://localhost:4173)
 import asyncio, json, re, sys
 sys.path.insert(0, '.')
 import mocks as M
@@ -91,8 +91,10 @@ async def run(width):
                   return await route.fulfill(status=404, json={"message": "x"})
               return handler
             await pg.route('**/api/**', make(table))
+            await pg.goto('http://localhost:4173/login')
+            await pg.evaluate(f"localStorage.setItem('learnhub-lang', '{LANG}')")
             if role:
-                await pg.goto('http://localhost:4173/login'); await pg.evaluate("localStorage.setItem('learnhub.token','x')")
+                await pg.evaluate("localStorage.setItem('learnhub.token','x')")
             await pg.goto('http://localhost:4173' + path); await pg.wait_for_timeout(1500)
             await pg.evaluate(AXE + "; void 0")
             res = await pg.evaluate("""async () => { const r = await axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa','best-practice']});
@@ -107,7 +109,8 @@ async def run(width):
 if __name__ == '__main__':
     w = int(sys.argv[1]) if len(sys.argv) > 1 else 1280
     MODE = sys.argv[2] if len(sys.argv) > 2 else 'light'
+    LANG = sys.argv[3] if len(sys.argv) > 3 else 'fr'  # fr, en or ar (right to left)
     r = asyncio.run(run(w))
-    json.dump(r, open(f'audit_{w}_{MODE}.json', 'w'), ensure_ascii=False, indent=1)
+    json.dump(r, open(f'audit_{w}_{MODE}_{LANG}.json', 'w'), ensure_ascii=False, indent=1)
     for k, v in r.items():
         print(k, 'HSCROLL' if v['hscroll'] else '', [(x['id'], x['impact'], len(x['nodes'])) for x in v['violations']])

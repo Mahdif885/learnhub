@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import CheckBox from '@mui/icons-material/CheckBox';
 import CheckBoxOutlineBlank from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckCircle from '@mui/icons-material/CheckCircle';
@@ -10,8 +11,8 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 import { parseApiError } from '../../api/client';
 import { CHOICE_LETTERS, liveApi, type LivePlayerView } from '../../api/live';
 import { Loading } from '../../components/QueryState';
+import { LanguageMenu } from '../../components/LanguageMenu';
 import { LiveChoiceBars } from '../../components/live/LiveChoiceBars';
-import { plural } from '../../lib/format';
 import { tokens } from '../../theme/theme';
 
 type Seat = { participantId: string; nickname: string };
@@ -36,6 +37,7 @@ function writeSeat(code: string, seat: Seat | null) {
 
 /** /live/:code on a phone: pick a nickname, then answer each question as the trainer opens it. */
 export function LivePlayPage() {
+  const { t } = useTranslation();
   const { code = '' } = useParams();
   const queryClient = useQueryClient();
   const [seat, setSeat] = useState<Seat | null>(() => readSeat(code));
@@ -55,7 +57,7 @@ export function LivePlayPage() {
           {parseApiError(view.error).message}
         </Alert>
         <Link component={RouterLink} to="/live">
-          Saisir un autre code
+          {t("Saisir un autre code")}
         </Link>
       </LiveShell>
     );
@@ -80,9 +82,8 @@ export function LivePlayPage() {
   return (
     <LiveShell title={s.quizTitle} nickname={s.nickname}>
       {s.state === 'LOBBY' && (
-        <Waiting title={`Bienvenue, ${s.nickname} !`}>
-          Vous êtes dans la salle avec {plural(s.participantCount - 1, 'autre participant', 'autres participants')}. Le quiz
-          commence dès que le formateur le lance.
+        <Waiting title={t('Bienvenue, {{name}} !', { name: s.nickname })}>
+          {t('Vous êtes dans la salle avec {{count}} autre participant. Le quiz commence dès que le formateur le lance.', { count: s.participantCount - 1 })}
         </Waiting>
       )}
       {s.state === 'QUESTION' && s.question && (
@@ -95,8 +96,8 @@ export function LivePlayPage() {
       )}
       {s.state === 'REVEAL' && s.question && <Revealed view={s} />}
       {s.state === 'ENDED' && (
-        <Waiting title="Merci d'avoir participé !" done>
-          Le quiz est terminé. Le formateur affiche le bilan de la classe.
+        <Waiting title={t("Merci d'avoir participé !")} done>
+          {t("Le quiz est terminé. Le formateur affiche le bilan de la classe.")}
         </Waiting>
       )}
     </LiveShell>
@@ -104,18 +105,19 @@ export function LivePlayPage() {
 }
 
 function JoinForm({ code, view, onJoined }: { code: string; view: LivePlayerView; onJoined: (seat: Seat) => void }) {
+  const { t } = useTranslation();
   const [nickname, setNickname] = useState('');
   const join = useMutation({ mutationFn: () => liveApi.join(code, nickname), onSuccess: onJoined });
   if (view.state === 'ENDED') {
-    return <Waiting title="Cette session est terminée" done>Demandez le nouveau code au formateur.</Waiting>;
+    return <Waiting title={t("Cette session est terminée")} done>{t("Demandez le nouveau code au formateur.")}</Waiting>;
   }
   return (
     <Paper variant="outlined" sx={{ p: 3 }}>
       <Typography variant="h3" component="h1" sx={{ mb: 1 }}>
-        Choisissez un pseudo
+        {t("Choisissez un pseudo")}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Il s'affiche au tableau pendant l'attente. Vos réponses restent anonymes : seul le nombre de réponses par choix est montré.
+        {t("Il s'affiche au tableau pendant l'attente. Vos réponses restent anonymes : seul le nombre de réponses par choix est montré.")}
       </Typography>
       <Box
         component="form"
@@ -125,7 +127,7 @@ function JoinForm({ code, view, onJoined }: { code: string; view: LivePlayerView
         }}
       >
         <TextField
-          label="Pseudo"
+          label={t("Pseudo")}
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
           fullWidth
@@ -139,7 +141,7 @@ function JoinForm({ code, view, onJoined }: { code: string; view: LivePlayerView
           </Alert>
         )}
         <Button type="submit" variant="contained" size="large" fullWidth disabled={!nickname.trim() || join.isPending} sx={{ mt: 2 }} data-testid="live-join">
-          Entrer dans la salle
+          {t("Entrer dans la salle")}
         </Button>
       </Box>
     </Paper>
@@ -155,6 +157,7 @@ function AnswerForm({
   onAnswer: (choiceIds: number[]) => Promise<LivePlayerView>;
   onAnswered: (view: LivePlayerView) => void;
 }) {
+  const { t } = useTranslation();
   const question = view.question!;
   const multiple = question.type === 'MULTIPLE_CHOICE';
   const [picked, setPicked] = useState<number[]>(view.myChoiceIds);
@@ -164,14 +167,14 @@ function AnswerForm({
   return (
     <Box>
       <Typography color="text.secondary" sx={{ fontWeight: 600, mb: 0.5 }}>
-        Question {view.questionIndex + 1} sur {view.questionCount}
+        {t('Question {{n}} sur {{total}}', { n: view.questionIndex + 1, total: view.questionCount })}
       </Typography>
       <Typography variant="h4" component="h1" sx={{ mb: 2 }}>
         {question.text}
       </Typography>
       {multiple && (
         <Typography color="text.secondary" sx={{ mb: 1.5 }}>
-          Plusieurs réponses possibles : cochez-les puis envoyez.
+          {t("Plusieurs réponses possibles : cochez-les puis envoyez.")}
         </Typography>
       )}
       <Stack spacing={1.5} role={multiple ? 'group' : undefined} aria-label={multiple ? 'Réponses' : undefined}>
@@ -215,7 +218,7 @@ function AnswerForm({
           disabled={picked.length === 0 || send.isPending}
           onClick={() => send.mutate(picked)}
         >
-          Envoyer ma réponse
+          {t("Envoyer ma réponse")}
         </Button>
       )}
       <Box role="status" sx={{ mt: 2, minHeight: 24 }}>
@@ -224,7 +227,7 @@ function AnswerForm({
         ) : (
           sent.length > 0 && (
             <Typography color="success.main" sx={{ fontWeight: 600 }}>
-              Réponse envoyée. Vous pouvez changer d'avis jusqu'à ce que le formateur affiche les réponses.
+              {t("Réponse envoyée. Vous pouvez changer d'avis jusqu'à ce que le formateur affiche les réponses.")}
             </Typography>
           )
         )}
@@ -234,14 +237,15 @@ function AnswerForm({
 }
 
 function Revealed({ view }: { view: LivePlayerView }) {
+  const { t } = useTranslation();
   const question = view.question!;
   const result = view.myResult;
   const banner =
     result === 'CORRECT'
-      ? { icon: <CheckCircle />, text: 'Bonne réponse !', color: 'success.main' }
+      ? { icon: <CheckCircle />, text: t('Bonne réponse !'), color: 'success.main' }
       : result === 'WRONG'
-        ? { icon: <HighlightOff />, text: 'Pas tout à fait.', color: 'error.main' }
-        : { icon: <HourglassEmpty />, text: 'Pas de réponse à cette question.', color: 'text.secondary' };
+        ? { icon: <HighlightOff />, text: t('Pas tout à fait.'), color: 'error.main' }
+        : { icon: <HourglassEmpty />, text: t('Pas de réponse à cette question.'), color: 'text.secondary' };
   return (
     <Box>
       <Stack direction="row" spacing={1} role="status" sx={{ alignItems: 'center', color: banner.color, mb: 2 }} data-testid="live-my-result">
@@ -260,7 +264,7 @@ function Revealed({ view }: { view: LivePlayerView }) {
         </Alert>
       )}
       <Typography color="text.secondary" sx={{ mt: 2 }}>
-        La question suivante s'affichera ici automatiquement.
+        {t("La question suivante s'affichera ici automatiquement.")}
       </Typography>
     </Box>
   );
@@ -295,14 +299,16 @@ function Waiting({ title, children, done = false }: { title: string; children: R
 
 /** Minimal frame for phones: no menu, no account. */
 export function LiveShell({ children, title, nickname }: { children: ReactNode; title?: string; nickname?: string | null }) {
+  const { t } = useTranslation();
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <Box component="header" sx={{ bgcolor: tokens.ink, color: '#F4F7F6' }}>
         <Container maxWidth="sm" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1.5 }}>
           <Typography sx={{ fontWeight: 700 }}>LearnHub</Typography>
           <Typography sx={{ opacity: 0.8, flex: 1, minWidth: 0 }} noWrap>
-            {title ? `· ${title}` : '· Quiz en direct'}
+            {title ? `· ${title}` : t('· Quiz en direct')}
           </Typography>
+          <LanguageMenu />
           {nickname && (
             <Typography sx={{ fontWeight: 600, color: tokens.saffron }} noWrap>
               {nickname}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { visuallyHidden } from '../../lib/a11y';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
@@ -10,17 +11,18 @@ import { tokens } from '../../theme/theme';
  * whenever the server pushes a notification.
  */
 export function NotificationFeed({ title = 'Activité récente', limit = 8 }: { title?: string; limit?: number }) {
+  const { t } = useTranslation();
   const notifications = useQuery({ queryKey: ['notifications'], queryFn: () => notificationApi.list(30) });
   const items = notifications.data?.items.slice(0, limit) ?? [];
 
   return (
     <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
       <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-        {title}
+        {t(title)}
       </Typography>
       {notifications.isSuccess && items.length === 0 && (
         <Typography color="text.secondary" data-testid="feed-empty">
-          Rien pour le moment. Les inscriptions, quiz corrigés, cours terminés et certificats apparaîtront ici.
+          {t("Rien pour le moment. Les inscriptions, quiz corrigés, cours terminés et certificats apparaîtront ici.")}
         </Typography>
       )}
       <Stack component="ol" spacing={1.75} sx={{ listStyle: 'none', m: 0, p: 0 }} data-testid="feed">
@@ -32,7 +34,7 @@ export function NotificationFeed({ title = 'Activité récente', limit = 8 }: { 
             />
             <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontWeight: 600 }}>
-                {!item.read && <Box component="span" sx={visuallyHidden}>Non lue : </Box>}
+                {!item.read && <Box component="span" sx={visuallyHidden}>{t("Non lue :")} </Box>}
                 {item.title}
               </Typography>
               <Typography color="text.secondary">{item.message}</Typography>

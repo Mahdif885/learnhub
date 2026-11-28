@@ -105,8 +105,15 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 | Action | À dire |
 |---|---|
 | Apprenante : ouvrir le cours **SQL** (payant), **Acheter ce cours**, payer sur la page simulée | « Cours à l'unité ou abonnement Premium, avec Stripe en mode test, ou un paiement simulé pour la démonstration. L'accès n'est donné que lorsque le prestataire confirme le paiement. » |
-| **Mes achats** : **Facture (PDF)** | « Chaque achat a sa facture PDF, générée avec PDFBox comme les certificats. Elle indique clairement qu'il s'agit d'un paiement de test. » |
+| **Mes achats** : **Facture (PDF)** | « Chaque achat a sa facture PDF, générée avec PDFBox comme les certificats : numéro, montant HT, TVA à 19 % et total TTC. Elle indique clairement qu'il s'agit d'un paiement de test. » |
 | Se connecter en `admin@learnhub.local` / `Admin123!` : tableau de bord | « L'administratrice voit le chiffre d'affaires, les questions sans réponse, les derniers avis, et peut modérer. » |
+
+### 9. Arabe et anglais (30 s)
+
+| Action | À dire |
+|---|---|
+| Bouton **FR** en haut, choisir **العربية** | « L'interface existe en français, en anglais et en arabe. En arabe, toute la mise en page se retourne de droite à gauche : menu à droite, flèches inversées. Le contenu des cours reste dans la langue du formateur, et chaque paragraphe garde son propre sens d'écriture. » |
+| Revenir en français | Plan B : si une page n'est pas encore traduite, son texte reste en français ; les parcours principaux (accueil, connexion, catalogue, tableau de bord, leçon, quiz en direct) sont traduits. |
 
 ### Conclusion (30 s)
 
@@ -136,4 +143,4 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 | Comment testez-vous ? | 41 tests unitaires ; 27 tests d'intégration sur une vraie base PostgreSQL (Testcontainers), dont un client STOMP et un faux serveur Stripe ; scénarios Selenium avec Page Objects ; analyse d'accessibilité axe sur 43 écrans ; CI GitHub Actions |
 | Les paiements sont-ils réels ? | non : Stripe en mode test ou paiement simulé. Vérification de la signature du webhook, objets relus auprès de Stripe, accès donné une seule fois. En euros, car Stripe ne prend pas le dinar ; pour la Tunisie, il faudrait une passerelle locale (Konnect, Flouci) |
 | L'IA envoie-t-elle des données à l'extérieur ? | non par défaut : le modèle tourne en local (Ollama). Avec Claude, seul le contenu du cours et la question partent ; jamais les quiz |
-| Que feriez-vous ensuite ? | codes promo, interface en arabe et en anglais, rappels d'apprentissage, application mobile ; voir la comparaison avec Coursera et Udemy |
+| Que feriez-vous ensuite ? | codes promo, traduction complète de l'espace formateur et administration, rappels d'apprentissage, application mobile ; voir la comparaison avec Coursera et Udemy |

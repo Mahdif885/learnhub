@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Button, LinearProgress, Link, Paper, Stack, Typography } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
@@ -26,12 +27,13 @@ const resumePath = (e: Enrollment) =>
 
 /** Learner home: where to pick up, how far they are, what happened lately. */
 export function LearnerDashboard({ firstName }: { firstName: string }) {
+  const { t } = useTranslation();
   const dashboard = useQuery({ queryKey: ['learner-dashboard'], queryFn: dashboardApi.learner });
 
   return (
     <Box sx={{ maxWidth: 1150 }}>
       <Typography variant="h2" component="h1" data-testid="dashboard-title" sx={{ mb: 3 }}>
-        Bonjour {firstName}
+        {t('Bonjour {{name}}', { name: firstName })}
       </Typography>
 
       {dashboard.isLoading && <Loading />}
@@ -53,45 +55,45 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
                 height={{ xs: 120, sm: '100%' }}
               />
               <Box sx={{ p: { xs: 2, sm: 3 } }}>
-                <Typography color="text.secondary">Reprendre là où vous vous êtes arrêté</Typography>
+                <Typography color="text.secondary">{t("Reprendre là où vous vous êtes arrêté")}</Typography>
                 <Typography variant="h3" component="h2" sx={{ mb: 2 }}>
                   {dashboard.data.resume.course.title}
                 </Typography>
                 <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5, maxWidth: 420 }}>
-                  <Typography variant="body2">Progression</Typography>
+                  <Typography variant="body2">{t("Progression")}</Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {formatPercent(dashboard.data.resume.progressPercent)}
                   </Typography>
                 </Stack>
                 <Box sx={{ maxWidth: 420, mb: 2.5 }}>
-                  <ProgressBar value={dashboard.data.resume.progressPercent} label="Progression du cours" />
+                  <ProgressBar value={dashboard.data.resume.progressPercent} label={t("Progression du cours")} />
                 </Box>
                 <Button variant="contained" size="large" component={RouterLink} to={resumePath(dashboard.data.resume)}>
-                  Reprendre le cours
+                  {t("Reprendre le cours")}
                 </Button>
               </Box>
             </Paper>
           ) : (
             <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
               <Typography variant="h4" component="h2" sx={{ mb: 1 }}>
-                {dashboard.data.stats.completedCourses > 0 ? 'Tous vos cours sont terminés' : 'Commencez votre premier cours'}
+                {dashboard.data.stats.completedCourses > 0 ? t('Tous vos cours sont terminés') : t('Commencez votre premier cours')}
               </Typography>
               <Typography color="text.secondary" sx={{ mb: 2 }}>
-                Parcourez le catalogue pour trouver une nouvelle formation.
+                {t("Parcourez le catalogue pour trouver une nouvelle formation.")}
               </Typography>
               <Button variant="contained" component={RouterLink} to="/catalog">
-                Parcourir le catalogue
+                {t("Parcourir le catalogue")}
               </Button>
             </Paper>
           )}
 
           <StatGrid columns={5}>
-            <StatTile label="Cours en cours" value={dashboard.data.stats.activeCourses} />
-            <StatTile label="Cours terminés" value={dashboard.data.stats.completedCourses} />
-            <StatTile label="Leçons terminées" value={dashboard.data.stats.lessonsCompleted} />
-            <StatTile label="Temps d'apprentissage" value={formatDuration(dashboard.data.stats.timeSpentSeconds) || '0 min'} />
+            <StatTile label={t("Cours en cours")} value={dashboard.data.stats.activeCourses} />
+            <StatTile label={t("Cours terminés")} value={dashboard.data.stats.completedCourses} />
+            <StatTile label={t("Leçons terminées")} value={dashboard.data.stats.lessonsCompleted} />
+            <StatTile label={t("Temps d'apprentissage")} value={formatDuration(dashboard.data.stats.timeSpentSeconds) || '0 min'} />
             <StatTile
-              label="Score moyen aux quiz"
+              label={t("Score moyen aux quiz")}
               value={dashboard.data.stats.averageQuizScore === null ? '–' : formatPercent(dashboard.data.stats.averageQuizScore)}
             />
           </StatGrid>
@@ -101,7 +103,7 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
               {dashboard.data.inProgress.length > 1 && (
                 <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
                   <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-                    Vos cours en cours
+                    {t("Vos cours en cours")}
                   </Typography>
                   <Stack component="ul" spacing={2} sx={{ listStyle: 'none', m: 0, p: 0 }}>
                     {dashboard.data.inProgress.map((e) => (
@@ -114,7 +116,7 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
                             {formatPercent(e.progressPercent)}
                           </Typography>
                         </Stack>
-                        <ProgressBar value={e.progressPercent} label={`Progression : ${e.course.title}`} />
+                        <ProgressBar value={e.progressPercent} label={t('Progression : {{title}}', { title: e.course.title })} />
                       </Box>
                     ))}
                   </Stack>
@@ -123,10 +125,10 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
 
               <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
                 <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-                  Derniers quiz
+                  {t("Derniers quiz")}
                 </Typography>
                 {dashboard.data.recentAttempts.length === 0 ? (
-                  <Typography color="text.secondary">Vos résultats de quiz apparaîtront ici.</Typography>
+                  <Typography color="text.secondary">{t("Vos résultats de quiz apparaîtront ici.")}</Typography>
                 ) : (
                   <Stack component="ul" spacing={1.5} sx={{ listStyle: 'none', m: 0, p: 0 }}>
                     {dashboard.data.recentAttempts.map((a, i) => (
@@ -142,7 +144,7 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
                         <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
                           <Typography sx={{ fontWeight: 600 }}>{formatPercent(a.percentage)}</Typography>
                           <Typography variant="body2" color={a.passed ? 'success.main' : 'text.secondary'}>
-                            {a.passed ? 'Réussi' : 'Non réussi'}
+                            {a.passed ? t('Réussi') : t('Non réussi')}
                           </Typography>
                         </Box>
                       </Stack>
@@ -156,10 +158,10 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
               <NotificationFeed />
               <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 } }}>
                 <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
-                  Certificats
+                  {t("Certificats")}
                 </Typography>
                 {dashboard.data.certificates.length === 0 ? (
-                  <Typography color="text.secondary">Terminez un cours à 100 % pour obtenir votre premier certificat.</Typography>
+                  <Typography color="text.secondary">{t("Terminez un cours à 100 % pour obtenir votre premier certificat.")}</Typography>
                 ) : (
                   <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, p: 0, mb: 1.5 }}>
                     {dashboard.data.certificates.map((c) => (
@@ -174,7 +176,7 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
                 )}
                 {dashboard.data.stats.certificates > 0 && (
                   <Button component={RouterLink} to="/certificates">
-                    Voir mes certificats
+                    {t("Voir mes certificats")}
                   </Button>
                 )}
               </Paper>
