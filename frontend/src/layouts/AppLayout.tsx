@@ -31,6 +31,8 @@ import {
 } from '@mui/material';
 import { useState, type ReactNode } from 'react';
 import { Link as RouterLink, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { LanguageMenu } from '../components/LanguageMenu';
 import { VerifyEmailBanner } from '../components/VerifyEmailBanner';
 import { useAuth } from '../auth/AuthContext';
 import { Logo } from '../components/Logo';
@@ -70,6 +72,7 @@ export function AppLayout() {
   const items = user
     ? NAV.filter((item) => !item.roles || item.roles.includes(user.role))
     : [{ to: '/', label: 'Accueil', icon: <HomeOutlined /> }, NAV[1]!, { to: '/premium', label: 'Premium', icon: <DiamondOutlined /> }];
+  const { t } = useTranslation();
   const effectiveMode = mode === 'system' ? systemMode : mode;
   // The most specific item wins: /studio/questions highlights "Questions", not "Mes formations"
   const activeTo = items
@@ -81,7 +84,7 @@ export function AppLayout() {
       <Toolbar sx={{ px: 2.5 }}>
         <Logo />
       </Toolbar>
-      <List component="nav" aria-label="Navigation principale" sx={{ px: 1.5, py: 1 }}>
+      <List component="nav" aria-label={t('Navigation principale')} sx={{ px: 1.5, py: 1 }}>
         {items.map((item) => {
           const active = item.to === activeTo;
           return (
@@ -98,7 +101,7 @@ export function AppLayout() {
               }}
             >
               <ListItemIcon sx={{ minWidth: 38, color: active ? 'primary.main' : 'text.secondary' }}>{item.icon}</ListItemIcon>
-              <ListItemText primary={item.label} />
+              <ListItemText primary={t(item.label)} />
             </ListItemButton>
           );
         })}
@@ -128,7 +131,7 @@ export function AppLayout() {
           '&:focus': { top: 12 },
         }}
       >
-        Aller au contenu principal
+        {t('Aller au contenu principal')}
       </Box>
       <AppBar
         position="fixed"
@@ -145,18 +148,19 @@ export function AppLayout() {
         <Toolbar sx={{ gap: 1 }}>
           <IconButton
             edge="start"
-            aria-label="Ouvrir le menu"
+            aria-label={t('Ouvrir le menu')}
             onClick={() => setMobileOpen(true)}
             sx={{ display: { md: 'none' } }}
           >
             <MenuIcon />
           </IconButton>
           <Box sx={{ flex: 1 }} />
+          <LanguageMenu />
           {user && <RealtimeStatus />}
           {user && <NotificationBell />}
-          <Tooltip title={effectiveMode === 'dark' ? 'Thème clair' : 'Thème sombre'}>
+          <Tooltip title={effectiveMode === 'dark' ? t('Thème clair') : t('Thème sombre')}>
             <IconButton
-              aria-label="Changer de thème"
+              aria-label={t('Changer de thème')}
               onClick={() => setMode(effectiveMode === 'dark' ? 'light' : 'dark')}
             >
               {effectiveMode === 'dark' ? <LightModeOutlined /> : <DarkModeOutlined />}
@@ -166,7 +170,7 @@ export function AppLayout() {
             <>
             <IconButton
               data-testid="user-menu"
-              aria-label="Mon compte"
+              aria-label={t('Mon compte')}
               aria-haspopup="menu"
               onClick={(event) => setMenuAnchor(event.currentTarget)}
             >
@@ -190,25 +194,25 @@ export function AppLayout() {
                   {user.email}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {ROLE_LABELS[user.role]}
+                  {t(ROLE_LABELS[user.role])}
                 </Typography>
               </Box>
               <Divider />
               <MenuItem component={RouterLink} to="/profile" onClick={() => setMenuAnchor(null)} data-testid="profile-link">
-                Mon profil
+                {t('Mon profil')}
               </MenuItem>
               <MenuItem data-testid="logout" onClick={logout}>
-                Se déconnecter
+                {t('Se déconnecter')}
               </MenuItem>
             </Menu>
             </>
           ) : (
             <>
               <Button component={RouterLink} to="/login" state={{ from: location.pathname }} data-testid="guest-login">
-                Se connecter
+                {t('Se connecter')}
               </Button>
               <Button component={RouterLink} to="/register" variant="contained" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
-                Créer un compte
+                {t('Créer un compte')}
               </Button>
             </>
           )}

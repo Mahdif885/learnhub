@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import SearchIcon from '@mui/icons-material/Search';
 import {
   Box,
@@ -22,6 +23,7 @@ const PAGE_SIZE = 12;
 
 /** Published courses. Filters live in the URL so a filtered catalog can be shared or bookmarked. */
 export function CatalogPage() {
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const category = params.get('category') ?? '';
@@ -64,10 +66,10 @@ export function CatalogPage() {
   return (
     <Box sx={{ maxWidth: 1200 }}>
       <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
-        Catalogue
+        {t("Catalogue")}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Choisissez une formation, découvrez son programme et inscrivez-vous en un clic.
+        {t("Choisissez une formation, découvrez son programme et inscrivez-vous en un clic.")}
       </Typography>
 
       <Box
@@ -75,7 +77,7 @@ export function CatalogPage() {
         sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}
       >
         <TextField
-          label="Rechercher une formation"
+          label={t("Rechercher une formation")}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           sx={{ gridColumn: '1 / -1' }}
@@ -90,36 +92,36 @@ export function CatalogPage() {
             },
           }}
         />
-        <TextField select label="Catégorie" value={category} onChange={(event) => update({ category: event.target.value })}>
-          <MenuItem value="">Toutes les catégories</MenuItem>
+        <TextField select label={t("Catégorie")} value={category} onChange={(event) => update({ category: event.target.value })}>
+          <MenuItem value="">{t("Toutes les catégories")}</MenuItem>
           {categories.data?.map((c) => (
             <MenuItem key={c.id} value={c.slug}>
               {c.name}
             </MenuItem>
           ))}
         </TextField>
-        <TextField select label="Niveau" value={level} onChange={(event) => update({ level: event.target.value })}>
-          <MenuItem value="">Tous les niveaux</MenuItem>
+        <TextField select label={t("Niveau")} value={level} onChange={(event) => update({ level: event.target.value })}>
+          <MenuItem value="">{t("Tous les niveaux")}</MenuItem>
           {(Object.keys(LEVEL_LABELS) as CourseLevel[]).map((value) => (
             <MenuItem key={value} value={value}>
               {LEVEL_LABELS[value]}
             </MenuItem>
           ))}
         </TextField>
-        <TextField select label="Prix" value={price} onChange={(event) => update({ price: event.target.value })} data-testid="catalog-price">
-          <MenuItem value="">Tous les prix</MenuItem>
-          <MenuItem value="free">Gratuits</MenuItem>
-          <MenuItem value="paid">Payants</MenuItem>
+        <TextField select label={t("Prix")} value={price} onChange={(event) => update({ price: event.target.value })} data-testid="catalog-price">
+          <MenuItem value="">{t("Tous les prix")}</MenuItem>
+          <MenuItem value="free">{t("Gratuits")}</MenuItem>
+          <MenuItem value="paid">{t("Payants")}</MenuItem>
         </TextField>
-        <TextField select label="Trier par" value={sort} onChange={(event) => update({ sort: event.target.value })} data-testid="catalog-sort">
-          <MenuItem value="">Les plus récents</MenuItem>
-          <MenuItem value="popular">Les plus suivis</MenuItem>
-          <MenuItem value="rating">Les mieux notés</MenuItem>
-          <MenuItem value="price">Prix croissant</MenuItem>
+        <TextField select label={t("Trier par")} value={sort} onChange={(event) => update({ sort: event.target.value })} data-testid="catalog-sort">
+          <MenuItem value="">{t("Les plus récents")}</MenuItem>
+          <MenuItem value="popular">{t("Les plus suivis")}</MenuItem>
+          <MenuItem value="rating">{t("Les mieux notés")}</MenuItem>
+          <MenuItem value="price">{t("Prix croissant")}</MenuItem>
         </TextField>
       </Box>
 
-      {courses.isLoading && <Loading label="Chargement du catalogue" />}
+      {courses.isLoading && <Loading label={t("Chargement du catalogue")} />}
       {courses.isError && <ErrorState error={courses.error} onRetry={() => courses.refetch()} />}
 
       {courses.data && (
@@ -131,7 +133,7 @@ export function CatalogPage() {
           {courses.data.content.length === 0 ? (
             <Stack spacing={2} sx={{ alignItems: 'flex-start', py: 4 }}>
               <Typography variant="h4" component="p">
-                {filtered ? 'Aucune formation ne correspond à ces critères.' : 'Aucune formation publiée pour le moment.'}
+                {filtered ? t('Aucune formation ne correspond à ces critères.') : t('Aucune formation publiée pour le moment.')}
               </Typography>
               {filtered && (
                 <Button
@@ -141,7 +143,7 @@ export function CatalogPage() {
                     setParams(new URLSearchParams(), { replace: true });
                   }}
                 >
-                  Effacer les filtres
+                  {t("Effacer les filtres")}
                 </Button>
               )}
             </Stack>

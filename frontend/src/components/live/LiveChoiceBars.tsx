@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import CheckCircle from '@mui/icons-material/CheckCircle';
 import { Box, Stack, Typography } from '@mui/material';
 import { CHOICE_LETTERS, type LiveChoice } from '../../api/live';
@@ -8,6 +9,7 @@ import { visuallyHidden } from '../../lib/a11y';
  * {@code mine} outlines what this participant chose.
  */
 export function LiveChoiceBars({ choices, large = false, mine = [] }: { choices: LiveChoice[]; large?: boolean; mine?: number[] }) {
+  const { t } = useTranslation();
   const total = choices.reduce((sum, c) => sum + (c.count ?? 0), 0);
   return (
     <Stack component="ul" spacing={large ? 1.5 : 1} sx={{ listStyle: 'none', p: 0, m: 0 }}>
@@ -54,7 +56,7 @@ export function LiveChoiceBars({ choices, large = false, mine = [] }: { choices:
                 )}
                 {mine.includes(choice.id) && (
                   <Typography component="span" variant="body2" color="text.secondary" sx={{ ml: 1 }}>
-                    votre choix
+                    {t("votre choix")}
                   </Typography>
                 )}
               </Typography>

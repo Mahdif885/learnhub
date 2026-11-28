@@ -1,27 +1,52 @@
+import i18n, { currentLocale } from '../i18n';
 import type { CourseLevel, CourseStatus, LessonType } from '../types/course';
 
 export const LEVEL_LABELS: Record<CourseLevel, string> = {
-  BEGINNER: 'Débutant',
-  INTERMEDIATE: 'Intermédiaire',
-  ADVANCED: 'Avancé',
+  get BEGINNER() {
+    return i18n.t('Débutant');
+  },
+  get INTERMEDIATE() {
+    return i18n.t('Intermédiaire');
+  },
+  get ADVANCED() {
+    return i18n.t('Avancé');
+  },
 };
 
 export const STATUS_LABELS: Record<CourseStatus, string> = {
-  DRAFT: 'Brouillon',
-  PUBLISHED: 'Publié',
-  ARCHIVED: 'Archivé',
+  get DRAFT() {
+    return i18n.t('Brouillon');
+  },
+  get PUBLISHED() {
+    return i18n.t('Publié');
+  },
+  get ARCHIVED() {
+    return i18n.t('Archivé');
+  },
 };
 
 export const LESSON_TYPE_LABELS: Record<LessonType, string> = {
-  VIDEO: 'Vidéo',
-  DOCUMENT: 'Document',
-  TEXT: 'Texte',
+  get VIDEO() {
+    return i18n.t('Vidéo');
+  },
+  get DOCUMENT() {
+    return i18n.t('Document');
+  },
+  get TEXT() {
+    return i18n.t('Texte');
+  },
 };
 
 export const LANGUAGE_LABELS: Record<string, string> = {
-  fr: 'Français',
-  en: 'Anglais',
-  ar: 'Arabe',
+  get fr() {
+    return i18n.t('Français');
+  },
+  get en() {
+    return i18n.t('Anglais');
+  },
+  get ar() {
+    return i18n.t('Arabe');
+  },
 };
 
 /** 5400 -> "1 h 30", 720 -> "12 min", 40 -> "1 min". */
@@ -42,7 +67,7 @@ export function formatFileSize(bytes: number): string {
 
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(iso).toLocaleDateString(currentLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
@@ -55,9 +80,15 @@ export function courseDuration(totalSeconds: number, estimatedMinutes: number | 
 }
 
 export const QUESTION_TYPE_LABELS: Record<'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'TRUE_FALSE', string> = {
-  SINGLE_CHOICE: 'Choix unique',
-  MULTIPLE_CHOICE: 'Choix multiple',
-  TRUE_FALSE: 'Vrai ou faux',
+  get SINGLE_CHOICE() {
+    return i18n.t('Choix unique');
+  },
+  get MULTIPLE_CHOICE() {
+    return i18n.t('Choix multiple');
+  },
+  get TRUE_FALSE() {
+    return i18n.t('Vrai ou faux');
+  },
 };
 
 /** 66.7 -> "66,7 %", 100 -> "100 %". */
@@ -82,20 +113,20 @@ export function formatClock(totalSeconds: number): string {
 
 export function formatDateTime(iso: string | null | undefined): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return new Date(iso).toLocaleString(currentLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 /** "19,00 €" from cents and an ISO currency code. */
 export function formatPrice(cents: number, currency = 'eur'): string {
-  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
+  return new Intl.NumberFormat(currentLocale(), { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
 }
 
-const relative = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
 /** "à l'instant", "il y a 5 minutes", "hier", then the date after a week. */
 export function formatRelative(iso: string, now = Date.now()): string {
   const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
   const abs = Math.abs(seconds);
-  if (abs < 45) return "à l'instant";
+  const relative = new Intl.RelativeTimeFormat(currentLocale(), { numeric: 'auto' });
+  if (abs < 45) return i18n.t("à l'instant");
   if (abs < 3600) return relative.format(Math.round(seconds / 60), 'minute');
   if (abs < 86400) return relative.format(Math.round(seconds / 3600), 'hour');
   if (abs < 7 * 86400) return relative.format(Math.round(seconds / 86400), 'day');

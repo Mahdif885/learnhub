@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Alert,
@@ -33,6 +34,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export function RegisterPage() {
+  const { t } = useTranslation();
   const { register: signUp } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -66,10 +68,10 @@ export function RegisterPage() {
   return (
     <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
       <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
-        Créer un compte
+        {t("Créer un compte")}
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 4 }}>
-        Gratuit, et prêt en moins d'une minute.
+        {t("Gratuit, et prêt en moins d'une minute.")}
       </Typography>
 
       <Stack spacing={2.5}>
@@ -77,7 +79,7 @@ export function RegisterPage() {
 
         <FormControl>
           <FormLabel id="role-label" sx={{ mb: 0.5 }}>
-            Je souhaite
+            {t("Je souhaite")}
           </FormLabel>
           <Controller
             name="role"
@@ -88,13 +90,13 @@ export function RegisterPage() {
                   value="APPRENANT"
                   data-testid="register-role-apprenant"
                   control={<Radio />}
-                  label="Suivre des cours"
+                  label={t("Suivre des cours")}
                 />
                 <FormControlLabel
                   value="FORMATEUR"
                   data-testid="register-role-formateur"
                   control={<Radio />}
-                  label="Enseigner"
+                  label={t("Enseigner")}
                 />
               </RadioGroup>
             )}
@@ -103,49 +105,49 @@ export function RegisterPage() {
 
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
           <TextField
-            label="Prénom"
+            label={t("Prénom")}
             autoComplete="given-name"
             {...register('firstName')}
             error={Boolean(errors.firstName)}
-            helperText={errors.firstName?.message}
+            helperText={errors.firstName?.message && t(errors.firstName.message)}
             slotProps={{ htmlInput: { 'data-testid': 'register-firstname' } }}
           />
           <TextField
-            label="Nom"
+            label={t("Nom")}
             autoComplete="family-name"
             {...register('lastName')}
             error={Boolean(errors.lastName)}
-            helperText={errors.lastName?.message}
+            helperText={errors.lastName?.message && t(errors.lastName.message)}
             slotProps={{ htmlInput: { 'data-testid': 'register-lastname' } }}
           />
         </Box>
         <TextField
-          label="Adresse e-mail"
+          label={t("Adresse e-mail")}
           type="email"
           autoComplete="email"
           {...register('email')}
           error={Boolean(errors.email)}
-          helperText={errors.email?.message}
+          helperText={errors.email?.message && t(errors.email.message)}
           slotProps={{ htmlInput: { 'data-testid': 'register-email' } }}
         />
         <TextField
-          label="Mot de passe"
+          label={t("Mot de passe")}
           type="password"
           autoComplete="new-password"
           {...register('password')}
           error={Boolean(errors.password)}
-          helperText={errors.password?.message ?? '8 caractères minimum, avec une lettre et un chiffre'}
+          helperText={errors.password?.message ? t(errors.password.message) : t('8 caractères minimum, avec une lettre et un chiffre')}
           slotProps={{ htmlInput: { 'data-testid': 'register-password' } }}
         />
         <Button type="submit" variant="contained" size="large" disabled={isSubmitting} data-testid="register-submit">
-          {isSubmitting ? 'Création du compte…' : 'Créer mon compte'}
+          {isSubmitting ? t('Création du compte…') : t('Créer mon compte')}
         </Button>
       </Stack>
 
       <Typography sx={{ mt: 3 }} color="text.secondary">
-        Déjà inscrit ?{' '}
+        {t("Déjà inscrit ?")}{' '}
         <Link component={RouterLink} to="/login" sx={{ fontWeight: 600 }}>
-          Se connecter
+          {t("Se connecter")}
         </Link>
       </Typography>
     </Box>

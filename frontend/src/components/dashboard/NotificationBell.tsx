@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
 import { Badge, Box, Divider, IconButton, Menu, MenuItem, Typography } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
@@ -25,6 +26,7 @@ const REFRESHED_BY_NOTIFICATIONS = [
  * It also owns the live subscription, so every page stays up to date.
  */
 export function NotificationBell() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const navigate = useNavigate();
@@ -45,7 +47,7 @@ export function NotificationBell() {
   return (
     <>
       <IconButton
-        aria-label={unread > 0 ? `Notifications, ${unread} non lue${unread > 1 ? 's' : ''}` : 'Notifications'}
+        aria-label={unread > 0 ? t('Notifications, {{count}} non lue', { count: unread }) : t('Notifications')}
         aria-haspopup="menu"
         data-testid="notification-bell"
         onClick={(event) => {
@@ -65,11 +67,11 @@ export function NotificationBell() {
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{ paper: { sx: { width: 360, maxWidth: 'calc(100vw - 32px)' } } }}
       >
-        <Typography sx={{ px: 2, py: 1, fontWeight: 600 }}>Notifications</Typography>
+        <Typography sx={{ px: 2, py: 1, fontWeight: 600 }}>{t("Notifications")}</Typography>
         <Divider />
         {items.length === 0 ? (
           <Typography color="text.secondary" sx={{ px: 2, py: 1.5 }}>
-            Aucune notification pour le moment.
+            {t("Aucune notification pour le moment.")}
           </Typography>
         ) : (
           items.map((item) => {
