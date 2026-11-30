@@ -30,7 +30,18 @@ public class StudioPage extends BasePage {
                     + " + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' atPoint=' + (top ? top.tagName + '.' + top.className : 'none')"
                     + " + ' active=' + document.activeElement.tagName + ' scroll=' + window.scrollY + ' inner=' + window.innerWidth + 'x' + window.innerHeight;");
             System.out.println("[e2e] first click on new-course opened nothing: " + state);
+            org.openqa.selenium.JavascriptExecutor js = (org.openqa.selenium.JavascriptExecutor) driver;
+            js.executeScript("window.__log = [];"
+                    + "['pointerdown','mousedown','mouseup','click','keydown','focusin'].forEach(t => document.addEventListener(t, e => window.__log.push(t + ':' + e.target.tagName + (e.target.dataset && e.target.dataset.testid ? '#' + e.target.dataset.testid : '') + (e.key ? ' ' + e.key : '')), true));"
+                    + "new MutationObserver(ms => ms.forEach(m => { m.addedNodes.forEach(n => n.nodeType === 1 && window.__log.push('+' + n.tagName + '.' + String(n.className).slice(0, 40) + ' role=' + (n.querySelector && n.querySelector('[role=dialog]') ? 'dialog' : '-')));"
+                    + " m.removedNodes.forEach(n => n.nodeType === 1 && window.__log.push('-' + n.tagName + '.' + String(n.className).slice(0, 40))); })).observe(document.body, {childList: true, subtree: true});"
+                    + "window.addEventListener('error', e => window.__log.push('error ' + e.message));");
             clickable("new-course").click();
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            System.out.println("[e2e] second click (Selenium): " + js.executeScript("const l = window.__log.join(' | '); window.__log = []; return l + ' => dialogs=' + document.querySelectorAll('[role=dialog]').length;"));
+            js.executeScript("document.querySelector(\"[data-testid='new-course']\").click();");
+            try { Thread.sleep(1500); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); }
+            System.out.println("[e2e] third click (JavaScript): " + js.executeScript("const l = window.__log.join(' | '); window.__log = []; return l.slice(0, 1500) + ' => dialogs=' + document.querySelectorAll('[role=dialog]').length;"));
         }
         type("new-course-title", title);
         clickable("new-course-create").click();
