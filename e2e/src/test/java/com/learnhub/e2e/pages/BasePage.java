@@ -34,6 +34,21 @@ public abstract class BasePage {
         return wait.until(ExpectedConditions.elementToBeClickable(testId(id)));
     }
 
+    /**
+     * Clicks an element once it has stopped moving. A menu grows while it opens: clicking an item during the
+     * animation can land on its neighbour ("Mon profil" instead of "Se déconnecter").
+     */
+    protected void clickWhenStill(String id) {
+        org.openqa.selenium.Point[] last = {null};
+        wait.until(d -> {
+            org.openqa.selenium.Point now = clickable(id).getLocation();
+            boolean still = now.equals(last[0]);
+            last[0] = now;
+            return still;
+        });
+        clickable(id).click();
+    }
+
     protected void type(String id, String text) {
         WebElement input = visible(id);
         input.clear();
