@@ -234,3 +234,23 @@ export interface CourseReadiness {
   total: number;
   items: { key: ReadinessKey; required: boolean; done: boolean }[];
 }
+
+/** Plan of a course proposed by the AI, reviewed by the trainer, then turned into a draft. */
+export interface CourseOutline {
+  title: string;
+  shortDescription: string | null;
+  description: string | null;
+  level: CourseLevel;
+  objectives: string[];
+  skills: string[];
+  modules: { title: string; description: string | null; lessons: { title: string; summary: string | null }[] }[];
+  /** The model that wrote the plan */
+  model: string | null;
+}
+
+export interface CourseOutlineRequest {
+  topic: string;
+  audience: string | null;
+  level: CourseLevel;
+  modules: number;
+}

@@ -14,6 +14,7 @@ import { CatalogPage } from './pages/CatalogPage';
 import { CertificatesPage } from './pages/CertificatesPage';
 import { CourseDetailPage } from './pages/CourseDetailPage';
 import { CourseEditorPage } from './pages/CourseEditorPage';
+import { CourseWithAiPage } from './pages/CourseWithAiPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ForbiddenPage, NotFoundPage } from './pages/ErrorPages';
 import { LessonPage } from './pages/LessonPage';
@@ -85,6 +86,7 @@ export default function App() {
           </Route>
           <Route element={<RequireAuth roles={['FORMATEUR', 'ADMIN']} />}>
             <Route path="studio" element={<StudioPage />} />
+            <Route path="studio/new-with-ai" element={<CourseWithAiPage />} />
             <Route path="studio/courses/:id" element={<CourseEditorPage />} />
             <Route path="studio/quizzes/:quizId" element={<QuizEditorPage />} />
             <Route path="studio/quizzes/:quizId/results" element={<QuizResultsPage />} />

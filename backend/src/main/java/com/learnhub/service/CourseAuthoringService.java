@@ -8,6 +8,7 @@ import com.learnhub.domain.LessonType;
 import com.learnhub.domain.MediaFile;
 import com.learnhub.domain.Role;
 import com.learnhub.dto.course.CourseDetailDto;
+import com.learnhub.dto.course.CourseOutlineDto;
 import com.learnhub.dto.course.CourseReadinessDto;
 import com.learnhub.dto.course.CourseRequest;
 import com.learnhub.dto.course.CourseSummaryDto;
@@ -102,6 +103,37 @@ public class CourseAuthoringService {
         course.setSlug(Slugs.unique(request.title(), courses::existsBySlug));
         apply(course, request, user);
         courses.save(course);
+        return mapper.detail(course, false, true);
+    }
+
+    /**
+     * Creates a draft course from a plan (proposed by the AI, reviewed by the trainer): its modules, and one text
+     * lesson per planned lesson whose text starts with the lesson's summary, for the trainer to write.
+     */
+    public CourseDetailDto createFromOutline(CourseOutlineDto outline, AppUserPrincipal user) {
+        Course course = new Course();
+        course.setTrainer(users.getReferenceById(user.id()));
+        course.setTitle(outline.title().trim());
+        course.setSlug(Slugs.unique(outline.title(), courses::existsBySlug));
+        course.setShortDescription(blankToNull(outline.shortDescription()));
+        course.setDescription(blankToNull(outline.description()));
+        course.setLevel(outline.level());
+        if (outline.objectives() != null) {
+            course.setObjectives(CourseTexts.joinLines(outline.objectives()));
+        }
+        if (outline.skills() != null) {
+            course.setSkills(CourseTexts.joinSkills(outline.skills()));
+        }
+        for (CourseOutlineDto.Module planned : outline.modules()) {
+            CourseModule module = new CourseModule(planned.title().trim(), blankToNull(planned.description()));
+            course.addModule(module);
+            for (CourseOutlineDto.Lesson plannedLesson : planned.lessons()) {
+                String summary = blankToNull(plannedLesson.summary());
+                String content = (summary == null ? "" : summary + "\n\n") + "*Leçon à rédiger.*";
+                module.addLesson(new Lesson(plannedLesson.title().trim(), LessonType.TEXT, content, null));
+            }
+        }
+        courses.save(course); // modules and lessons are saved with the course (cascade)
         return mapper.detail(course, false, true);
     }
 

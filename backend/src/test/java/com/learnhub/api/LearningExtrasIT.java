@@ -185,6 +185,54 @@ class LearningExtrasIT {
         assertThat(list(call(HttpMethod.GET, url, learner, null).getBody().get("upcoming"))).hasSize(1);
     }
 
+    @Test
+    void aReviewedPlanBecomesADraftCourseWithItsChecklist() {
+        String trainer = signUp("FORMATEUR");
+        String title = "Plan IA " + UUID.randomUUID();
+        Map<String, Object> outline = Map.of("title", title, "shortDescription", "Interrogez une base.", "level", "BEGINNER",
+                "objectives", List.of("Écrire une requête", "Filtrer des lignes", "Relier deux tables"), "skills", List.of("SQL"),
+                "modules", List.of(
+                        Map.of("title", "Premières requêtes", "lessons", List.of(
+                                Map.of("title", "SELECT", "summary", "Choisir des colonnes."), Map.of("title", "WHERE"))),
+                        Map.of("title", "Relier les tables", "lessons", List.of(Map.of("title", "INNER JOIN", "summary", "Associer.")))));
+
+        // Learners cannot; a plan without a module is refused
+        assertThat(call(HttpMethod.POST, "/api/trainer/courses/from-outline", signUp("APPRENANT"), outline).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(call(HttpMethod.POST, "/api/trainer/courses/from-outline", trainer,
+                Map.of("title", title, "level", "BEGINNER", "modules", List.of())).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+        ResponseEntity<Map<String, Object>> created = call(HttpMethod.POST, "/api/trainer/courses/from-outline", trainer, outline);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        Map<String, Object> summary = map(created.getBody().get("summary"));
+        assertThat(summary).containsEntry("title", title).containsEntry("status", "DRAFT").containsEntry("moduleCount", 2)
+                .containsEntry("lessonCount", 3);
+        assertThat(list(created.getBody().get("objectives"))).hasSize(3);
+        List<Object> lessons = list(map(list(created.getBody().get("modules")).get(0)).get("lessons"));
+        assertThat(lessons).extracting(l -> map(l).get("title") + " " + map(l).get("type")).containsExactly("SELECT TEXT", "WHERE TEXT");
+        // The summary is the starting point of the lesson's text
+        Map<String, Object> first = call(HttpMethod.GET, "/api/trainer/lessons/" + map(lessons.get(0)).get("id"), trainer, null).getBody();
+        assertThat((String) first.get("content")).startsWith("Choisir des colonnes.");
+
+        // "Prêt à publier ?": the two required points are done, the cover, category, quiz... are not
+        Number id = (Number) summary.get("id");
+        Map<String, Object> readiness = call(HttpMethod.GET, "/api/trainer/courses/" + id + "/readiness", trainer, null).getBody();
+        assertThat(readiness).containsEntry("canPublish", true).containsEntry("total", 9).containsEntry("done", 4);
+        assertThat(list(readiness.get("items"))).filteredOn(i -> Boolean.TRUE.equals(map(i).get("done")))
+                .extracting(i -> map(i).get("key")).containsExactly("HAS_LESSON", "MEDIA_COMPLETE", "SHORT_DESCRIPTION", "OBJECTIVES");
+        assertThat(call(HttpMethod.GET, "/api/trainer/courses/" + id + "/readiness", signUp("FORMATEUR"), null).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+
+        // An empty course cannot be published, and says so
+        Number empty = (Number) map(call(HttpMethod.POST, "/api/trainer/courses", trainer,
+                Map.of("title", "Vide " + UUID.randomUUID(), "level", "BEGINNER")).getBody().get("summary")).get("id");
+        assertThat(call(HttpMethod.GET, "/api/trainer/courses/" + empty + "/readiness", trainer, null).getBody())
+                .containsEntry("canPublish", false).containsEntry("done", 1);
+        assertThat(call(HttpMethod.POST, "/api/trainer/courses/" + empty + "/publish", trainer, null).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(call(HttpMethod.POST, "/api/trainer/courses/" + id + "/publish", trainer, null).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private Map<String, Object> course(String trainer, String title, List<String> skills) {
