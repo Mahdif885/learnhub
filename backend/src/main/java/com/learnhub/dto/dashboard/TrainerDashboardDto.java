@@ -1,16 +1,22 @@
 package com.learnhub.dto.dashboard;
 
 import com.learnhub.domain.CourseStatus;
+import com.learnhub.dto.liveclass.LiveClassDto;
 
 import java.time.Instant;
 import java.util.List;
 
-/** Trainer home page: their courses (all courses for an admin) and how learners are doing. */
+/**
+ * Trainer home page: their courses (all courses for an admin) and how learners are doing.
+ *
+ * @param upcomingClasses virtual classes to come in these courses, soonest first (the "À faire" block)
+ */
 public record TrainerDashboardDto(
         Totals totals,
         List<CourseStats> courses,
         List<InactiveLearner> inactiveLearners,
-        List<WeekCount> enrollmentsPerWeek
+        List<WeekCount> enrollmentsPerWeek,
+        List<LiveClassDto> upcomingClasses
 ) {
     /**
      * @param learners        distinct learners enrolled in at least one course

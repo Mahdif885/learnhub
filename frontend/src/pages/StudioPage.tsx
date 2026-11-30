@@ -1,4 +1,5 @@
 import Add from '@mui/icons-material/Add';
+import AutoAwesome from '@mui/icons-material/AutoAwesome';
 import {
   Alert,
   Box,
@@ -16,7 +17,7 @@ import {
 } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { parseApiError } from '../api/client';
 import { trainerApi } from '../api/courses';
 import { useAuth } from '../auth/AuthContext';
@@ -29,7 +30,9 @@ import type { CourseLevel } from '../types/course';
 /** The trainer's courses (all courses for admins) and the entry point to create one. */
 export function StudioPage() {
   const { user } = useAuth();
-  const [creating, setCreating] = useState(false);
+  // /studio?new=1 (the "Nouveau cours" shortcut of the home page) opens the dialog at once
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState(() => params.get('new') === '1');
   const courses = useQuery({ queryKey: ['trainer-courses'], queryFn: trainerApi.myCourses });
 
   return (
@@ -49,9 +52,14 @@ export function StudioPage() {
               : 'Vos cours, publiés ou en brouillon. Un brouillon n’est visible que par vous.'}
           </Typography>
         </Box>
-        <Button variant="contained" startIcon={<Add />} onClick={() => setCreating(true)} data-testid="new-course">
-          Nouveau cours
-        </Button>
+        <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0, flexWrap: 'wrap', rowGap: 1 }}>
+          <Button startIcon={<AutoAwesome />} component={RouterLink} to="/studio/new-with-ai" data-testid="new-course-ai">
+            Créer avec l'IA
+          </Button>
+          <Button variant="contained" startIcon={<Add />} onClick={() => setCreating(true)} data-testid="new-course">
+            Nouveau cours
+          </Button>
+        </Stack>
       </Stack>
 
       {courses.isLoading && <Loading />}
@@ -66,9 +74,14 @@ export function StudioPage() {
             Commencez par un titre : vous pourrez ensuite construire le programme, ajouter vos vidéos et documents, puis
             publier le cours quand il est prêt.
           </Typography>
-          <Button variant="contained" startIcon={<Add />} onClick={() => setCreating(true)}>
-            Nouveau cours
-          </Button>
+          <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+            <Button variant="contained" startIcon={<Add />} onClick={() => setCreating(true)}>
+              Nouveau cours
+            </Button>
+            <Button startIcon={<AutoAwesome />} component={RouterLink} to="/studio/new-with-ai">
+              Créer avec l'IA
+            </Button>
+          </Stack>
         </Paper>
       )}
 
