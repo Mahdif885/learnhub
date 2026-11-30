@@ -28,24 +28,28 @@ La première version n'a pas pu être consultée. Le comportement suit la descri
 - la mise en page des écrans et leurs textes ;
 - le nom et la forme exacte des champs JSON.
 
-## À vérifier avant de fusionner dans `develop`
+## Vérifications
 
-Ce lot a été écrit **sans pouvoir compiler ni lancer les tests** (les dépendances Maven et npm n'étaient pas téléchargeables dans l'environnement de travail). Rien n'a donc été exécuté. À faire sur un PC, dans l'ordre :
+Le lot a d'abord été écrit sans pouvoir être compilé. Il a ensuite été vérifié par la CI GitHub Actions du dépôt `Mahdif885/learnhub` (30 novembre 2026), qui est verte sur les trois étapes :
 
-```bash
-cd backend && mvn verify                                   # 56 tests unitaires, 32 tests d'intégration (Docker requis)
-cd frontend && npx tsc -b && npx eslint src --max-warnings 0 && npx vite build
-python tools/a11y-audit/audit.py 390 light                 # puis dark, et 1280 ; avec `vite preview --port 4173`
-cd e2e && mvn test                                         # application démarrée sur :3000
-```
+| Étape | Résultat |
+|---|---|
+| Backend : `mvn verify` | 56 tests unitaires et 32 tests d'intégration passent |
+| Frontend : ESLint, `tsc -b`, `vite build` | passent |
+| Selenium sur la pile Docker complète | 10 scénarios passent |
 
-Points à regarder de près :
+Corrections faites pendant ces vérifications :
 
-- **Icônes MUI** : `VideocamOutlined`, `EventOutlined`, `EditNoteOutlined`, `PersonOffOutlined`, `RadioButtonUnchecked`, `WarningAmberOutlined` : vérifiées par la CI (une icône inexistante, `CheckCircleOutline`, a été remplacée).
-- **Bouton « Publier »** : il reste inactif tant que la liste « Prêt à publier ? » dit qu'un point obligatoire manque. Les tests Selenium qui publient un cours juste après avoir ajouté une leçon peuvent devoir attendre que le bouton soit actif.
-- **Date d'une classe virtuelle** : le navigateur envoie `startsAt` au format ISO ; c'est la première requête de l'API qui contient une date.
-- **Base de données** : une nouvelle table `live_classes` est créée par Hibernate (`ddl-auto=update`). Aucune colonne n'est ajoutée aux tables existantes.
-- **Création de cours avec l'IA** avec le modèle local réel : temps de réponse et qualité du JSON.
+- une icône MUI qui n'existe pas (`CheckCircleOutline`) remplacée par `CheckCircle` ;
+- **deux scénarios Selenium échouaient déjà sur `develop`**, avant ce lot :
+  - après une connexion, les bulles du gestionnaire de mots de passe de Chrome (« enregistrer le mot de passe », « mot de passe compromis ») recouvraient le coin supérieur droit et avalaient les clics : le bouton « Nouveau cours » ne recevait aucun événement. Le gestionnaire est désactivé dans `BaseE2ETest` ;
+  - la déconnexion depuis la racine affiche la page d'accueil publique, pas `/login` : le test attendait encore `/login` ;
+- le scénario de publication remonte en haut de page avant de cliquer sur « Publier » (la liste « Prêt à publier ? » allonge l'éditeur, et la barre fixe recouvrait le bouton) ;
+- chaque scénario Selenium écrit maintenant dans le journal l'adresse et le texte de la dernière page, et les erreurs de la console du navigateur.
+
+## Reste à vérifier à la main
+
+- L'**audit d'accessibilité** (`python tools/a11y-audit/audit.py 390 light`, puis `dark`, puis 1280) sur les nouveaux écrans : il n'est pas lancé par la CI.
+- La **création de cours avec l'IA** avec le modèle local réel : temps de réponse et qualité du JSON.
+- Une **classe virtuelle** de bout en bout sur meet.jit.si.
 - La vidéo de démonstration et le rapport d'utilisabilité (nombre d'écrans) ne tiennent pas compte de ces nouveaux écrans.
-
-Une fois les vérifications passées : `git checkout develop && git merge --no-ff feature/trainer-space`.
