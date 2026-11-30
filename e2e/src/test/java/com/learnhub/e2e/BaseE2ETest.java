@@ -47,6 +47,15 @@ public abstract class BaseE2ETest {
     void stopBrowser(TestInfo info) throws Exception {
         if (driver == null) return;
         try {
+            // Last state in the log too: the CI log is often all there is to understand a failure
+            String text = driver.findElement(org.openqa.selenium.By.tagName("body")).getText().replaceAll("\\s+", " ");
+            System.out.println("[e2e] " + info.getDisplayName() + " ended on " + driver.getCurrentUrl() + " :: "
+                    + text.substring(0, Math.min(text.length(), 700)));
+            driver.manage().logs().get("browser").forEach(entry -> System.out.println("[e2e] console " + entry.getLevel() + " " + entry.getMessage()));
+        } catch (RuntimeException e) {
+            System.out.println("[e2e] last state not readable: " + e.getMessage());
+        }
+        try {
             Path dir = Path.of("target", "screenshots");
             Files.createDirectories(dir);
             Path shot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE).toPath();
