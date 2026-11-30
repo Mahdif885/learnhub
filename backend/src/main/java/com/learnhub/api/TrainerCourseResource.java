@@ -1,6 +1,7 @@
 package com.learnhub.api;
 
 import com.learnhub.dto.course.CourseDetailDto;
+import com.learnhub.dto.course.CourseReadinessDto;
 import com.learnhub.dto.course.CourseRequest;
 import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.dto.course.ModuleDto;
@@ -38,7 +39,8 @@ import java.util.List;
  * GET    /api/trainer/courses/{id}              course with outline, drafts included
  * PUT    /api/trainer/courses/{id}              update general information
  * DELETE /api/trainer/courses/{id}              delete (409 if learners are enrolled)
- * POST   /api/trainer/courses/{id}/publish      make visible in the catalog
+ * GET    /api/trainer/courses/{id}/readiness    "Prêt à publier ?": 9 points, 2 of them required
+ * POST   /api/trainer/courses/{id}/publish      make visible in the catalog (400 while a required point is missing)
  * POST   /api/trainer/courses/{id}/unpublish    back to draft
  * POST   /api/trainer/courses/{id}/modules      add a module               -> 201
  * PUT    /api/trainer/courses/{id}/modules/order  {ids: [...]}
@@ -105,6 +107,12 @@ public class TrainerCourseResource {
     public Response delete(@PathParam("id") Long id) {
         authoring.delete(id, currentUser.get());
         return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/{id}/readiness")
+    public CourseReadinessDto readiness(@PathParam("id") Long id) {
+        return authoring.readiness(id, currentUser.get());
     }
 
     @POST

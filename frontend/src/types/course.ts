@@ -214,3 +214,23 @@ export interface ReviewList {
   /** Why the signed-in user cannot review yet */
   reason: string | null;
 }
+
+export type ReadinessKey =
+  | 'HAS_LESSON'
+  | 'MEDIA_COMPLETE'
+  | 'SHORT_DESCRIPTION'
+  | 'DESCRIPTION'
+  | 'COVER'
+  | 'CATEGORY'
+  | 'OBJECTIVES'
+  | 'QUIZ'
+  | 'PREVIEW';
+
+/** "Prêt à publier ?": what a draft course has and what it still lacks. */
+export interface CourseReadiness {
+  /** Every required point is done */
+  canPublish: boolean;
+  done: number;
+  total: number;
+  items: { key: ReadinessKey; required: boolean; done: boolean }[];
+}

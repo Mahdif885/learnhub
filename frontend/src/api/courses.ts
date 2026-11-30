@@ -11,6 +11,7 @@ import type {
   LessonPayload,
   LessonProgress,
   CourseProgress,
+  CourseReadiness,
   MediaFile,
   Page,
 } from '../types/course';
@@ -78,6 +79,7 @@ export const trainerApi = {
   update: (id: number, payload: CoursePayload) =>
     api.put<CourseDetail>(`/trainer/courses/${id}`, payload).then((r) => r.data),
   remove: (id: number) => api.delete(`/trainer/courses/${id}`),
+  readiness: (id: number) => api.get<CourseReadiness>(`/trainer/courses/${id}/readiness`).then((r) => r.data),
   publish: (id: number) => api.post<CourseDetail>(`/trainer/courses/${id}/publish`).then((r) => r.data),
   unpublish: (id: number) => api.post<CourseDetail>(`/trainer/courses/${id}/unpublish`).then((r) => r.data),
 

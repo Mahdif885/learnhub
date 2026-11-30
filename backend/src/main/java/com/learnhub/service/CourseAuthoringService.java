@@ -8,6 +8,7 @@ import com.learnhub.domain.LessonType;
 import com.learnhub.domain.MediaFile;
 import com.learnhub.domain.Role;
 import com.learnhub.dto.course.CourseDetailDto;
+import com.learnhub.dto.course.CourseReadinessDto;
 import com.learnhub.dto.course.CourseRequest;
 import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.dto.course.LessonDto;
@@ -120,11 +121,44 @@ public class CourseAuthoringService {
         if (!hasLesson) {
             throw ApiException.badRequest("Ajoutez au moins une leçon avant de publier le cours");
         }
+        List<Lesson> withoutFile = lessonsWithoutFile(course);
+        if (!withoutFile.isEmpty()) {
+            throw ApiException.badRequest("Ajoutez le fichier de la leçon « " + withoutFile.getFirst().getTitle()
+                    + " » avant de publier le cours");
+        }
         course.setStatus(CourseStatus.PUBLISHED);
         if (course.getPublishedAt() == null) {
             course.setPublishedAt(Instant.now());
         }
         return mapper.detail(course, false, true);
+    }
+
+    /**
+     * "Prêt à publier ?": nine points checked on a course. Two are required and block {@link #publish}
+     * (a lesson; a file for every video or document lesson), the others make the course page convincing.
+     */
+    @Transactional(readOnly = true)
+    public CourseReadinessDto readiness(Long courseId, AppUserPrincipal user) {
+        Course course = editableCourse(courseId, user);
+        List<Lesson> all = course.getModules().stream().flatMap(m -> m.getLessons().stream()).toList();
+        boolean quiz = course.getModules().stream().flatMap(m -> m.getQuizzes().stream()).anyMatch(q -> !q.getQuestions().isEmpty());
+        return CourseReadinessDto.of(List.of(
+                new CourseReadinessDto.Item("HAS_LESSON", true, !all.isEmpty()),
+                new CourseReadinessDto.Item("MEDIA_COMPLETE", true, lessonsWithoutFile(course).isEmpty()),
+                new CourseReadinessDto.Item("SHORT_DESCRIPTION", false, course.getShortDescription() != null),
+                new CourseReadinessDto.Item("DESCRIPTION", false, course.getDescription() != null),
+                new CourseReadinessDto.Item("COVER", false, course.getThumbnail() != null),
+                new CourseReadinessDto.Item("CATEGORY", false, course.getCategory() != null),
+                new CourseReadinessDto.Item("OBJECTIVES", false, CourseTexts.lines(course.getObjectives()).size() >= 3),
+                new CourseReadinessDto.Item("QUIZ", false, quiz),
+                new CourseReadinessDto.Item("PREVIEW", false, all.stream().anyMatch(Lesson::isPreview))));
+    }
+
+    /** Video and document lessons whose file is missing (a draft made from an outline, a file removed). */
+    private static List<Lesson> lessonsWithoutFile(Course course) {
+        return course.getModules().stream().flatMap(m -> m.getLessons().stream())
+                .filter(l -> l.getType() != LessonType.TEXT && l.getMedia() == null)
+                .toList();
     }
 
     /** Back to draft: hidden from the catalog. Enrolled learners keep their enrollment. */

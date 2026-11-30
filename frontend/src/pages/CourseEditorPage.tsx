@@ -13,6 +13,7 @@ import { CourseLearnersTab } from '../components/editor/CourseLearnersTab';
 import { CourseFunnelTab } from '../components/editor/CourseFunnelTab';
 import { CourseAnnouncements } from '../components/announcement/CourseAnnouncements';
 import { CourseLiveClasses } from '../components/liveclass/CourseLiveClasses';
+import { PublishChecklist } from '../components/editor/PublishChecklist';
 import { CurriculumEditor } from '../components/editor/CurriculumEditor';
 import { ErrorState, Loading } from '../components/QueryState';
 import { plural } from '../lib/format';
@@ -35,8 +36,19 @@ export function CourseEditorPage() {
   const queryKey = ['trainer-course', id];
   const course = useQuery({ queryKey, queryFn: () => trainerApi.course(id), enabled: Number.isFinite(id) });
 
+  // "Prêt à publier ?": asked again whenever the course changes (its key starts with the course's key)
+  const readinessKey = [...queryKey, 'readiness'];
+  const draft = course.data?.summary.status === 'DRAFT';
+  const readiness = useQuery({
+    queryKey: readinessKey,
+    queryFn: () => trainerApi.readiness(id),
+    enabled: Number.isFinite(id) && draft,
+    staleTime: 0,
+  });
+
   const store = (data: CourseDetail) => {
     queryClient.setQueryData(queryKey, data);
+    void queryClient.invalidateQueries({ queryKey: readinessKey });
     void queryClient.invalidateQueries({ queryKey: ['trainer-courses'] });
     void queryClient.invalidateQueries({ queryKey: ['course', data.summary.slug] });
   };
@@ -103,7 +115,12 @@ export function CourseEditorPage() {
               Repasser en brouillon
             </Button>
           ) : (
-            <Button variant="contained" disabled={publication.isPending} onClick={() => publication.mutate(true)} data-testid="publish">
+            <Button
+              variant="contained"
+              disabled={publication.isPending || readiness.data?.canPublish === false}
+              onClick={() => publication.mutate(true)}
+              data-testid="publish"
+            >
               Publier le cours
             </Button>
           )}
@@ -115,10 +132,11 @@ export function CourseEditorPage() {
           {error}
         </Alert>
       )}
-      {!published && summary.lessonCount === 0 && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          Ajoutez au moins un module et une leçon pour pouvoir publier ce cours.
-        </Alert>
+      {!published && readiness.data && (
+        <PublishChecklist
+          readiness={readiness.data}
+          onOpenTab={(target) => setParams(target === 'program' ? {} : { tab: target }, { replace: true })}
+        />
       )}
 
       <Tabs
