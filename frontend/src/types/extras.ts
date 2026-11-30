@@ -42,3 +42,35 @@ export interface AdminReview {
   courseSlug: string;
   updatedAt: string;
 }
+
+/** A virtual class: a video meeting scheduled by the trainer for the learners of a course. */
+export interface LiveClass {
+  id: number;
+  courseId: number;
+  courseTitle: string;
+  courseSlug: string;
+  title: string;
+  description: string | null;
+  hostName: string;
+  startsAt: string;
+  durationMinutes: number;
+  /** When the room opens for learners: 15 minutes before the start */
+  joinableAt: string;
+  /** Null for a learner while the room is closed */
+  joinUrl: string | null;
+  ended: boolean;
+}
+
+export interface LiveClassList {
+  upcoming: LiveClass[];
+  past: LiveClass[];
+  canSchedule: boolean;
+}
+
+export interface LiveClassPayload {
+  title: string;
+  description: string | null;
+  /** ISO instant */
+  startsAt: string;
+  durationMinutes: number;
+}

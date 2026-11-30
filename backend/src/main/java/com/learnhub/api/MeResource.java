@@ -2,6 +2,8 @@ package com.learnhub.api;
 
 import com.learnhub.dto.note.NoteDto;
 import com.learnhub.service.NoteService;
+import com.learnhub.service.LiveClassService;
+import com.learnhub.dto.liveclass.LiveClassDto;
 import com.learnhub.dto.AuthResponse;
 import com.learnhub.dto.UserDto;
 import com.learnhub.dto.account.ChangePasswordRequest;
@@ -46,6 +48,7 @@ import java.util.List;
  * PUT  /api/me/password                     {currentPassword, newPassword} -> AuthResponse (new token; other sessions end)
  * POST /api/me/verification-email           send the address verification link again -> 204
  * GET  /api/me/notes?courseId=              my lesson notes in a course, in programme order
+ * GET  /api/me/live-classes                 virtual classes to come in the courses I follow, soonest first
  * </pre>
  */
 @Component
@@ -59,10 +62,13 @@ public class MeResource {
     private final DashboardService dashboards;
     private final AccountService accounts;
     private final NoteService notes;
+    private final LiveClassService liveClasses;
     private final CurrentUser currentUser;
 
     public MeResource(LearningService learning, CertificateService certificates, RealtimeNotifier notifier,
-                      DashboardService dashboards, AccountService accounts, NoteService notes, CurrentUser currentUser) {
+                      DashboardService dashboards, AccountService accounts, NoteService notes, LiveClassService liveClasses,
+                      CurrentUser currentUser) {
+        this.liveClasses = liveClasses;
         this.notes = notes;
         this.accounts = accounts;
         this.learning = learning;
@@ -125,6 +131,12 @@ public class MeResource {
             throw com.learnhub.exception.ApiException.badRequest("courseId est obligatoire");
         }
         return notes.forCourse(courseId, currentUser.get());
+    }
+
+    @GET
+    @Path("/live-classes")
+    public List<LiveClassDto> liveClasses() {
+        return liveClasses.mine(currentUser.get());
     }
 
     @GET

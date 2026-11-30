@@ -277,4 +277,9 @@ export const en: Record<string, string> = {
   "Vous êtes dans la salle avec {{count}} autre participant. Le quiz commence dès que le formateur le lance._other": "You're in the room with {{count}} other participants. The quiz starts as soon as the trainer launches it.",
   "Notifications, {{count}} non lue_one": "Notifications, {{count}} unread",
   "Notifications, {{count}} non lue_other": "Notifications, {{count}} unread",
+  "Classes virtuelles à venir": "Upcoming virtual classes",
+  "Rejoindre": "Join",
+  "Rejoindre : {{title}}": "Join: {{title}}",
+  "Ouverture de la salle : {{date}}": "The room opens: {{date}}",
+  "avec {{name}}": "with {{name}}",
 };

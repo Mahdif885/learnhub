@@ -8,6 +8,7 @@ import { tokens } from '../../theme/theme';
 import type { Enrollment } from '../../types/course';
 import { CourseCover } from '../course/CourseCover';
 import { ErrorState, Loading } from '../QueryState';
+import { UpcomingLiveClasses } from '../liveclass/UpcomingLiveClasses';
 import { NotificationFeed } from './NotificationFeed';
 import { StatGrid, StatTile } from './StatTile';
 
@@ -86,6 +87,8 @@ export function LearnerDashboard({ firstName }: { firstName: string }) {
               </Button>
             </Paper>
           )}
+
+          <UpcomingLiveClasses />
 
           <StatGrid columns={5}>
             <StatTile label={t("Cours en cours")} value={dashboard.data.stats.activeCourses} />

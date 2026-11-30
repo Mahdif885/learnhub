@@ -16,7 +16,8 @@ public record AppProperties(
         Seed seed,
         Tutor tutor,
         Payments payments,
-        Mail mail
+        Mail mail,
+        LiveClasses liveClasses
 ) {
     public record Jwt(String secret, long expirationMinutes) {}
 
@@ -123,6 +124,21 @@ public record AppProperties(
                 publicUrl = "http://localhost:3000";
             }
             publicUrl = publicUrl.replaceAll("/+$", "");
+        }
+    }
+
+    /**
+     * Virtual classes.
+     *
+     * @param baseUrl address of the Jitsi Meet server that hosts the rooms; meet.jit.si by default
+     */
+    public record LiveClasses(String baseUrl) {
+
+        public LiveClasses {
+            if (baseUrl == null || baseUrl.isBlank()) {
+                baseUrl = "https://meet.jit.si";
+            }
+            baseUrl = baseUrl.strip().replaceAll("/+$", "");
         }
     }
 }

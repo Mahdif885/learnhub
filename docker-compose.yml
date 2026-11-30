@@ -70,6 +70,7 @@ services:
       PAYMENT_CURRENCY: ${PAYMENT_CURRENCY:-eur}
       PREMIUM_MONTHLY_CENTS: ${PREMIUM_MONTHLY_CENTS:-990}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      LIVE_CLASS_BASE_URL: ${LIVE_CLASS_BASE_URL:-https://meet.jit.si}
       # Account e-mails (verification, password reset): caught by Mailpit, read them at http://localhost:8025
       MAIL_HOST: ${MAIL_HOST:-mailpit}
       MAIL_PORT: ${MAIL_PORT:-1025}

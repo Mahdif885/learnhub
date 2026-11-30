@@ -1,5 +1,5 @@
 import type { Page } from '../types/course';
-import type { AdminReview, Announcement, AnnouncementList, TrainerProfile } from '../types/extras';
+import type { AdminReview, Announcement, AnnouncementList, LiveClass, LiveClassList, LiveClassPayload, TrainerProfile } from '../types/extras';
 import { api } from './client';
 
 export const trainerProfileApi = {
@@ -11,6 +11,15 @@ export const announcementApi = {
   post: (courseId: number, title: string, body: string, email: boolean) =>
     api.post<Announcement>(`/courses/${courseId}/announcements`, { title, body, email }).then((r) => r.data),
   remove: (courseId: number, id: number) => api.delete(`/courses/${courseId}/announcements/${id}`),
+};
+
+export const liveClassApi = {
+  list: (courseId: number) => api.get<LiveClassList>(`/courses/${courseId}/live-classes`).then((r) => r.data),
+  schedule: (courseId: number, payload: LiveClassPayload) =>
+    api.post<LiveClass>(`/courses/${courseId}/live-classes`, payload).then((r) => r.data),
+  cancel: (courseId: number, id: number) => api.delete(`/courses/${courseId}/live-classes/${id}`),
+  /** Classes to come in the courses the learner follows */
+  mine: () => api.get<LiveClass[]>('/me/live-classes').then((r) => r.data),
 };
 
 export const moderationApi = {
