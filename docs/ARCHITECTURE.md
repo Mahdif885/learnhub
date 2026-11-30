@@ -67,6 +67,7 @@ erDiagram
 | `LessonProgress` | leçon terminée ou non, position de lecture vidéo, temps passé |
 | `QuizAttempt` → `AttemptAnswer` | tentative notée instantanément à la soumission |
 | `Certificate` | code unique, PDF dans MinIO, vérifiable publiquement via QR code |
+| `LiveClass` | classe virtuelle d'un cours : date, durée et nom aléatoire de la salle Jitsi Meet |
 
 Le schéma est généré par Hibernate (`ddl-auto=update`) pendant le développement. Quand le modèle sera stabilisé, il passera sous migrations Flyway avec `ddl-auto=validate`.
 

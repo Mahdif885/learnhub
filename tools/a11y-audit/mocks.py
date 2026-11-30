@@ -29,7 +29,14 @@ quiz_res={"attempt":{"id":40,"attemptNumber":1,"status":"SUBMITTED","startedAt":
               {**qs[2],"earnedPoints":0,"correct":False,"selectedChoiceIds":[31],"correctChoiceIds":[32],"explanation":"Le JSX est du sucre syntaxique pour React.createElement."}]}
 finished={"status":"SUBMITTED","inProgress":None,"result":quiz_res}
 results={"quizId":5,"title":"Quiz : les fondamentaux","courseId":1,"courseTitle":"Introduction à React","passingScore":70,"attemptCount":14,"learnerCount":9,"averagePercentage":68.4,"passRate":66.7,
- "questions":[{"questionId":1,"text":"React est principalement :","successRate":92.9},{"questionId":2,"text":"Quelles affirmations sur les props sont vraies ?","successRate":57.1},{"questionId":3,"text":"Le JSX est obligatoire pour utiliser React.","successRate":35.7}],
+ "analysisFrom":6,
+ "questions":[
+  {"questionId":1,"text":"React est principalement :","successRate":100.0,"type":"SINGLE_CHOICE","answers":14,"discrimination":0.0,"alerts":["TOO_EASY"],
+   "choices":[{"choiceId":1,"text":"Une bibliothèque pour construire des interfaces","correct":True,"picked":14,"share":100.0},{"choiceId":2,"text":"Une base de données","correct":False,"picked":0,"share":0.0},{"choiceId":3,"text":"Un langage de programmation","correct":False,"picked":0,"share":0.0}]},
+  {"questionId":2,"text":"Quelles affirmations sur les props sont vraies ?","successRate":57.1,"type":"MULTIPLE_CHOICE","answers":14,"discrimination":0.57,"alerts":[],
+   "choices":[{"choiceId":4,"text":"Elles sont en lecture seule","correct":True,"picked":12,"share":85.7},{"choiceId":5,"text":"Le parent les transmet à l'enfant","correct":True,"picked":10,"share":71.4},{"choiceId":6,"text":"L'enfant peut les modifier","correct":False,"picked":4,"share":28.6}]},
+  {"questionId":3,"text":"Le JSX est obligatoire pour utiliser React.","successRate":28.6,"type":"TRUE_FALSE","answers":14,"discrimination":0.0,"alerts":["TOO_HARD","STRONG_DISTRACTOR"],
+   "choices":[{"choiceId":7,"text":"Vrai","correct":False,"picked":10,"share":71.4},{"choiceId":8,"text":"Faux","correct":True,"picked":4,"share":28.6}]}],
  "attempts":[{"learnerName":"Amira Trabelsi","learnerEmail":"apprenant@learnhub.local","attempt":quiz_res["attempt"]},{"learnerName":"Youssef Gharbi","learnerEmail":"youssef@test.tn","attempt":{**info["attempts"][0],"id":39}}]}
 certs=[{"code":"LH-2026-7KQ2MX9A","courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","trainerName":"Sami Ben Ali","issuedAt":"2026-10-30T10:00:00Z","finalScore":91.7,"pdfUrl":"/certificates/LH-2026-7KQ2MX9A/pdf","verificationUrl":"http://localhost:3000/certificates/verify/LH-2026-7KQ2MX9A"}]
 ver={"code":"LH-2026-7KQ2MX9A","learnerName":"Amira Trabelsi","courseTitle":"Introduction à React","trainerName":"Sami Ben Ali","issuedAt":"2026-10-30T10:00:00Z","finalScore":91.7}
@@ -130,3 +137,26 @@ exercise={"lessonId":103,"exists":True,
  "starterCode":"function carte(props) {\n  // À vous de jouer\n}\n",
  "tests":"test(\"affiche le titre et la durée\", () => {\n  expect(carte({ titre: \"Git\", duree: 90 })).toBe(\"Git : 90 min\");\n});\n\ntest(\"utilise 60 minutes par défaut\", () => {\n  expect(carte({ titre: \"SQL\" })).toBe(\"SQL : 60 min\");\n});\n",
  "myCode":None,"passed":False,"solution":None}
+
+# Virtual classes: dates relative to the day of the audit, so that they are always to come
+import datetime as _dt
+def _in(**delta): return (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(**delta)).strftime("%Y-%m-%dT%H:%M:%SZ")
+def live_class(i, title, joinUrl=None, ended=False, **delta):
+    return {"id":i,"courseId":1,"courseTitle":"Introduction à React","courseSlug":"introduction-a-react","title":title,
+            "description":"Apportez vos questions sur les props et l'état." if i == 1 else None,"hostName":"Sami Ben Ali",
+            "startsAt":_in(**delta),"durationMinutes":60,"joinableAt":_in(**{k: v for k, v in delta.items()}, minutes=-15) if 'minutes' not in delta else _in(minutes=delta['minutes']-15),
+            "joinUrl":joinUrl,"ended":ended}
+ROOM="https://meet.jit.si/LearnHub-k7m2p9xq4w8n3r6t"
+live_classes_editor={"upcoming":[live_class(1,"Séance de questions-réponses",ROOM,days=2),live_class(2,"Atelier : votre premier composant",ROOM,days=9)],
+                     "past":[live_class(3,"Présentation du cours",ROOM,True,days=-12)],"canSchedule":True}
+my_live_classes=[live_class(4,"Révision avant le quiz",ROOM,minutes=10),live_class(1,"Séance de questions-réponses",None,days=2)]
+trainer["upcomingClasses"]=live_classes_editor["upcoming"][:1]
+readiness={"canPublish":True,"done":5,"total":9,"items":[{"key":k,"required":r,"done":d} for k,r,d in [
+    ("HAS_LESSON",True,True),("MEDIA_COMPLETE",True,True),("SHORT_DESCRIPTION",False,True),("DESCRIPTION",False,True),("COVER",False,False),
+    ("CATEGORY",False,True),("OBJECTIVES",False,False),("QUIZ",False,False),("PREVIEW",False,False)]]}
+outline={"title":"Les bases de SQL pour analyser des ventes","shortDescription":"Interrogez une base de données et répondez à des questions concrètes.",
+ "description":"Un cours pratique pour écrire vos premières requêtes SQL sur des données de ventes.","level":"BEGINNER",
+ "objectives":["Écrire une requête SELECT","Filtrer et trier des lignes","Relier deux tables avec une jointure"],"skills":["SQL","Jointures","Agrégats"],
+ "modules":[{"title":"Premières requêtes","description":"Lire des données","lessons":[{"title":"SELECT et FROM","summary":"Choisir les colonnes à afficher."},{"title":"Filtrer avec WHERE","summary":"Ne garder que les lignes utiles."}]},
+            {"title":"Relier les tables","description":None,"lessons":[{"title":"INNER JOIN","summary":"Associer les ventes et les clients."},{"title":"Compter et regrouper","summary":None}]}],
+ "model":"qwen2.5:3b"}

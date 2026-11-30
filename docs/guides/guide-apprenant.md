@@ -144,6 +144,7 @@ Quand un cours est terminé à 100 %, un certificat est délivré automatiquemen
 La page **Accueil** rassemble votre activité :
 
 - **Reprendre là où vous vous êtes arrêté** : le dernier cours ouvert, sa progression et un bouton qui vous ramène à la bonne leçon ;
+- les **classes virtuelles à venir** de vos cours : le formateur peut vous réunir en visioconférence. Vous recevez une notification quand une classe est programmée ; le bouton **Rejoindre** s'active 15 minutes avant le début et ouvre la salle dans un nouvel onglet ;
 - vos chiffres : cours en cours et terminés, leçons terminées, temps d'apprentissage, score moyen aux quiz ;
 - vos autres cours en cours, vos derniers résultats de quiz et vos certificats ;
 - l'**activité récente** : vos notifications.

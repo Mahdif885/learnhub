@@ -102,6 +102,19 @@ Toutes les erreurs ont la même forme :
 | POST | `/courses/{courseId}/announcements` | formateur du cours, admin | `{title, body, email}` → 201 ; notification `COURSE_ANNOUNCEMENT` à chaque inscrit, et e-mail si `email` ; 10 par cours et par jour |
 | DELETE | `/courses/{courseId}/announcements/{id}` | formateur du cours, admin | → 204 |
 
+### Classes virtuelles
+
+Visioconférences dans des salles Jitsi Meet (`LIVE_CLASS_BASE_URL`, par défaut `https://meet.jit.si`) au nom aléatoire (`LearnHub-` et 16 caractères).
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| GET | `/courses/{courseId}/live-classes` | apprenants du cours, formateur, admin | `{upcoming, past, canSchedule}` ; à venir : la plus proche d'abord ; passées : 20 au plus |
+| POST | `/courses/{courseId}/live-classes` | formateur du cours, admin | `{title, description?, startsAt, durationMinutes}` (15 à 240 min, date à venir) → 201 ; notification `LIVE_CLASS_SCHEDULED` à chaque inscrit ; 20 classes à venir au plus par cours |
+| DELETE | `/courses/{courseId}/live-classes/{id}` | formateur du cours, admin | annuler → 204 |
+| GET | `/me/live-classes` | connecté | les classes à venir (ou en cours) des cours que je suis, 10 au plus |
+
+`joinUrl` (adresse de la salle) est toujours donné au formateur. Un apprenant ne le reçoit qu'entre `joinableAt` (15 minutes avant le début) et la fin prévue : avant, le bouton « Rejoindre » est inactif.
+
 ### Création de cours (formateur, admin)
 
 | Méthode | Chemin | Description |
@@ -109,7 +122,10 @@ Toutes les erreurs ont la même forme :
 | GET | `/trainer/courses` | mes cours (admin : tous) |
 | POST | `/trainer/courses` | créer un brouillon `{title, level, shortDescription, description, language, categoryId, estimatedDurationMinutes, thumbnailId, objectives?, skills?}` → 201 ; `objectives` : 8 au plus, `skills` : 12 au plus (absents : inchangés) |
 | GET / PUT / DELETE | `/trainer/courses/{id}` | lire, modifier, supprimer (409 si des apprenants sont inscrits) |
-| POST | `/trainer/courses/{id}/publish` | publier (400 si aucune leçon) |
+| POST | `/trainer/courses/outline` | **IA** : plan d'un cours à partir de `{topic, audience?, level, modules}` (2 à 6 modules) → `{title, shortDescription, description, level, objectives, skills, modules: [{title, description, lessons: [{title, summary}]}], model}`. Rien n'est enregistré. 503 si le modèle est arrêté, 502 si sa réponse est inexploitable, 409 si une génération est en cours, 10 par heure |
+| POST | `/trainer/courses/from-outline` | crée un brouillon à partir d'un plan relu (même forme) → 201 : les modules, et une leçon texte par leçon prévue, dont le texte commence par son résumé |
+| GET | `/trainer/courses/{id}/readiness` | « Prêt à publier ? » : `{canPublish, done, total, items: [{key, required, done}]}`. 9 points : `HAS_LESSON` et `MEDIA_COMPLETE` (obligatoires), `SHORT_DESCRIPTION`, `DESCRIPTION`, `COVER`, `CATEGORY`, `OBJECTIVES` (3 au moins), `QUIZ`, `PREVIEW` |
+| POST | `/trainer/courses/{id}/publish` | publier (400 si aucune leçon, ou si une leçon vidéo ou document n'a pas son fichier) |
 | POST | `/trainer/courses/{id}/unpublish` | repasser en brouillon |
 | POST | `/trainer/courses/{id}/modules` | ajouter un module `{title, description}` → 201 |
 | PUT | `/trainer/courses/{id}/modules/order` | réordonner `{ids: [...]}` (chaque module une fois) |
@@ -127,7 +143,7 @@ Règles des leçons : `VIDEO` exige un `mediaId` vidéo, `DOCUMENT` un PDF/Word/
 |---|---|---|---|
 | POST | `/trainer/modules/{id}/quizzes` | formateur, admin | créer un quiz (corps ci-dessous) → 201 |
 | GET / PUT / DELETE | `/trainer/quizzes/{id}` | formateur, admin | lire (avec les bonnes réponses), enregistrer le quiz entier, supprimer (409 une fois passé) |
-| GET | `/trainer/quizzes/{id}/results` | formateur, admin | tentatives, score moyen, taux de réussite, réussite par question |
+| GET | `/trainer/quizzes/{id}/results` | formateur, admin | tentatives, score moyen, taux de réussite, et l'**analyse de chaque question** : `successRate`, `answers`, `choices: [{choiceId, text, correct, picked, share}]`, `discrimination`, `alerts` |
 | GET | `/quizzes/{id}` | connecté | règles, mes tentatives, `canStart`, `blockedReason` |
 | POST | `/quizzes/{id}/attempts` | apprenant inscrit | démarrer une tentative (ou reprendre celle en cours) : questions sans les bonnes réponses, `deadline`, `serverTime` |
 | GET | `/attempts/{id}` | auteur de la tentative | `{status, inProgress, result}` |
@@ -164,6 +180,11 @@ Règles :
 - Avec une durée, les réponses arrivées plus de 30 s après la fin du temps sont refusées et la tentative est notée 0 (`EXPIRED`).
 - Chaque tentative compte dans la limite, y compris celles expirées.
 - Une fois le quiz passé par un apprenant, seuls les textes, les explications et l'ordre restent modifiables (`409` sinon), pour que les notes déjà données restent justes.
+
+Analyse des questions (`/trainer/quizzes/{id}/results`) : `share` est la part des réponses à la question qui contiennent ce choix. À partir de `analysisFrom` tentatives notées (6) :
+
+- `discrimination` : part de bonnes réponses dans la meilleure moitié des tentatives (selon le score au quiz) moins celle de l'autre moitié, de -1 à 1 ; la tentative du milieu est écartée si leur nombre est impair ;
+- `alerts` : `TOO_EASY` (95 % de réussite ou plus), `TOO_HARD` (30 % ou moins), `STRONG_DISTRACTOR` (une mauvaise réponse choisie par 40 % des apprenants ou plus, et au moins autant que la bonne), `NOT_DISCRIMINATING` (indice inférieur à 0,1 pour une question ni trop facile ni trop difficile).
 
 ### Génération de questions par IA (formateur, admin)
 
@@ -238,7 +259,7 @@ Une vidéo est marquée terminée automatiquement quand l'apprenant en a regard�
 
 | Destination | Événements |
 |---|---|
-| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant), `REVIEW_CREATED` et `COURSE_SOLD` (formateur), `PURCHASE_CONFIRMED` et `PREMIUM_STARTED` (apprenant), `QUESTION_ASKED` (formateur), `QUESTION_ANSWERED`, `COURSE_ANNOUNCEMENT` et `REVIEW_REMOVED` (apprenant) |
+| `/user/queue/notifications` | `ENROLLMENT_CREATED` (formateur), `QUIZ_GRADED` (apprenant), `QUIZ_SUBMITTED` (formateur), `COURSE_COMPLETED` (apprenant et formateur), `CERTIFICATE_ISSUED` (apprenant), `REVIEW_CREATED` et `COURSE_SOLD` (formateur), `PURCHASE_CONFIRMED` et `PREMIUM_STARTED` (apprenant), `QUESTION_ASKED` (formateur), `QUESTION_ANSWERED`, `COURSE_ANNOUNCEMENT`, `LIVE_CLASS_SCHEDULED` et `REVIEW_REMOVED` (apprenant) |
 | `/topic/lessons/{id}/questions` | questions et réponses d'une leçon : `{type, lessonId, questionId}` avec `type` parmi `QUESTION_CREATED`, `QUESTION_DELETED`, `ANSWER_CREATED`, `ANSWER_DELETED`, `ACCEPTED`, `VOTED`. L'événement ne contient pas le texte : le client recharge la liste par l'API. Abonnement refusé si l'utilisateur ne peut pas ouvrir la leçon |
 | `/topic/lessons/{id}/presence` | présence sur une leçon : `{lessonId, count}`, nombre de personnes (distinctes) qui ont la leçon ouverte, publié à chaque arrivée ou départ. Mêmes droits que les questions. Le client affiche « N autres personnes suivent cette leçon » |
 | `/user/queue/tutor` | réponse du tuteur IA en cours d'écriture : `DELTA` (morceau de texte), `DONE` (message complet enregistré), `ERROR` (message lisible, rien n'est enregistré) ; chaque événement porte `replyId` et `courseId` |
@@ -259,7 +280,7 @@ Accès au contenu d'un fichier : public pour l'image de couverture d'un cours pu
 | Méthode | Chemin | Accès | Description |
 |---|---|---|---|
 | GET | `/me/dashboard` | connecté | apprenant : cours à reprendre, statistiques (cours en cours/terminés, leçons, temps, score moyen), cours en cours, 5 derniers quiz, certificats |
-| GET | `/trainer/dashboard` | formateur, admin | totaux (dont ventes et chiffre d'affaires), statistiques par cours (inscrits, actifs sur 7 jours, progression moyenne, taux de réussite), apprenants inactifs, inscriptions par semaine (8 semaines). Un admin voit tous les cours |
+| GET | `/trainer/dashboard` | formateur, admin | `upcomingClasses` (classes virtuelles à venir de ses cours), totaux (dont ventes et chiffre d'affaires), statistiques par cours (inscrits, actifs sur 7 jours, progression moyenne, taux de réussite), apprenants inactifs, inscriptions par semaine (8 semaines). Un admin voit tous les cours |
 | GET | `/trainer/courses/{id}/learners` | formateur du cours, admin | progression détaillée de chaque inscrit : étapes faites, temps passé, score moyen, code de certificat |
 | GET | `/trainer/courses/{id}/funnel` | formateur du cours, admin | statistiques d'abandon : `{enrolled, finished, inactive, inactiveAfterDays, steps}` ; chaque étape (leçon ou quiz, dans l'ordre du cours) donne `reached`, `completed` (quiz réussi), `averageSeconds` (leçons) et `stoppedHere` : apprenants sans activité depuis 7 jours, cours non terminé, dont c'est la dernière étape touchée |
 
