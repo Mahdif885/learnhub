@@ -46,7 +46,7 @@ public class DashboardPage extends BasePage {
 
     public LoginPage logout() {
         clickable("user-menu").click();
-        clickable("logout").click();
+        clickWhenStill("logout");
         LoginPage login = new LoginPage(driver);
         // Signing out leads to the login page, except from the root, which shows the public home page
         wait.until(ExpectedConditions.or(ExpectedConditions.urlContains("/login"),
