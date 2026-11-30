@@ -35,6 +35,13 @@ public abstract class BaseE2ETest {
     void startBrowser() throws Exception {
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--window-size=1366,900", "--lang=fr-FR");
+        // No password manager: after a login, Chrome's "save password" and "password found in a data breach" bubbles
+        // open in the top right corner and swallow the clicks meant for the page (the buttons under them get no event)
+        options.setExperimentalOption("prefs", java.util.Map.of(
+                "credentials_enable_service", false,
+                "profile.password_manager_enabled", false,
+                "profile.password_manager_leak_detection", false));
+        options.addArguments("--disable-features=PasswordLeakDetection,PasswordManagerOnboarding", "--disable-save-password-bubble");
         if (Boolean.parseBoolean(System.getProperty("headless", "true"))) {
             options.addArguments("--headless=new");
         }
