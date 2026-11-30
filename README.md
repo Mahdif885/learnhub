@@ -77,6 +77,13 @@ Sans le profil `ai` et sans clé, le tuteur et le générateur de questions sont
 
 Dans l'éditeur d'un quiz, **Lancer en classe** ouvre un écran à projeter avec un code à 6 chiffres et un QR code. Les participants ouvrent `/live` sur leur téléphone, sans compte. Un téléphone ne peut pas ouvrir « localhost » : sur l'écran du formateur, saisir l'adresse du PC sur le réseau (`ipconfig`, « Adresse IPv4 », par exemple `http://192.168.1.20:3000`). PC et téléphones doivent être sur le même Wi-Fi, et le port 3000 autorisé dans le pare-feu.
 
+## Espace formateur : IA, analyse des quiz, classes virtuelles
+
+- **Créer un cours avec l'IA** (`/studio/new-with-ai`) : le modèle du tuteur propose le plan d'un cours à partir d'un sujet ; le formateur le corrige, puis un brouillon est créé avec une leçon texte par leçon prévue. Demande le modèle d'IA (voir « Tuteur IA »).
+- **Prêt à publier ?** : sur un brouillon, neuf points dont deux obligatoires (une leçon ; un fichier pour chaque vidéo ou document) qui bloquent la publication.
+- **Analyse des questions** d'un quiz : réponses choisies, indice de discrimination et alertes à partir de 6 tentatives notées.
+- **Classes virtuelles** : visioconférences Jitsi Meet programmées par cours, dans des salles au nom aléatoire. `LIVE_CLASS_BASE_URL` (par défaut `https://meet.jit.si`) désigne le serveur. Sur meet.jit.si, la première personne qui entre doit se connecter (compte Google ou GitHub) pour ouvrir la salle.
+
 ## E-mails (confirmation d'adresse, mot de passe oublié, annonces)
 
 Docker Compose démarre **Mailpit**, un serveur d'e-mails de test : tout ce que LearnHub envoie y arrive, et rien ne sort de la machine. Ouvrez http://localhost:8025 pour lire les e-mails, par exemple après une inscription (lien de confirmation) ou un « Mot de passe oublié ? ».
@@ -167,6 +174,7 @@ Voir [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) : `main` (versions stables), `
 
 - [Architecture et modèle de données](docs/ARCHITECTURE.md)
 - [Référence de l'API](docs/API.md)
+- [Reconstruction de l'espace formateur](docs/RECONSTRUCTION-ESPACE-FORMATEUR.md) : ce qui a été refait, et ce qui reste à vérifier
 - [Guides utilisateurs](docs/guides/README.md) : formateur, apprenant, administrateur
 - [Rapport d'utilisabilité et de retours](docs/rapport-utilisabilite.md)
 - [Script de démonstration](docs/script-demo.md) : déroulé de 12 minutes, plans B et questions probables du jury

@@ -8,6 +8,8 @@ import com.learnhub.domain.LessonType;
 import com.learnhub.domain.MediaFile;
 import com.learnhub.domain.Role;
 import com.learnhub.dto.course.CourseDetailDto;
+import com.learnhub.dto.course.CourseOutlineDto;
+import com.learnhub.dto.course.CourseReadinessDto;
 import com.learnhub.dto.course.CourseRequest;
 import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.dto.course.LessonDto;
@@ -104,6 +106,37 @@ public class CourseAuthoringService {
         return mapper.detail(course, false, true);
     }
 
+    /**
+     * Creates a draft course from a plan (proposed by the AI, reviewed by the trainer): its modules, and one text
+     * lesson per planned lesson whose text starts with the lesson's summary, for the trainer to write.
+     */
+    public CourseDetailDto createFromOutline(CourseOutlineDto outline, AppUserPrincipal user) {
+        Course course = new Course();
+        course.setTrainer(users.getReferenceById(user.id()));
+        course.setTitle(outline.title().trim());
+        course.setSlug(Slugs.unique(outline.title(), courses::existsBySlug));
+        course.setShortDescription(blankToNull(outline.shortDescription()));
+        course.setDescription(blankToNull(outline.description()));
+        course.setLevel(outline.level());
+        if (outline.objectives() != null) {
+            course.setObjectives(CourseTexts.joinLines(outline.objectives()));
+        }
+        if (outline.skills() != null) {
+            course.setSkills(CourseTexts.joinSkills(outline.skills()));
+        }
+        for (CourseOutlineDto.Module planned : outline.modules()) {
+            CourseModule module = new CourseModule(planned.title().trim(), blankToNull(planned.description()));
+            course.addModule(module);
+            for (CourseOutlineDto.Lesson plannedLesson : planned.lessons()) {
+                String summary = blankToNull(plannedLesson.summary());
+                String content = (summary == null ? "" : summary + "\n\n") + "*Leçon à rédiger.*";
+                module.addLesson(new Lesson(plannedLesson.title().trim(), LessonType.TEXT, content, null));
+            }
+        }
+        courses.save(course); // modules and lessons are saved with the course (cascade)
+        return mapper.detail(course, false, true);
+    }
+
     public CourseDetailDto update(Long courseId, CourseRequest request, AppUserPrincipal user) {
         Course course = editableCourse(courseId, user);
         // The URL follows the title until the course is first published, then stays stable for shared links.
@@ -120,11 +153,44 @@ public class CourseAuthoringService {
         if (!hasLesson) {
             throw ApiException.badRequest("Ajoutez au moins une leçon avant de publier le cours");
         }
+        List<Lesson> withoutFile = lessonsWithoutFile(course);
+        if (!withoutFile.isEmpty()) {
+            throw ApiException.badRequest("Ajoutez le fichier de la leçon « " + withoutFile.getFirst().getTitle()
+                    + " » avant de publier le cours");
+        }
         course.setStatus(CourseStatus.PUBLISHED);
         if (course.getPublishedAt() == null) {
             course.setPublishedAt(Instant.now());
         }
         return mapper.detail(course, false, true);
+    }
+
+    /**
+     * "Prêt à publier ?": nine points checked on a course. Two are required and block {@link #publish}
+     * (a lesson; a file for every video or document lesson), the others make the course page convincing.
+     */
+    @Transactional(readOnly = true)
+    public CourseReadinessDto readiness(Long courseId, AppUserPrincipal user) {
+        Course course = editableCourse(courseId, user);
+        List<Lesson> all = course.getModules().stream().flatMap(m -> m.getLessons().stream()).toList();
+        boolean quiz = course.getModules().stream().flatMap(m -> m.getQuizzes().stream()).anyMatch(q -> !q.getQuestions().isEmpty());
+        return CourseReadinessDto.of(List.of(
+                new CourseReadinessDto.Item("HAS_LESSON", true, !all.isEmpty()),
+                new CourseReadinessDto.Item("MEDIA_COMPLETE", true, lessonsWithoutFile(course).isEmpty()),
+                new CourseReadinessDto.Item("SHORT_DESCRIPTION", false, course.getShortDescription() != null),
+                new CourseReadinessDto.Item("DESCRIPTION", false, course.getDescription() != null),
+                new CourseReadinessDto.Item("COVER", false, course.getThumbnail() != null),
+                new CourseReadinessDto.Item("CATEGORY", false, course.getCategory() != null),
+                new CourseReadinessDto.Item("OBJECTIVES", false, CourseTexts.lines(course.getObjectives()).size() >= 3),
+                new CourseReadinessDto.Item("QUIZ", false, quiz),
+                new CourseReadinessDto.Item("PREVIEW", false, all.stream().anyMatch(Lesson::isPreview))));
+    }
+
+    /** Video and document lessons whose file is missing (a draft made from an outline, a file removed). */
+    private static List<Lesson> lessonsWithoutFile(Course course) {
+        return course.getModules().stream().flatMap(m -> m.getLessons().stream())
+                .filter(l -> l.getType() != LessonType.TEXT && l.getMedia() == null)
+                .toList();
     }
 
     /** Back to draft: hidden from the catalog. Enrolled learners keep their enrollment. */

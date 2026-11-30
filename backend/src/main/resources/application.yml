@@ -82,6 +82,9 @@ app:
     public-url: ${PUBLIC_URL:http://localhost:3000}
     # true: a new account must click the e-mailed link before its first login
     require-verification: ${REQUIRE_EMAIL_VERIFICATION:false}
+  live-classes:
+    # Jitsi Meet server hosting the virtual classes; the public meet.jit.si by default
+    base-url: ${LIVE_CLASS_BASE_URL:https://meet.jit.si}
   tutor:
     # ollama (local model, free: docker compose --profile ai), claude (Claude API, paid) or none
     provider: ${TUTOR_PROVIDER:ollama}

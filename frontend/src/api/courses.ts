@@ -10,7 +10,10 @@ import type {
   Lesson,
   LessonPayload,
   LessonProgress,
+  CourseOutline,
+  CourseOutlineRequest,
   CourseProgress,
+  CourseReadiness,
   MediaFile,
   Page,
 } from '../types/course';
@@ -78,6 +81,12 @@ export const trainerApi = {
   update: (id: number, payload: CoursePayload) =>
     api.put<CourseDetail>(`/trainer/courses/${id}`, payload).then((r) => r.data),
   remove: (id: number) => api.delete(`/trainer/courses/${id}`),
+  /** AI: the plan of a course from a topic. Nothing is saved; the local model can take a minute or two. */
+  outline: (request: CourseOutlineRequest) =>
+    api.post<CourseOutline>('/trainer/courses/outline', request, { timeout: 5 * 60_000 }).then((r) => r.data),
+  createFromOutline: (outline: CourseOutline) =>
+    api.post<CourseDetail>('/trainer/courses/from-outline', outline).then((r) => r.data),
+  readiness: (id: number) => api.get<CourseReadiness>(`/trainer/courses/${id}/readiness`).then((r) => r.data),
   publish: (id: number) => api.post<CourseDetail>(`/trainer/courses/${id}/publish`).then((r) => r.data),
   unpublish: (id: number) => api.post<CourseDetail>(`/trainer/courses/${id}/unpublish`).then((r) => r.data),
 

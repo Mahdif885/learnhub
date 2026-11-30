@@ -57,11 +57,14 @@ public class DashboardService {
     private final QuizAttemptRepository quizAttempts;
     private final CertificateRepository certificateRepository;
     private final PurchaseRepository purchases;
+    private final LiveClassService liveClasses;
 
     public DashboardService(LearningService learning, CertificateService certificates, ProgressService progress,
                             CourseAccess access, CourseRepository courses, EnrollmentRepository enrollments,
                             LessonProgressRepository lessonProgress, QuizAttemptRepository quizAttempts,
-                            CertificateRepository certificateRepository, PurchaseRepository purchases) {
+                            CertificateRepository certificateRepository, PurchaseRepository purchases,
+                            LiveClassService liveClasses) {
+        this.liveClasses = liveClasses;
         this.learning = learning;
         this.certificates = certificates;
         this.progress = progress;
@@ -159,7 +162,8 @@ public class DashboardService {
                         e.getLastAccessedAt()))
                 .toList();
 
-        return new TrainerDashboardDto(totals, stats, inactive, perWeek(all.stream().map(Enrollment::getCreatedAt), WEEKS));
+        return new TrainerDashboardDto(totals, stats, inactive, perWeek(all.stream().map(Enrollment::getCreatedAt), WEEKS),
+                liveClasses.hosted(user));
     }
 
     /** The "Apprenants" tab of a course: every learner with their progress. */

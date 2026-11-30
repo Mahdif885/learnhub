@@ -128,6 +128,23 @@ export interface AttemptState {
   result: AttemptResult | null;
 }
 
+export type QuestionAlert = 'TOO_EASY' | 'TOO_HARD' | 'STRONG_DISTRACTOR' | 'NOT_DISCRIMINATING';
+
+/** Item analysis of one question, from the graded attempts. */
+export interface QuestionStat {
+  questionId: number;
+  text: string;
+  /** Share of correct answers, 0 to 100 */
+  successRate: number | null;
+  type: QuestionType;
+  /** Graded attempts that answered this question */
+  answers: number;
+  choices: { choiceId: number; text: string; correct: boolean; picked: number; share: number }[];
+  /** Best half minus the other half, -1 to 1; null under {@code analysisFrom} attempts */
+  discrimination: number | null;
+  alerts: QuestionAlert[];
+}
+
 export interface QuizResults {
   quizId: number;
   title: string;
@@ -138,6 +155,8 @@ export interface QuizResults {
   learnerCount: number;
   averagePercentage: number | null;
   passRate: number | null;
-  questions: { questionId: number; text: string; successRate: number | null }[];
+  /** Graded attempts needed before the discrimination index and the alerts are computed */
+  analysisFrom: number;
+  questions: QuestionStat[];
   attempts: { learnerName: string; learnerEmail: string; attempt: AttemptSummary }[];
 }

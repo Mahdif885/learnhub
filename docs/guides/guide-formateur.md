@@ -17,6 +17,16 @@ Le menu **Mes formations** apparaît dans la barre latérale.
 
 Le cours est créé en **brouillon** : vous seul (et les administrateurs) pouvez le voir.
 
+### Créer un cours avec l'IA
+
+Le bouton **Créer avec l'IA** (page d'accueil et **Mes formations**) prépare le plan du cours à votre place :
+
+1. décrivez le **sujet**, le public visé si vous le souhaitez, le niveau et le nombre de modules, puis **Proposer un plan**. Avec le modèle local, comptez une à deux minutes ;
+2. relisez le plan : titre, phrase d'accroche, description, modules et leçons. Corrigez les titres, retirez ce qui ne convient pas ;
+3. **Créer le brouillon** : le cours est créé avec ses modules et une leçon texte par leçon prévue. Le résumé proposé est le point de départ de chaque leçon : le contenu reste à rédiger par vous.
+
+Rien n'est enregistré avant la troisième étape, et le cours n'est jamais publié automatiquement. Une IA peut se tromper : relisez toujours le plan.
+
 ## Construire le programme
 
 Un cours est organisé en **modules** (les chapitres), qui contiennent des **leçons**.
@@ -89,7 +99,9 @@ Les questions rejoignent l'éditeur, où vous pouvez les modifier ; rien n'est e
 L'icône de graphique à côté d'un quiz, dans le programme, ouvre ses **résultats** :
 
 - nombre de tentatives et d'apprenants, score moyen, part des apprenants qui ont réussi ;
-- **réussite par question** : une question souvent ratée signale souvent une leçon à clarifier ;
+- l'**analyse des questions** : pour chaque question, la part de bonnes réponses et le nombre de fois où chaque réponse a été choisie ;
+- à partir de 6 tentatives notées, un **indice de discrimination** (de −1 à +1) : il compare la meilleure moitié des tentatives à l'autre moitié. Proche de +1, la question est surtout réussie par ceux qui réussissent le quiz ; proche de 0, elle ne départage pas ;
+- des **alertes** sur les questions à revoir : « Très facile », « Très difficile », « Mauvaise réponse très choisie » (elle révèle une confusion ou un énoncé ambigu), « Ne départage pas ». Seules les questions sont jugées : il n'y a aucun classement des apprenants ;
 - la liste des tentatives, avec le score de chaque apprenant.
 
 La page se met à jour toute seule quand un apprenant envoie ses réponses.
@@ -98,10 +110,12 @@ La page se met à jour toute seule quand un apprenant envoie ses réponses.
 
 La page **Accueil** montre comment se portent vos cours, mise à jour en direct :
 
+- en haut, trois raccourcis : **Nouveau cours**, **Créer avec l'IA** et **Questions** ;
+- le bloc **À faire** : vos classes virtuelles à venir (avec le bouton pour ouvrir la salle), les questions d'apprenants sans réponse, vos brouillons à terminer et les apprenants à relancer ;
 - les totaux : cours publiés, apprenants, progression moyenne, cours terminés, taux de réussite aux quiz, **ventes** et chiffre d'affaires de vos cours. Une notification vous prévient à chaque vente ;
 - le graphique des **inscriptions par semaine** sur les 8 dernières semaines (le tableau des valeurs est lisible par les lecteurs d'écran) ;
 - l'**activité récente** : inscriptions, quiz envoyés, cours terminés ;
-- un tableau par cours : inscrits, apprenants actifs sur 7 jours, progression moyenne, part qui a terminé, réussite aux quiz. Cliquez sur un titre pour ouvrir ses apprenants ;
+- un tableau par cours : inscrits, apprenants actifs sur 7 jours, progression moyenne, part qui a terminé, réussite aux quiz. Cliquez sur un titre pour ouvrir ses apprenants, sur **Statistiques** pour voir où ils s'arrêtent ;
 - les **apprenants à relancer** : inscrits à un cours non terminé et sans activité depuis plus de 7 jours. **Écrire** ouvre un e-mail prérempli.
 
 La cloche en haut à droite garde toutes vos notifications, y compris celles reçues hors ligne.
@@ -117,6 +131,18 @@ Les apprenants posent leurs questions sous les leçons. Vous recevez une notific
 - l'onglet **À répondre** liste celles qui n'ont encore ni votre réponse ni de solution ; **Toutes** les montre toutes ;
 - **Répondre** ouvre la leçon sur la question. Votre réponse porte le badge **Formateur** et l'apprenant est prévenu ;
 - vous pouvez marquer la réponse qui résout la question comme **solution**, et supprimer un message inapproprié sur vos cours.
+
+## Programmer une classe virtuelle
+
+L'onglet **Classes virtuelles** d'un cours sert à réunir vos apprenants en visioconférence :
+
+1. **Programmer une classe** : un titre, la date et l'heure (dans votre fuseau horaire), la durée et, si vous le souhaitez, le programme ;
+2. chaque inscrit reçoit une notification et retrouve la classe sur sa page d'accueil. Son bouton **Rejoindre** s'active 15 minutes avant le début ;
+3. le jour venu, **Ouvrir la salle** (depuis l'onglet ou le bloc « À faire » de l'accueil) ouvre la salle Jitsi Meet dans un nouvel onglet.
+
+Sur le service public meet.jit.si, la première personne qui entre doit se connecter avec un compte Google ou GitHub pour ouvrir la salle : ouvrez-la quelques minutes avant vos apprenants. Le nom de la salle est aléatoire, personne ne peut le deviner.
+
+**Annuler la classe** la retire du tableau de bord des apprenants ; prévenez-les avec une annonce.
 
 ## Publier une annonce
 
@@ -157,7 +183,9 @@ Cliquez sur **Enregistrer les modifications**.
 
 ## Publier
 
-Cliquez sur **Publier le cours** (il faut au moins une leçon). Le cours apparaît alors dans le catalogue. **Voir la page** montre le cours tel que les apprenants le verront.
+Tant que le cours est en brouillon, la liste **Prêt à publier ?** montre neuf points. Deux sont **obligatoires** et bloquent le bouton « Publier » : au moins une leçon, et un fichier pour chaque leçon vidéo ou document. Les sept autres sont des conseils (phrase d'accroche, description, image, catégorie, trois objectifs, un quiz, une leçon en aperçu gratuit) ; chaque point à faire indique l'onglet où le compléter.
+
+Cliquez sur **Publier le cours**. Le cours apparaît alors dans le catalogue. **Voir la page** montre le cours tel que les apprenants le verront.
 
 Quand un apprenant s'inscrit, une notification apparaît en direct dans votre tableau de bord.
 

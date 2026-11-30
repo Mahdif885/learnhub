@@ -1,6 +1,7 @@
 import type { Role } from './index';
 import type { Certificate } from './certificate';
 import type { CourseStatus, Enrollment, EnrollmentStatus } from './course';
+import type { LiveClass } from './extras';
 
 export interface WeekCount {
   /** Monday of the week, YYYY-MM-DD */
@@ -68,6 +69,8 @@ export interface TrainerDashboard {
     lastAccessedAt: string | null;
   }[];
   enrollmentsPerWeek: WeekCount[];
+  /** Virtual classes to come in these courses, soonest first */
+  upcomingClasses: LiveClass[];
 }
 
 export interface CourseLearner {

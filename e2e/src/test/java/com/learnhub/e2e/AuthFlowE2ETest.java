@@ -50,8 +50,10 @@ class AuthFlowE2ETest extends BaseE2ETest {
         assertThat(dashboard.title()).isEqualTo("Bonjour Yasmine");
         assertThat(dashboard.navigationLabels()).contains("Mes formations");
 
+        // Signed out on the root: the public home page, with its link to sign in
         dashboard.logout();
-        assertThat(driver.getCurrentUrl()).endsWith("/login");
+        assertThat(driver.findElements(org.openqa.selenium.By.cssSelector("[data-testid='landing-login']"))).isNotEmpty();
+        assertThat(driver.findElements(org.openqa.selenium.By.cssSelector("[data-testid='user-menu']"))).isEmpty();
     }
 
     @Test

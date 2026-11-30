@@ -53,6 +53,8 @@ public class CourseEditorPage extends BasePage {
     }
 
     public CourseEditorPage publish() {
+        // The button is at the top of the page: after adding lessons the page is scrolled, and the fixed top bar covers it
+        ((org.openqa.selenium.JavascriptExecutor) driver).executeScript("window.scrollTo(0, 0);");
         clickable("publish").click();
         wait.until(ExpectedConditions.textToBe(testId("course-status"), "Publié"));
         return this;

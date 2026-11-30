@@ -86,10 +86,13 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 
 | Action | À dire |
 |---|---|
-| Fenêtre formateur : **Mes formations**, ouvrir un cours : programme, glisser-déposer d'une leçon | « Modules, leçons vidéo, PDF ou texte, réorganisés à la souris ou au clavier. » |
+| Fenêtre formateur, page d'accueil : le bandeau, le bloc **À faire** | « Le formateur voit d'abord ce qui l'attend : questions sans réponse, brouillons à terminer, classes à venir, apprenants à relancer. » |
+| **Créer avec l'IA** : saisir un sujet, **Proposer un plan** (pendant l'attente, parler de la suite), puis **Créer le brouillon** | « L'IA propose le plan du cours ; le formateur le corrige avant que quoi que ce soit soit enregistré. Le brouillon contient une leçon à rédiger par leçon prévue, et la liste "Prêt à publier ?" dit ce qui manque. » |
+| **Mes formations**, ouvrir un cours : programme, glisser-déposer d'une leçon | « Modules, leçons vidéo, PDF ou texte, réorganisés à la souris ou au clavier. » |
 | Ouvrir un quiz, **Générer avec l'IA**, 3 questions, **Générer** (pendant l'attente, parler de la suite) | « L'IA lit le texte des leçons et propose des questions. Celles qui n'ont pas exactement le bon nombre de bonnes réponses sont écartées automatiquement, et rien n'est enregistré avant que le formateur relise. » |
 | Onglet **Statistiques** du cours | « Leçon par leçon, combien d'apprenants arrivent, terminent, et s'arrêtent. La plateforme signale l'étape où l'on perd le plus de monde : c'est là qu'il faut retravailler le cours. » |
-| Ajouter les questions, montrer l'onglet **Annonces** | « Le formateur peut aussi écrire à tous ses inscrits, par notification et par e-mail. » |
+| Résultats d'un quiz : **Analyse des questions** | « Pour chaque question, les réponses choisies et un indice de discrimination. La plateforme signale les questions trop faciles, trop difficiles, ou dont une mauvaise réponse attire trop : on juge les questions, jamais les apprenants. » |
+| Ajouter les questions, montrer les onglets **Classes virtuelles** et **Annonces** | « Le formateur programme une visioconférence : chaque inscrit est prévenu, et son bouton "Rejoindre" s'ouvre 15 minutes avant. Il peut aussi écrire à tous ses inscrits, par notification et par e-mail. » |
 
 ### 7 bis. Quiz en direct en classe (1 min 30) — faire participer le jury
 
@@ -140,7 +143,7 @@ Démonstration de LearnHub en **12 minutes** environ, puis questions. Le fil con
 | Pourquoi JAX-RS dans Spring Boot ? | imposé par le sujet ; Jersey sert l'API sous `/api`, Spring fournit l'injection, la sécurité, JPA et WebSocket. Les ressources sont enregistrées explicitement dans `JerseyConfig` |
 | Comment est sécurisée l'API ? | JWT sans état ; règles par rôle (`@RolesAllowed`) et contrôles de propriété dans les services (`CourseAccess`) ; mot de passe chiffré (BCrypt) ; le jeton porte une empreinte du mot de passe, donc changer de mot de passe déconnecte partout ; connexion limitée après 5 échecs |
 | Et le temps réel, qui peut écouter quoi ? | STOMP sur WebSocket, authentifié par le même JWT ; les abonnements sont contrôlés (sujets admin, activité d'un cours, questions d'une leçon réservées à qui peut l'ouvrir) ; les événements des questions ne contiennent pas le texte |
-| Comment testez-vous ? | 46 tests unitaires ; 30 tests d'intégration sur une vraie base PostgreSQL (Testcontainers), dont un client STOMP et un faux serveur Stripe ; scénarios Selenium avec Page Objects ; analyse d'accessibilité axe sur 54 écrans, dans les trois langues ; CI GitHub Actions |
+| Comment testez-vous ? | 56 tests unitaires ; 32 tests d'intégration sur une vraie base PostgreSQL (Testcontainers), dont un client STOMP et un faux serveur Stripe ; scénarios Selenium avec Page Objects ; analyse d'accessibilité axe sur 54 écrans, dans les trois langues ; CI GitHub Actions |
 | Le code des exercices est-il vérifié par le serveur ? | non : il tourne dans le navigateur (Web Worker isolé, arrêté après 3 s), et le serveur fait confiance au résultat. Suffisant pour s'entraîner ; pour un examen noté, il faudrait exécuter le code côté serveur dans un bac à sable |
 | Comment marche le temps réel du quiz en classe ? | l'écran du formateur reçoit les changements par WebSocket (sujet réservé au formateur) ; les téléphones, sans compte, interrogent l'API toutes les 1,5 s. Les sessions vivent en mémoire et ne comptent ni points ni classement |
 | Les paiements sont-ils réels ? | non : Stripe en mode test ou paiement simulé. Vérification de la signature du webhook, objets relus auprès de Stripe, accès donné une seule fois. En euros, car Stripe ne prend pas le dinar ; pour la Tunisie, il faudrait une passerelle locale (Konnect, Flouci) |

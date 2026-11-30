@@ -214,3 +214,43 @@ export interface ReviewList {
   /** Why the signed-in user cannot review yet */
   reason: string | null;
 }
+
+export type ReadinessKey =
+  | 'HAS_LESSON'
+  | 'MEDIA_COMPLETE'
+  | 'SHORT_DESCRIPTION'
+  | 'DESCRIPTION'
+  | 'COVER'
+  | 'CATEGORY'
+  | 'OBJECTIVES'
+  | 'QUIZ'
+  | 'PREVIEW';
+
+/** "Prêt à publier ?": what a draft course has and what it still lacks. */
+export interface CourseReadiness {
+  /** Every required point is done */
+  canPublish: boolean;
+  done: number;
+  total: number;
+  items: { key: ReadinessKey; required: boolean; done: boolean }[];
+}
+
+/** Plan of a course proposed by the AI, reviewed by the trainer, then turned into a draft. */
+export interface CourseOutline {
+  title: string;
+  shortDescription: string | null;
+  description: string | null;
+  level: CourseLevel;
+  objectives: string[];
+  skills: string[];
+  modules: { title: string; description: string | null; lessons: { title: string; summary: string | null }[] }[];
+  /** The model that wrote the plan */
+  model: string | null;
+}
+
+export interface CourseOutlineRequest {
+  topic: string;
+  audience: string | null;
+  level: CourseLevel;
+  modules: number;
+}

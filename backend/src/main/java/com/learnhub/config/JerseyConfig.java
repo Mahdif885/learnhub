@@ -11,6 +11,7 @@ import com.learnhub.api.CourseResource;
 import com.learnhub.api.CourseReviewResource;
 import com.learnhub.api.HealthResource;
 import com.learnhub.api.LessonResource;
+import com.learnhub.api.LiveClassResource;
 import com.learnhub.api.MediaFileResource;
 import com.learnhub.api.PaymentResource;
 import com.learnhub.api.CourseAnnouncementResource;
@@ -70,6 +71,7 @@ public class JerseyConfig extends ResourceConfig {
         register(LessonQuestionResource.class);
         register(QuestionResource.class);
         register(CourseAnnouncementResource.class);
+        register(LiveClassResource.class);
         register(LiveQuizResource.class);
         register(LivePlayResource.class);
 

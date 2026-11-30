@@ -1,6 +1,10 @@
 package com.learnhub.api;
 
 import com.learnhub.dto.course.CourseDetailDto;
+import com.learnhub.dto.course.CourseOutlineDto;
+import com.learnhub.dto.course.CourseOutlineRequest;
+import com.learnhub.dto.course.CourseReadinessDto;
+import com.learnhub.service.CourseOutlineService;
 import com.learnhub.dto.course.CourseRequest;
 import com.learnhub.dto.course.CourseSummaryDto;
 import com.learnhub.dto.course.ModuleDto;
@@ -35,10 +39,13 @@ import java.util.List;
  * <pre>
  * GET    /api/trainer/courses                   my courses (admin: all)
  * POST   /api/trainer/courses                   create (draft)            -> 201
+ * POST   /api/trainer/courses/outline           AI: plan of a course from a topic (not saved)
+ * POST   /api/trainer/courses/from-outline      create a draft from a reviewed plan -> 201
  * GET    /api/trainer/courses/{id}              course with outline, drafts included
  * PUT    /api/trainer/courses/{id}              update general information
  * DELETE /api/trainer/courses/{id}              delete (409 if learners are enrolled)
- * POST   /api/trainer/courses/{id}/publish      make visible in the catalog
+ * GET    /api/trainer/courses/{id}/readiness    "Prêt à publier ?": 9 points, 2 of them required
+ * POST   /api/trainer/courses/{id}/publish      make visible in the catalog (400 while a required point is missing)
  * POST   /api/trainer/courses/{id}/unpublish    back to draft
  * POST   /api/trainer/courses/{id}/modules      add a module               -> 201
  * PUT    /api/trainer/courses/{id}/modules/order  {ids: [...]}
@@ -55,10 +62,12 @@ public class TrainerCourseResource {
     private final CourseAuthoringService authoring;
     private final DashboardService dashboards;
     private final CourseFunnelService funnels;
+    private final CourseOutlineService outlines;
     private final CurrentUser currentUser;
 
     public TrainerCourseResource(CourseAuthoringService authoring, DashboardService dashboards, CourseFunnelService funnels,
-                                 CurrentUser currentUser) {
+                                 CourseOutlineService outlines, CurrentUser currentUser) {
+        this.outlines = outlines;
         this.authoring = authoring;
         this.dashboards = dashboards;
         this.funnels = funnels;
@@ -88,6 +97,20 @@ public class TrainerCourseResource {
         return Response.status(Response.Status.CREATED).entity(authoring.create(request, currentUser.get())).build();
     }
 
+    /** "Créer un cours avec l'IA", step 1: the model proposes a plan. The local model can take a minute or two. */
+    @POST
+    @Path("/outline")
+    public CourseOutlineDto outline(@Valid @NotNull CourseOutlineRequest request) {
+        return outlines.outline(request, currentUser.get());
+    }
+
+    /** Step 2: the plan, as reviewed by the trainer, becomes a draft course. */
+    @POST
+    @Path("/from-outline")
+    public Response fromOutline(@Valid @NotNull CourseOutlineDto outline) {
+        return Response.status(Response.Status.CREATED).entity(authoring.createFromOutline(outline, currentUser.get())).build();
+    }
+
     @GET
     @Path("/{id}")
     public CourseDetailDto get(@PathParam("id") Long id) {
@@ -105,6 +128,12 @@ public class TrainerCourseResource {
     public Response delete(@PathParam("id") Long id) {
         authoring.delete(id, currentUser.get());
         return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/{id}/readiness")
+    public CourseReadinessDto readiness(@PathParam("id") Long id) {
+        return authoring.readiness(id, currentUser.get());
     }
 
     @POST

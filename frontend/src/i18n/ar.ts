@@ -289,4 +289,9 @@ export const ar: Record<string, string> = {
   "Notifications, {{count}} non lue_few": "الإشعارات، {{count}} غير مقروءة",
   "Notifications, {{count}} non lue_many": "الإشعارات، {{count}} غير مقروء",
   "Notifications, {{count}} non lue_other": "الإشعارات، {{count}} غير مقروء",
+  "Classes virtuelles à venir": "الحصص الافتراضية القادمة",
+  "Rejoindre": "انضمام",
+  "Rejoindre : {{title}}": "انضمام: {{title}}",
+  "Ouverture de la salle : {{date}}": "تُفتح القاعة: {{date}}",
+  "avec {{name}}": "مع {{name}}",
 };

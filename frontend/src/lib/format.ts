@@ -132,3 +132,8 @@ export function formatRelative(iso: string, now = Date.now()): string {
   if (abs < 7 * 86400) return relative.format(Math.round(seconds / 86400), 'day');
   return formatDate(iso);
 }
+
+/** "jeudi 3 décembre à 18:00": a date and time to come, with the day of the week. */
+export function formatAppointment(iso: string): string {
+  return new Date(iso).toLocaleString(currentLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
