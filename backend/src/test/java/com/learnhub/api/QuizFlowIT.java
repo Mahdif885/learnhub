@@ -130,6 +130,17 @@ class QuizFlowIT {
         assertThat(results.get("attemptCount")).isEqualTo(2);
         assertThat(results.get("passRate")).isEqualTo(100.0);
 
+        // Question analysis: answers chosen over the two attempts (Java twice, Kotlin once, HTML never);
+        // the discrimination index and the alerts wait for 6 graded attempts
+        assertThat(results.get("analysisFrom")).isEqualTo(6);
+        Map<String, Object> q2Stat = map(list(results.get("questions")).get(1));
+        assertThat(q2Stat).containsEntry("type", "MULTIPLE_CHOICE").containsEntry("answers", 2).containsEntry("successRate", 50.0);
+        assertThat(list(q2Stat.get("choices"))).extracting(c -> map(c).get("text") + " " + map(c).get("picked") + " " + map(c).get("correct"))
+                .containsExactly("Java 2 true", "Kotlin 1 true", "HTML 0 false");
+        assertThat(map(list(q2Stat.get("choices")).get(1))).containsEntry("share", 50.0);
+        assertThat(q2Stat.get("discrimination")).isNull();
+        assertThat(list(q2Stat.get("alerts"))).isEmpty();
+
         // Another learner cannot read this attempt
         String other = signUp("APPRENANT");
         assertThat(call(HttpMethod.GET, "/api/attempts/" + attemptId, other, null).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);

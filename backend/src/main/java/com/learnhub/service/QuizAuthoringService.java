@@ -112,26 +112,27 @@ public class QuizAuthoringService {
         long passedLearners = passedByLearner.values().stream().filter(Boolean::booleanValue).count();
         Double passRate = passedByLearner.isEmpty() ? null : round(100.0 * passedLearners / passedByLearner.size());
 
-        Map<Long, int[]> perQuestion = new HashMap<>(); // questionId -> {correct, total}
-        for (QuizAttempt attempt : graded) {
+        // Question by question: answers chosen, discrimination, alerts
+        var questionInfos = quiz.getQuestions().stream()
+                .map(q -> new QuizQuestionAnalysis.QuestionInfo(q.getId(), q.getText(), q.getType(), q.getChoices().stream()
+                        .map(c -> new QuizQuestionAnalysis.ChoiceInfo(c.getId(), c.getText(), c.isCorrect())).toList()))
+                .toList();
+        var attemptRows = graded.stream().map(attempt -> {
+            Map<Long, QuizQuestionAnalysis.Answer> answers = new HashMap<>();
             for (AttemptAnswer answer : attempt.getAnswers()) {
-                int[] counts = perQuestion.computeIfAbsent(answer.getQuestion().getId(), id -> new int[2]);
-                if (answer.isCorrect()) counts[0]++;
-                counts[1]++;
+                answers.put(answer.getQuestion().getId(), new QuizQuestionAnalysis.Answer(answer.isCorrect(),
+                        answer.getSelectedChoices().stream().map(Choice::getId).collect(Collectors.toSet())));
             }
-        }
-        var questionStats = quiz.getQuestions().stream().map(q -> {
-            int[] counts = perQuestion.get(q.getId());
-            Double rate = counts == null || counts[1] == 0 ? null : round(100.0 * counts[0] / counts[1]);
-            return new QuizResultsDto.QuestionStat(q.getId(), q.getText(), rate);
+            return new QuizQuestionAnalysis.Attempt(nz(attempt.getPercentage()), answers);
         }).toList();
+        var questionStats = QuizQuestionAnalysis.analyse(questionInfos, attemptRows);
 
         var rows = graded.stream()
                 .map(a -> new QuizResultsDto.LearnerAttempt(a.getUser().getFullName(), a.getUser().getEmail(), views.summary(a)))
                 .toList();
         Course course = quiz.getModule().getCourse();
         return new QuizResultsDto(quiz.getId(), quiz.getTitle(), course.getId(), course.getTitle(), quiz.getPassingScore(),
-                graded.size(), passedByLearner.size(), average, passRate, questionStats, rows);
+                graded.size(), passedByLearner.size(), average, passRate, QuizQuestionAnalysis.MIN_ATTEMPTS, questionStats, rows);
     }
 
     // ---------------------------------------------------------------- helpers
