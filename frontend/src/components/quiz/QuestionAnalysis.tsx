@@ -1,4 +1,4 @@
-import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
+import CheckCircle from '@mui/icons-material/CheckCircle';
 import WarningAmberOutlined from '@mui/icons-material/WarningAmberOutlined';
 import { Box, Paper, Stack, Typography } from '@mui/material';
 import { formatPercent, plural, QUESTION_TYPE_LABELS } from '../../lib/format';
@@ -87,7 +87,7 @@ export function QuestionAnalysis({ questions, attemptCount, analysisFrom }: { qu
                 <Box component="li" key={c.choiceId}>
                   <Stack direction="row" spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: 'baseline', mb: 0.25 }}>
                     <Typography variant="body2" sx={{ minWidth: 0, overflowWrap: 'anywhere', fontWeight: c.correct ? 600 : 400 }}>
-                      {c.correct && <CheckCircleOutline sx={{ fontSize: 16, mr: 0.5, verticalAlign: 'text-bottom', color: 'success.main' }} aria-hidden />}
+                      {c.correct && <CheckCircle sx={{ fontSize: 16, mr: 0.5, verticalAlign: 'text-bottom', color: 'success.main' }} aria-hidden />}
                       {c.text}
                       {c.correct && (
                         <Box component="span" sx={{ color: 'text.secondary', fontWeight: 400 }}>

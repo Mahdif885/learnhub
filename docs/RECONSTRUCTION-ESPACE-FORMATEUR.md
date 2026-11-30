@@ -41,7 +41,7 @@ cd e2e && mvn test                                         # application démarr
 
 Points à regarder de près :
 
-- **Icônes MUI** : `VideocamOutlined`, `EventOutlined`, `EditNoteOutlined`, `PersonOffOutlined`, `RadioButtonUnchecked`, `WarningAmberOutlined`, `CheckCircleOutline` n'ont pas pu être vérifiées dans `node_modules/@mui/icons-material`.
+- **Icônes MUI** : `VideocamOutlined`, `EventOutlined`, `EditNoteOutlined`, `PersonOffOutlined`, `RadioButtonUnchecked`, `WarningAmberOutlined` : vérifiées par la CI (une icône inexistante, `CheckCircleOutline`, a été remplacée).
 - **Bouton « Publier »** : il reste inactif tant que la liste « Prêt à publier ? » dit qu'un point obligatoire manque. Les tests Selenium qui publient un cours juste après avoir ajouté une leçon peuvent devoir attendre que le bouton soit actif.
 - **Date d'une classe virtuelle** : le navigateur envoie `startsAt` au format ISO ; c'est la première requête de l'API qui contient une date.
 - **Base de données** : une nouvelle table `live_classes` est créée par Hibernate (`ddl-auto=update`). Aucune colonne n'est ajoutée aux tables existantes.
